@@ -14,18 +14,18 @@ struct check_repeat_t
 
 struct ano_frame_t
 {
-    struct ano_event_t ano_event_pst[FRAME_NUM_LEN];
-    struct check_repeat_t check_repeat_st;      
-    struct cmd_t send_cmd_st;
-    struct ck_t send2check_st;
-    struct ck_t back2check_st;
-    struct par_t par_data_st;
+    struct ano_event_t ano_event_p[FRAME_NUM_LEN];
+    struct check_repeat_t check_repeat;      
+    struct cmd_t send_cmd;
+    struct ck_t send2check;
+    struct ck_t back2check;
+    struct par_t par_data;
 };
 
 struct ano_device_t
 {
     struct ano_base_t base;
-    struct ano_frame_t* frame_pst;
+    struct ano_frame_t* frame_p;
     uint8_t*rx_buffer;
     uint8_t rx_state;
     uint8_t data_len8;
@@ -38,7 +38,7 @@ struct ano_device_t
     ano_receive_anl_t  receive_anl;
 };
 
-int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_pst,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name);
+int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_p,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name);
 
 
 #endif

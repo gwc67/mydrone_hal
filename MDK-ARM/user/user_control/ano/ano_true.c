@@ -15,20 +15,17 @@ static void s_ano_event_callback(enum event_id_e id,uint32_t param,void* user)
 
     if (event->frame == 0xe0) {
         struct ano_device_t* me = CONTAINER_OF(event->me, struct ano_device_t, base);      
-        me->frame_pst->check_repeat_st.repeat++;
-        if (me->frame_pst->check_repeat_st.repeat>= 5) {
-               me->frame_pst->check_repeat_st.repeat = 0;
-               me->frame_pst->check_repeat_st.wait_ck = 0;
+        me->frame_p->check_repeat.repeat++;
+        if (me->frame_p->check_repeat.repeat>= 5) {
+               me->frame_p->check_repeat.repeat = 0;
+               me->frame_p->check_repeat.wait_ck = 0;
                event_desubscribe(me->sub_id);
                return;
         }
     }
-    xQueueSend(ano_tx_queue,(struct ano_event_t*)user,0);
+    xQueueSend(ano_tx_queue,event,0);
 
 }
-
-
-
 
 static int s_frame_send(struct ano_base_t* base,uint8_t frame)
 {
@@ -60,12 +57,12 @@ static int s_frame_send(struct ano_base_t* base,uint8_t frame)
     tx_buffer[cnt++] = check_sum1;
     tx_buffer[cnt++] = check_sum2;
 
-    if (me->frame_pst->check_repeat_st.wait_ck == 0 && frame == 0xe0) {
-        me->frame_pst->send2check_st.id_uc = frame;
-        me->frame_pst->send2check_st.sc_uc = check_sum1;
-        me->frame_pst->send2check_st.ac_uc = check_sum2;
-        me->sub_id = event_subscribe(EVT_TIMER_1000MS, s_ano_event_callback, &me->frame_pst->ano_event_pst[0xe0],SUB_PRIO_HIGH1);
-        me->frame_pst->check_repeat_st.wait_ck = 1;
+    if (me->frame_p->check_repeat.wait_ck == 0 && frame == 0xe0) {
+        me->frame_p->send2check.id_uc = frame;
+        me->frame_p->send2check.sc_uc = check_sum1;
+        me->frame_p->send2check.ac_uc = check_sum2;
+        me->sub_id = event_subscribe(EVT_TIMER_1000MS, s_ano_event_callback, &me->frame_p->ano_event_p[0xe0],SUB_PRIO_HIGH1);
+        me->frame_p->check_repeat.wait_ck = 1;
     }
 
     CHECKIF(me->send_buffer)
@@ -81,7 +78,7 @@ static int s_frame_send(struct ano_base_t* base,uint8_t frame)
 static int s_send_cmd(struct ano_base_t* base ,struct cmd_t* cmd_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    me->frame_pst->send_cmd_st = *cmd_pst;
+    me->frame_p->send_cmd = *cmd_pst;
 
     struct ano_event_t event = {.frame = 0xe0,.me = base};
     xQueueSend(ano_tx_queue, &event,0);
@@ -91,7 +88,7 @@ static int s_send_cmd(struct ano_base_t* base ,struct cmd_t* cmd_pst)
 static int s_send2check(struct ano_base_t* base, struct ck_t* ck_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    me->frame_pst->send2check_st = *ck_pst;
+    me->frame_p->send2check = *ck_pst;
 
 
     struct ano_event_t event = {.frame = 0x00,.me = base};
@@ -102,7 +99,7 @@ static int s_send2check(struct ano_base_t* base, struct ck_t* ck_pst)
 static int s_set_par(struct ano_base_t* base, struct par_t* par_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    me->frame_pst->par_data_st = *par_pst;
+    me->frame_p->par_data = *par_pst;
     
     struct ano_event_t event = {.frame = 0xe2,.me = base};
     xQueueSend(ano_tx_queue, &event,0);
@@ -113,21 +110,21 @@ static int s_set_par(struct ano_base_t* base, struct par_t* par_pst)
 static int s_get_send2check(struct ano_base_t* base , struct ck_t* ck_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    *ck_pst = me->frame_pst->send2check_st;
+    *ck_pst = me->frame_p->send2check;
     return 0;
 }
 
 static int s_get_cmd(struct ano_base_t* base , struct cmd_t* cmd_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    *cmd_pst = me->frame_pst->send_cmd_st;
+    *cmd_pst = me->frame_p->send_cmd;
     return 0;
 }
 
 static int s_get_par(struct ano_base_t* base , struct par_t* par_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    *par_pst = me->frame_pst->par_data_st;
+    *par_pst = me->frame_p->par_data;
     return 0;
 }
 
@@ -152,7 +149,7 @@ static int s_register_callback(struct ano_base_t* base,ano_receive_anl_t receive
 static int s_clear_wait(struct ano_base_t* base)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    me->frame_pst->check_repeat_st.wait_ck = 0;
+    me->frame_p->check_repeat.wait_ck = 0;
     return 0;
 }
 
@@ -161,11 +158,11 @@ static int s_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id_e e
 {
 
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
-    me->frame_pst->ano_event_pst[frame].me = base;
-    me->frame_pst->ano_event_pst[frame].frame = frame;
+    me->frame_p->ano_event_p[frame].me = base;
+    me->frame_p->ano_event_p[frame].frame = frame;
     if(event_id_e != EVT_NONE)
     {
-        event_subscribe(event_id_e, s_ano_event_callback,&me->frame_pst->ano_event_pst[frame],prio);
+        event_subscribe(event_id_e, s_ano_event_callback,&me->frame_p->ano_event_p[frame],prio);
     }
     return 0;
 }
@@ -196,8 +193,8 @@ static int s_check_0back(struct ano_base_t* base)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     event_desubscribe(me->sub_id);
-    me->frame_pst->check_repeat_st.repeat = 0;
-    me->frame_pst->check_repeat_st.wait_ck = 0;
+    me->frame_p->check_repeat.repeat = 0;
+    me->frame_p->check_repeat.wait_ck = 0;
     return 0;
 }
 
@@ -277,13 +274,13 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
     return 0;
 }
 
-int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_pst,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name)
+int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_p,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name)
 {
-    if (!me || !frame_pst || me->rx_buffer)
+    if (!me || !frame_p || me->rx_buffer)
     {
         return -EINVAL;
     }
-    me->frame_pst = frame_pst;
+    me->frame_p = frame_p;
     me->rx_buffer = rx_buffer;
     me->data_cnt8 = 0;
     me->data_len8 = 0;
