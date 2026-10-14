@@ -175,7 +175,7 @@ static void s_ano_device_lx_init(void)
     ano_set_send_id(ANO_HANDEL, LX_GEN_DIS_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH3);
     ano_set_send_id(ANO_HANDEL, LX_RC_CH_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH2);
     ano_set_send_id(ANO_HANDEL, LX_RT_TAR_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH3);
-    ano_set_send_id(ANO_HANDEL, LX_BAT_TX,EVT_TIMER_100MS,SUB_PRIO_NORMAL);
+    ano_set_send_id(ANO_HANDEL, LX_BAT_TX,EVT_TIMER_10MS,SUB_PRIO_NORMAL);
     ano_set_send_id(ANO_HANDEL, 0xe0,EVT_NONE,SUB_PRIO_HIGH1);
 }
 

@@ -51,6 +51,9 @@ void syster_timer_init(void)
   }
 }
 
+DRIVER_INIT_4(syster_timer_init);
+
+
 //解决soft_timer下不易使用pq_push的问题
 //tasknotify 比 消息队列开销更下
 void task_timer_event(void *argument)
@@ -64,16 +67,16 @@ void task_timer_event(void *argument)
       if (NotifyValue & NOTIFY_BIT_10MS ) {
         pq_push_simple(EVT_TIMER_10MS,EVT_PRIO_HIGH,portMAX_DELAY);
       }
-      else if (NotifyValue & NOTIFY_BIT_20MS ) {
+      if (NotifyValue & NOTIFY_BIT_20MS ) {
         pq_push_simple(EVT_TIMER_20MS,EVT_PRIO_NORMAL,portMAX_DELAY);
       }
-      else if (NotifyValue & NOTIFY_BIT_100MS ) {
+      if (NotifyValue & NOTIFY_BIT_100MS ) {
         pq_push_simple(EVT_TIMER_100MS,EVT_PRIO_NORMAL,portMAX_DELAY);
       }
-      else if (NotifyValue & NOTIFY_BIT_500MS ) {
+      if (NotifyValue & NOTIFY_BIT_500MS ) {
         pq_push_simple(EVT_TIMER_500MS,EVT_PRIO_LOW,portMAX_DELAY);
       }
-      else if (NotifyValue & NOTIFY_BIT_1000MS) {
+      if (NotifyValue & NOTIFY_BIT_1000MS) {
         pq_push_simple(EVT_TIMER_1000MS,EVT_PRIO_LOW,portMAX_DELAY);
       }
     }

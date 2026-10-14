@@ -5,7 +5,7 @@
 #include "ano_base.h"
 #include "uart_base.h"
 #define FRAME_NUM_LEN 256       /* 0~0xff 共256个帧ID */
-#define FRAME_MAX_LENGTH 64
+#define FRAME_MAX_LENGTH 256    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
 struct check_repeat_t
 {
     uint8_t wait_ck;
@@ -37,6 +37,7 @@ struct ano_device_t
     ano_send_buffer_t  send_buffer;
     ano_receive_anl_t  receive_anl;
 };
+
 int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_pst,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name);
 
 
