@@ -117,6 +117,7 @@ targets:
         - user/user_control/ano/ano_device
         - user/user_control/lx_fun
         - user/driver/adc
+        - user/driver/gpio_drv
       libList: []
     excludeList: []
     settings:
