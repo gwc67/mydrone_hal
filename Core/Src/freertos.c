@@ -107,7 +107,15 @@ const osThreadAttr_t task_10ms_name_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
-
+void task_start(void)
+{
+    xTaskNotifyGive(task_tx_eventHandle);
+    xTaskNotifyGive(task_rx_eventHandle);
+    xTaskNotifyGive(task_event_nameHandle);
+    xTaskNotifyGive(task_10ms_nameHandle);
+    xTaskNotifyGive(task_ano_send_eHandle);
+    xTaskNotifyGive(task_timer_evenHandle);
+}
 /* USER CODE END FunctionPrototypes */
 
 void task_1ms(void *argument);

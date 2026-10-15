@@ -65,6 +65,7 @@ void MX_FREERTOS_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+extern osThreadId_t task_1ms_nameHandle;
 
 /* USER CODE END 0 */
 
@@ -295,11 +296,17 @@ void MPU_Config(void)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
-
   /* USER CODE END Callback 0 */
   if (htim->Instance == TIM17)
   {
     HAL_IncTick();
+  }
+  else if (htim->Instance == TIM16) {
+    if (task_1ms_nameHandle != NULL) {
+      BaseType_t highTaskWoken = pdFALSE;
+      vTaskNotifyGiveFromISR(task_1ms_nameHandle,&highTaskWoken);
+      portYIELD_FROM_ISR(highTaskWoken);
+    }
   }
   /* USER CODE BEGIN Callback 1 */
 

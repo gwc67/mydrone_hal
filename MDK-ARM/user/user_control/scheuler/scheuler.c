@@ -12,55 +12,23 @@
 #include "event.h"
 #include "double_tree.h"
 #include "ano.h"
-PrioQueue_t *g_EventQueue;
+#include "gpio_drv.h"
+#include "timer_drv/timer_drv.h"
+
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
 extern QueueHandle_t      ano_tx_queue;
-
-TaskHandle_t xTimerEventTaskHandle = NULL;
-
-#define NOTIFY_BIT_10MS     (1UL << 0)
-#define NOTIFY_BIT_20MS     (1UL << 1)
-#define NOTIFY_BIT_100MS    (1UL << 2)
-#define NOTIFY_BIT_500MS    (1UL << 3)
-#define NOTIFY_BIT_1000MS   (1UL << 4)
-
-static void s_timer_callback(TimerHandle_t xTimer)
-{
-  uint32_t ulbitMask = (uint32_t)pvTimerGetTimerID(xTimer);
-  if (xTimerEventTaskHandle != NULL) {
-    xTaskNotify(xTimerEventTaskHandle, ulbitMask, eSetBits);
-  }
-  
-}
-
-void syster_timer_init(void)
-{
-  TimerHandle_t xtimer10ms = xTimerCreate("timer10ms",pdMS_TO_TICKS(10),pdTRUE,(void*)NOTIFY_BIT_10MS,s_timer_callback);
-  TimerHandle_t xtimer20ms = xTimerCreate("timer20ms",pdMS_TO_TICKS(20),pdTRUE,(void*)NOTIFY_BIT_20MS,s_timer_callback);
-  TimerHandle_t xtimer100ms = xTimerCreate("timer100ms",pdMS_TO_TICKS(100),pdTRUE,(void*)NOTIFY_BIT_100MS,s_timer_callback);
-  TimerHandle_t xtimer500ms = xTimerCreate("timer500ms",pdMS_TO_TICKS(500),pdTRUE,(void*)NOTIFY_BIT_500MS,s_timer_callback);
-  TimerHandle_t xtimer1000ms = xTimerCreate("timer1000ms",pdMS_TO_TICKS(1000),pdTRUE,(void*)NOTIFY_BIT_1000MS,s_timer_callback);
-
-  if (xtimer1000ms != NULL || xtimer500ms != NULL) {
-    xTimerStart(xtimer10ms, 0);
-    xTimerStart(xtimer20ms, 0);
-    xTimerStart(xtimer100ms, 0);
-    xTimerStart(xtimer500ms, 0);
-    xTimerStart(xtimer1000ms, 0);
-  }
-}
-
-DRIVER_INIT_4(syster_timer_init);
-
+extern osThreadId_t task_1ms_nameHandle;
+extern TaskHandle_t xTimerEventTaskHandle;
 
 //解决soft_timer下不易使用pq_push的问题
 //tasknotify 比 消息队列开销更下
 void task_timer_event(void *argument)
 {
+  ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+  
   uint32_t NotifyValue;
   xTimerEventTaskHandle = xTaskGetCurrentTaskHandle();
-
   for(;;)
   {
     if (xTaskNotifyWait(0x00, 0xFFFFFFFF, &NotifyValue, portMAX_DELAY) == pdTRUE) {
@@ -87,6 +55,7 @@ void task_timer_event(void *argument)
 
 void task_rx(void *argument)
 {
+    ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
     struct uart_event_t rx_event;
     BaseType_t ret;
 
@@ -103,9 +72,9 @@ void task_rx(void *argument)
 void task_tx(void *argument)
 {
 
+    ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
     struct uart_event_t tx_event;
     BaseType_t ret;
-
     for (;;)
     {
         ret = xQueueReceive(uart_tx_queue, &tx_event, portMAX_DELAY);
@@ -118,6 +87,7 @@ void task_tx(void *argument)
 
 void task_ano_send(void *argument)
 {
+    ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
     struct ano_event_t ano_event;
     for (;;)
     {
@@ -130,9 +100,8 @@ void task_ano_send(void *argument)
 void task_event(void *argument)
 {
 
-  driver_init_all();
+  ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
   struct event_t receiveEvent;
-
   for(;;)
   {
     if (pq_pop( &receiveEvent, portMAX_DELAY)) {
@@ -141,4 +110,30 @@ void task_event(void *argument)
   }
 }
 
+void task_start(void);
 
+// static uint32_t s_count32;
+
+void task_1ms(void *argument)
+{
+  /* USER CODE BEGIN task_1ms */
+  driver_init_all();
+  task_start();
+  /* Infinite loop */
+  for(;;)
+  {
+    ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+
+    // s_count32++;
+    
+    // if(s_count32 == 300)
+    // {
+    //   s_count32 = 0;
+    //   gpio_drv_toggle(g_led_red);
+    // }
+
+    gpio_drv_blink(g_led_red, 2, 500, GPIO_BLINK_PRIO_LOW);
+
+  }
+  /* USER CODE END task_1ms */
+}
