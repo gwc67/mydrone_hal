@@ -3,9 +3,8 @@
 #include "FreeRTOS.h"
 #include "semphr.h"
 #include "event.h"
+#include "ano.h"
 extern QueueHandle_t      ano_tx_queue;
-
-
 //对应匿名定时发送，使用的是订阅机制，走的是统一订阅事件
 //匿名接受，使用的rx和tx单独的队列机制
 static void s_ano_event_callback(enum event_id_e id,uint32_t param,void* user)
@@ -27,7 +26,7 @@ static void s_ano_event_callback(enum event_id_e id,uint32_t param,void* user)
 
 }
 
-static int s_frame_send(struct ano_base_t* base,uint8_t frame)
+int ano_send_data(struct ano_base_t* base,uint8_t frame)
 {
     struct ano_device_t* me = CONTAINER_OF(base, struct ano_device_t, base);
     
@@ -75,7 +74,7 @@ static int s_frame_send(struct ano_base_t* base,uint8_t frame)
 }
 
 
-static int s_send_cmd(struct ano_base_t* base ,struct cmd_t* cmd_pst)
+int ano_send_cmd(struct ano_base_t* base ,struct cmd_t* cmd_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     me->frame_p->send_cmd = *cmd_pst;
@@ -85,7 +84,7 @@ static int s_send_cmd(struct ano_base_t* base ,struct cmd_t* cmd_pst)
     return 0;
 }
 
-static int s_send2check(struct ano_base_t* base, struct ck_t* ck_pst)
+int ano_set_send2check(struct ano_base_t* base, struct ck_t* ck_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     me->frame_p->send2check = *ck_pst;
@@ -96,7 +95,7 @@ static int s_send2check(struct ano_base_t* base, struct ck_t* ck_pst)
     return 0;
 }
 
-static int s_set_par(struct ano_base_t* base, struct par_t* par_pst)
+int ano_set_par(struct ano_base_t* base, struct par_t* par_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     me->frame_p->par_data = *par_pst;
@@ -107,28 +106,28 @@ static int s_set_par(struct ano_base_t* base, struct par_t* par_pst)
 }
 
 
-static int s_get_send2check(struct ano_base_t* base , struct ck_t* ck_pst)
+int ano_get_send2check(struct ano_base_t* base , struct ck_t* ck_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     *ck_pst = me->frame_p->send2check;
     return 0;
 }
 
-static int s_get_cmd(struct ano_base_t* base , struct cmd_t* cmd_pst)
+int ano_get_cmd(struct ano_base_t* base , struct cmd_t* cmd_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     *cmd_pst = me->frame_p->send_cmd;
     return 0;
 }
 
-static int s_get_par(struct ano_base_t* base , struct par_t* par_pst)
+int ano_get_par(struct ano_base_t* base , struct par_t* par_pst)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     *par_pst = me->frame_p->par_data;
     return 0;
 }
 
-static int s_data_SetWts(struct ano_base_t* base,uint8_t frame)
+int ano_data_setWts(struct ano_base_t* base,uint8_t frame)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     struct ano_event_t event = {.frame = frame,.me = base};
@@ -136,25 +135,23 @@ static int s_data_SetWts(struct ano_base_t* base,uint8_t frame)
     return 0;
 }
 
-static int s_register_callback(struct ano_base_t* base,ano_receive_anl_t receive_anl,ano_add_send_data_t add_send_data,ano_send_buffer_t send_buffer)
+int ano_register_callback(struct ano_base_t* base,ano_receive_anl_t receive_anl,ano_add_send_data_t add_send_data,ano_send_buffer_t send_buffer)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     me->add_send_data = add_send_data ;
     me->send_buffer = send_buffer;
     me->receive_anl = receive_anl;
-
     return 0;
 }
 
-static int s_clear_wait(struct ano_base_t* base)
+int ano_clear_wait(struct ano_base_t* base)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     me->frame_p->check_repeat.wait_ck = 0;
     return 0;
 }
 
-
-static int s_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id_e event_id_e,uint8_t prio)
+int ano_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id_e event_id_e,uint8_t prio)
 {
 
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
@@ -189,7 +186,7 @@ static int s_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id_e e
 
 
 
-static int s_check_0back(struct ano_base_t* base)
+int ano_check_0back(struct ano_base_t* base)
 {
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     event_desubscribe(me->sub_id);
@@ -199,20 +196,20 @@ static int s_check_0back(struct ano_base_t* base)
 }
 
 
-const ano_ops_t ano_ops_st = {
-    .send_data = s_frame_send,
-    .send_cmd = s_send_cmd,
-    .data_SetWts = s_data_SetWts,
-    .get_send2check = s_get_send2check,
-    .get_cmd = s_get_cmd,
-    .get_par = s_get_par,
-    .set_send_id = s_set_send_id,
-    .set_send2check = s_send2check,
-    .set_par = s_set_par,
-    .register_callback = s_register_callback,
-    .clear_wait = s_clear_wait,
-    .ano_check_0back = s_check_0back,
-};
+// const ano_ops_t ano_ops_st = {
+//     .send_data = s_frame_send,
+//     .send_cmd = s_send_cmd,
+//     .data_SetWts = s_data_SetWts,
+//     .get_send2check = s_get_send2check,
+//     .get_cmd = s_get_cmd,
+//     .get_par = s_get_par,
+//     .set_send_id = s_set_send_id,
+//     .set_send2check = s_send2check,
+//     .set_par = s_set_par,
+//     .register_callback = s_register_callback,
+//     .clear_wait = s_clear_wait,
+//     .ano_check_0back = ano_check_0back,
+// };
 
 static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 {
@@ -286,7 +283,6 @@ int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_p,uint8_t*
     me->data_len8 = 0;
     me->rx_state = 0;
 
-    me->base.ops = &ano_ops_st;
     me->base.name = name;
     //注册解析函数到串口
     uart_register_callback(uart_base,s_ano_rx_callback,&me->base);

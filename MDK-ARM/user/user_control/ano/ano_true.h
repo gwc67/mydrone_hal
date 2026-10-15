@@ -2,10 +2,11 @@
 #define  __ANO_TRUE_H
 
 #include <stdint.h>
-#include "ano_base.h"
+#include "ano.h"
 #include "uart_base.h"
 #define FRAME_NUM_LEN 256       /* 0~0xff 共256个帧ID */
 #define FRAME_MAX_LENGTH 256    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
+
 struct check_repeat_t
 {
     uint8_t wait_ck;
