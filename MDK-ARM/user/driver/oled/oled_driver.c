@@ -119,6 +119,9 @@ void oled_init(void)
 	ring_buf_init(&s_oled_buf,sizeof(s_oled_ring_mem),s_oled_ring_mem);
 	s_tx_idle = true;
 	/*写入一系列的命令，对OLED进行初始化配置*/
+
+	vTaskDelay(pdMS_TO_TICKS(100));     //确实必须加入一段延时，否则OLED就是不会正常启动
+	
 	oled_write_cmd(0xAE);	//设置显示开启/关闭，0xAE关闭，0xAF开启
 	
 	oled_write_cmd(0xD5);	//设置显示时钟分频比/振荡器频率
@@ -158,6 +161,7 @@ void oled_init(void)
 	oled_write_cmd(0xAF);	//开启显示
 	
 	oled_clear();				//清空显存数组
+	oled_show_str(0,0,"init",OLED_8X16);
 	oled_update();				//更新显示，清屏，防止初始化后未显示内容时花屏
 }
 
