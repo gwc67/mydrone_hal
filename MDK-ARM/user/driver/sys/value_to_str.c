@@ -3,74 +3,88 @@
 #include <stdint.h>
 #include "mesc.h"
 
-int float_to_str(char *buf, size_t buf_size, float value, uint8_t decimal_places)
+int float_to_str_fast(char *buf, uint32_t buf_size, float value, uint8_t decimal_places)
 {
-    if (buf == NULL || buf_size < 2) {
-        return -1;
+    if (buf == NULL || buf_size < 2) return -1;
+
+    // 1. 处理特殊浮点数 (防崩溃)
+    if (IS_NAN(value)) {
+        if (buf_size < 4) return -1;
+        buf[0] = 'N'; buf[1] = 'a'; buf[2] = 'N'; buf[3] = '\0';
+        return 3;
+    }
+    if (IS_INF(value)) {
+        if (buf_size < 4) return -1;
+        if (value < 0) { buf[0] = '-'; buf[1] = 'I'; buf[2] = 'N'; buf[3] = 'F'; buf[4] = '\0'; return 4; }
+        else { buf[0] = 'I'; buf[1] = 'N'; buf[2] = 'F'; buf[3] = '\0'; return 3; }
     }
 
-    /* 限制小数位数 */
-    if (decimal_places > 6) {
-        decimal_places = 6;
-    }
+    // 2. 限制小数位数并计算缩放因子 (查表法，消灭循环)
+    if (decimal_places > 6) decimal_places = 6;
+    
+    // 预计算 10 的幂，避免运行时循环乘法
+    static const uint32_t pow10[] = {1, 10, 100, 1000, 10000, 100000, 1000000};
+    uint32_t scale = pow10[decimal_places];
 
-    size_t pos = 0;
-
-    /* 处理负数 */
+    // 3. 处理负数与极小值 Bug
+    int is_negative = 0;
     if (value < 0.0f) {
-        buf[pos++] = '-';
+        is_negative = 1;
         value = -value;
     }
 
-    /* 计算缩放因子 */
-    size_t scale = 1;
-    for (uint8_t i = 0; i < decimal_places; i++) {
-        scale *= 10;
+    // 4. 核心转换：放大并四舍五入
+    // 使用 double 进行中间计算，防止大数相乘时 float 精度丢失导致末位错误
+    // 如果芯片完全不支持 double，请改回 float，但要警惕大数溢出
+    uint64_t total = (uint64_t)((double)value * (double)scale + 0.5); 
+
+    // 修复极小负数 Bug：如果四舍五入后变成了 0，则取消负号
+    if (total == 0) {
+        is_negative = 0;
     }
 
-    /* 四舍五入 */
-    float rounded = value * (float)scale + 0.5f;
-    size_t total = (size_t)rounded;
+    uint32_t integer_part = (uint32_t)(total / scale);
+    uint32_t fraction_part = (uint32_t)(total % scale);
 
-    size_t integer = total / scale;
-    size_t fraction = total % scale;
+    uint32_t pos = 0;
 
-    /* 写入整数部分 */
-    char temp[16];
+    // 写入负号
+    if (is_negative) {
+        if (pos >= buf_size - 1) return -1;
+        buf[pos++] = '-';
+    }
+
+    // 5. 写入整数部分 (使用 do-while 优化 0 的情况，减少分支)
+    char temp[10]; // 32位整数最大 4294967295，只需 10 字节
     int i = 0;
-
-    if (integer == 0) {
+    
+    if (integer_part == 0) {
         temp[i++] = '0';
     } else {
-        while (integer > 0) {
-            temp[i++] = '0' + (integer % 10);
-            integer /= 10;
+        while (integer_part > 0) {
+            temp[i++] = '0' + (integer_part % 10);
+            integer_part /= 10;
         }
     }
 
-    /* 检查缓冲区 */
     if (pos + i >= buf_size) return -1;
-
-    /* 反转写入 */
     for (int j = i - 1; j >= 0; j--) {
         buf[pos++] = temp[j];
     }
 
-    /* 写入小数部分 */
+    // 6. 写入小数部分 (消灭嵌套循环)
     if (decimal_places > 0) {
         if (pos >= buf_size - 1) return -1;
         buf[pos++] = '.';
 
-        /* 从高位到低位写入 */
-        for (int j = decimal_places - 1; j >= 0; j--) {
-            size_t divisor = 1;
-            for (int k = 0; k < j; k++) divisor *= 10;
-
-            size_t digit = fraction / divisor;
-            fraction %= divisor;
-
+        // 从高位向低位提取，每次除以 10 即可，无需重新算 divisor
+        uint32_t divisor = scale / 10; 
+        for (uint8_t j = 0; j < decimal_places; j++) {
             if (pos >= buf_size - 1) return -1;
+            uint32_t digit = fraction_part / divisor;
             buf[pos++] = '0' + digit;
+            fraction_part -= digit * divisor; // 等价于 fraction_part %= divisor，但减法通常更快
+            divisor /= 10;
         }
     }
 
@@ -79,13 +93,13 @@ int float_to_str(char *buf, size_t buf_size, float value, uint8_t decimal_places
 }
 
 
-int int32_to_str(char *buf, size_t buf_size, int32_t value)
+int int32_to_str(char *buf, uint32_t buf_size, int32_t value)
 {
     if (buf == NULL || buf_size < 2) {
         return -1;
     }
 
-    size_t pos = 0;
+    uint32_t pos = 0;
 
     /* 处理 INT32_MIN（-2147483648），避免取绝对值溢出 */
     if (value == INT32_MIN) {

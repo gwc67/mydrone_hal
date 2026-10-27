@@ -16,6 +16,7 @@
 #include "timer_drv/timer_drv.h"
 #include "ano_device_lx.h"
 #include "oled\oled_driver.h"
+#include "value_to_str.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -131,12 +132,24 @@ void task_1ms(void *argument)
     if(s_count32 == 50)
     {
 	s_count32 = 0;
+
+	static float tmp = 1.1f;
+
+	// tmp += 0.001f;
+
+	char buf[10];
+	
+	
       	// gpio_drv_toggle(g_led_red);
 	oled_clear();
+	// float_to_str_fast(buf,10,tmp,3);
+
+	// oled_show_str(0,0,buf,OLED_8X16);
+	
 	OLED_Printf(0,0,OLED_8X16, "hello gzd %d",s_count16); 
-	OLED_Printf(0,16,OLED_8X16,"hello gzd  %d",s_count16); 
-	OLED_Printf(0,32,OLED_8X16,"hello gzd  %d",s_count16); 
-	OLED_Printf(0,48,OLED_8X16,"hello gzd  %d",s_count16); 
+	// OLED_Printf(0,16,OLED_8X16,"hello gzd  %d",s_count16); 
+	// OLED_Printf(0,32,OLED_8X16,"hello gzd  %d",s_count16); 
+	// OLED_Printf(0,48,OLED_8X16,"hello gzd  %d",s_count16); 
 	oled_update();
 	
     }
