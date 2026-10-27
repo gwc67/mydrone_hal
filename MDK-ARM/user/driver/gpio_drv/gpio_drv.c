@@ -165,7 +165,7 @@ void gpio_board_init(void)
 {
 
     //蓝灯初始化
-    int ret = s_gpio_init(&s_led_blue,LED_B_GPIO_Port,LED_B_Pin,GPIO_PIN_RESET,"led_blue");
+    int ret = s_gpio_init(&s_led_blue,LED_B_GPIO_Port,LED_B_Pin,GPIO_PIN_SET,"led_blue");
     g_led_blue = &s_led_blue.base;
     if(ret != 0)
     {
@@ -173,14 +173,14 @@ void gpio_board_init(void)
     }
 
     //白灯初始化
-    ret = s_gpio_init(&s_led_green,LED_G_GPIO_Port,LED_G_Pin,GPIO_PIN_RESET,"led_white");
+    ret = s_gpio_init(&s_led_green,LED_G_GPIO_Port,LED_G_Pin,GPIO_PIN_SET,"led_white");
     g_led_green = &s_led_green.base;
     if(ret != 0)
     {
         return;
     }
 
-    ret = s_gpio_init(&s_led_red,LED_R_GPIO_Port,LED_R_Pin,GPIO_PIN_RESET,"led_red");
+    ret = s_gpio_init(&s_led_red,LED_R_GPIO_Port,LED_R_Pin,GPIO_PIN_SET,"led_red");
     g_led_red = &s_led_red.base;
     if(ret != 0)
     {

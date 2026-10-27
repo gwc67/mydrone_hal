@@ -14,7 +14,7 @@
 #include "ano.h"
 #include "gpio_drv.h"
 #include "timer_drv/timer_drv.h"
-
+#include "ano_device_lx.h"
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
 extern QueueHandle_t      ano_tx_queue;
@@ -132,7 +132,9 @@ void task_1ms(void *argument)
     //   gpio_drv_toggle(g_led_red);
     // }
 
-    gpio_drv_blink(g_led_red, 2, 500, GPIO_BLINK_PRIO_LOW);
+    // gpio_drv_blink(g_led_red, 2, 500, GPIO_BLINK_PRIO_LOW);
+    // gpio_drv_blink(g_led_blue, 2, 500, GPIO_BLINK_PRIO_LOW);
+    // gpio_drv_blink(g_led_green, 2, 500, GPIO_BLINK_PRIO_LOW);
 
   }
   /* USER CODE END task_1ms */

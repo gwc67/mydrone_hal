@@ -5,6 +5,10 @@
 #include "uarts.h"
 #include "lx_fun.h"
 #include "sbus.h"
+#include "gpio_drv.h"
+
+#define LED_NUM 3
+
 #define LX_BAT_TX      0x0d
 #define LX_GEN_VEL_TX  0x33
 #define LX_GEN_DIS_TX  0x34
@@ -129,6 +133,10 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
     }
     else if (*(data + 2) == LX_LED_RX) {
         memcpy(&s_led_light,(data + 4),sizeof(s_led_light));
+        gpio_drv_set(g_led_red, s_led_light.red == 20 ? 1 : 0);
+        gpio_drv_set(g_led_green, s_led_light.green == 20 ? 1 : 0 );
+        gpio_drv_set(g_led_blue, s_led_light.blue == 20 ? 1 : 0);
+        
     }
     else if (*(data + 2) == LX_PWM_RX) {
         memcpy(&s_lx_pwm, (data + 4), sizeof(s_lx_pwm));
@@ -180,3 +188,4 @@ static void s_ano_device_lx_init(void)
 }
 
 DRIVER_INIT_3(s_ano_device_lx_init);
+

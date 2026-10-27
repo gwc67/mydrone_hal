@@ -31,8 +31,8 @@ struct lx_state_t
 struct lx_led_t
 {
 	uint8_t red;
-	uint8_t blue;
 	uint8_t green;
+	uint8_t blue;
 	uint8_t ano;
 };
 
