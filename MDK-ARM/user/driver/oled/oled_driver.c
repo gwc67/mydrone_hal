@@ -11,7 +11,7 @@
 #include "driver_registry.h"
 
 #define OLED_RING_BUF_SIZE 	1200
-#define TX_BUF_LEN		128
+#define TX_BUF_LEN		140
 #define OLED_I2C_DEV		&hi2c1
 #define OLED_ADDR		0x78
 
@@ -157,25 +157,11 @@ void oled_init(void)
 
 	oled_write_cmd(0xAF);	//开启显示
 	
-	OLED_Clear();				//清空显存数组
-	OLED_Update();				//更新显示，清屏，防止初始化后未显示内容时花屏
+	oled_clear();				//清空显存数组
+	oled_update();				//更新显示，清屏，防止初始化后未显示内容时花屏
 }
 
 DRIVER_INIT_1(oled_init);
-
-void oled_set_cursor(uint8_t page, uint8_t x)
-{
-	/*如果使用此程序驱动1.3寸的OLED显示屏，则需要解除此注释*/
-	/*因为1.3寸的OLED驱动芯片（SH1106）有132列*/
-	/*屏幕的起始列接在了第2列，而不是第0列*/
-	/*所以需要将X加2，才能正常显示*/
-	//	X += 2;
-	/*通过指令设置页地址和列地址*/
-	oled_write_cmd(0xB0 | page);			//设置页位置
-	oled_write_cmd(0x10 | ((x & 0xF0) >> 4));	//设置X位置高4位
-	oled_write_cmd(0x00 | (x & 0x0F));		//设置X位置低4位
-}
-
 
 /*********************硬件配置*/
 
@@ -190,7 +176,7 @@ void oled_set_cursor(uint8_t page, uint8_t x)
   * 参    数：Y 指数
   * 返 回 值：等于X的Y次方
   */
-uint32_t OLED_Pow(uint32_t X, uint32_t Y)
+uint32_t oled_pow(uint32_t X, uint32_t Y)
 {
 	uint32_t Result = 1;	//结果默认为1
 	while (Y --)			//累乘Y次
@@ -207,7 +193,7 @@ uint32_t OLED_Pow(uint32_t X, uint32_t Y)
   * 参    数：testx testy 测试点的X和y坐标
   * 返 回 值：指定点是否在指定多边形内部，1：在内部，0：不在内部
   */
-uint8_t OLED_pnpoly(uint8_t nvert, int16_t *vertx, int16_t *verty, int16_t testx, int16_t testy)
+uint8_t oled_pnpoly(uint8_t nvert, int16_t *vertx, int16_t *verty, int16_t testx, int16_t testy)
 {
 	int16_t i, j, c = 0;
 	
@@ -231,7 +217,7 @@ uint8_t OLED_pnpoly(uint8_t nvert, int16_t *vertx, int16_t *verty, int16_t testx
   *           水平向右为0度，水平向左为180度或-180度，下方为正数，上方为负数，顺时针旋转
   * 返 回 值：指定点是否在指定角度内部，1：在内部，0：不在内部
   */
-uint8_t OLED_IsInAngle(int16_t X, int16_t Y, int16_t StartAngle, int16_t EndAngle)
+uint8_t oled_is_inangle(int16_t X, int16_t Y, int16_t StartAngle, int16_t EndAngle)
 {
 	int16_t PointAngle;
 	PointAngle = atan2(Y, X) / 3.14 * 180;	//计算指定点的弧度，并转换为角度表示
@@ -287,7 +273,7 @@ void OLED_SetCursor(uint8_t Page, uint8_t X)
   *           才会将显存数组的数据发送到OLED硬件，进行显示
   *           故调用显示函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_Update(void)
+void oled_update(void)
 {
 	uint8_t j;
 	/*遍历每一页*/
@@ -314,7 +300,7 @@ void OLED_Update(void)
   *           才会将显存数组的数据发送到OLED硬件，进行显示
   *           故调用显示函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_UpdateArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
+void oled_update_area(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
 {
 	int16_t j;
 	int16_t Page, Page1;
@@ -348,7 +334,7 @@ void OLED_UpdateArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_Clear(void)
+void oled_clear(void)
 {
 	memset(s_display_buf, 0, sizeof(s_display_buf));
 }
@@ -362,7 +348,7 @@ void OLED_Clear(void)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_ClearArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
+void oled_clear_area(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
 {
 	int16_t i, j;
 	
@@ -384,7 +370,7 @@ void OLED_ClearArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_Reverse(void)
+void oled_reverse(void)
 {
 	uint8_t i, j;
 	for (j = 0; j < 8; j ++)				//遍历8页
@@ -405,7 +391,7 @@ void OLED_Reverse(void)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_ReverseArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
+void oled_reverse_area(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
 {
 	int16_t i, j;
 	
@@ -432,7 +418,7 @@ void OLED_ReverseArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_ShowChar(int16_t X, int16_t Y, char Char, uint8_t FontSize)
+void oled_show_char(int16_t X, int16_t Y, char Char, uint8_t FontSize)
 {
 	if (FontSize == OLED_8X16)		//字体为宽8像素，高16像素
 	{
@@ -457,13 +443,13 @@ void OLED_ShowChar(int16_t X, int16_t Y, char Char, uint8_t FontSize)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_ShowString(int16_t X, int16_t Y, const char *String, uint8_t FontSize)
+void oled_show_str(int16_t X, int16_t Y, const char *String, uint8_t FontSize)
 {
 	uint8_t i;
 	for (i = 0; String[i] != '\0'; i++)		//遍历字符串的每个字符
 	{
 		/*调用OLED_ShowChar函数，依次显示每个字符*/
-		OLED_ShowChar(X + i * FontSize, Y, String[i], FontSize);
+		oled_show_char(X + i * FontSize, Y, String[i], FontSize);
 	}
 }
 
@@ -479,15 +465,15 @@ void OLED_ShowString(int16_t X, int16_t Y, const char *String, uint8_t FontSize)
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_ShowNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
+void oled_show_num(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
 {
 	uint8_t i;
 	for (i = 0; i < Length; i++)		//遍历数字的每一位							
 	{
 		/*调用OLED_ShowChar函数，依次显示每个数字*/
-		/*Number / OLED_Pow(10, Length - i - 1) % 10 可以十进制提取数字的每一位*/
+		/*Number / oled_pow(10, Length - i - 1) % 10 可以十进制提取数字的每一位*/
 		/*+ '0' 可将数字转换为字符格式*/
-		OLED_ShowChar(X + i * FontSize, Y, Number / OLED_Pow(10, Length - i - 1) % 10 + '0', FontSize);
+		oled_show_char(X + i * FontSize, Y, Number / oled_pow(10, Length - i - 1) % 10 + '0', FontSize);
 	}
 }
 
@@ -503,28 +489,28 @@ void OLED_ShowNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
   */
-void OLED_ShowSignedNum(int16_t X, int16_t Y, int32_t Number, uint8_t Length, uint8_t FontSize)
+void oled_show_signed_num(int16_t X, int16_t Y, int32_t Number, uint8_t Length, uint8_t FontSize)
 {
 	uint8_t i;
 	uint32_t Number1;
 	
 	if (Number >= 0)						//数字大于等于0
 	{
-		OLED_ShowChar(X, Y, '+', FontSize);	//显示+号
+		oled_show_char(X, Y, '+', FontSize);	//显示+号
 		Number1 = Number;					//Number1直接等于Number
 	}
 	else									//数字小于0
 	{
-		OLED_ShowChar(X, Y, '-', FontSize);	//显示-号
+		oled_show_char(X, Y, '-', FontSize);	//显示-号
 		Number1 = -Number;					//Number1等于Number取负
 	}
 	
 	for (i = 0; i < Length; i++)			//遍历数字的每一位								
 	{
 		/*调用OLED_ShowChar函数，依次显示每个数字*/
-		/*Number1 / OLED_Pow(10, Length - i - 1) % 10 可以十进制提取数字的每一位*/
+		/*Number1 / oled_pow(10, Length - i - 1) % 10 可以十进制提取数字的每一位*/
 		/*+ '0' 可将数字转换为字符格式*/
-		OLED_ShowChar(X + (i + 1) * FontSize, Y, Number1 / OLED_Pow(10, Length - i - 1) % 10 + '0', FontSize);
+		oled_show_char(X + (i + 1) * FontSize, Y, Number1 / oled_pow(10, Length - i - 1) % 10 + '0', FontSize);
 	}
 }
 
@@ -546,19 +532,19 @@ void OLED_ShowHexNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint
 	for (i = 0; i < Length; i++)		//遍历数字的每一位
 	{
 		/*以十六进制提取数字的每一位*/
-		SingleNumber = Number / OLED_Pow(16, Length - i - 1) % 16;
+		SingleNumber = Number / oled_pow(16, Length - i - 1) % 16;
 		
 		if (SingleNumber < 10)			//单个数字小于10
 		{
 			/*调用OLED_ShowChar函数，显示此数字*/
 			/*+ '0' 可将数字转换为字符格式*/
-			OLED_ShowChar(X + i * FontSize, Y, SingleNumber + '0', FontSize);
+			oled_show_char(X + i * FontSize, Y, SingleNumber + '0', FontSize);
 		}
 		else							//单个数字大于10
 		{
 			/*调用OLED_ShowChar函数，显示此数字*/
 			/*+ 'A' 可将数字转换为从A开始的十六进制字符*/
-			OLED_ShowChar(X + i * FontSize, Y, SingleNumber - 10 + 'A', FontSize);
+			oled_show_char(X + i * FontSize, Y, SingleNumber - 10 + 'A', FontSize);
 		}
 	}
 }
@@ -581,9 +567,9 @@ void OLED_ShowBinNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint
 	for (i = 0; i < Length; i++)		//遍历数字的每一位	
 	{
 		/*调用OLED_ShowChar函数，依次显示每个数字*/
-		/*Number / OLED_Pow(2, Length - i - 1) % 2 可以二进制提取数字的每一位*/
+		/*Number / oled_pow(2, Length - i - 1) % 2 可以二进制提取数字的每一位*/
 		/*+ '0' 可将数字转换为字符格式*/
-		OLED_ShowChar(X + i * FontSize, Y, Number / OLED_Pow(2, Length - i - 1) % 2 + '0', FontSize);
+		oled_show_char(X + i * FontSize, Y, Number / oled_pow(2, Length - i - 1) % 2 + '0', FontSize);
 	}
 }
 
@@ -606,29 +592,29 @@ void OLED_ShowFloatNum(int16_t X, int16_t Y, double Number, uint8_t IntLength, u
 	
 	if (Number >= 0)						//数字大于等于0
 	{
-		OLED_ShowChar(X, Y, '+', FontSize);	//显示+号
+		oled_show_char(X, Y, '+', FontSize);	//显示+号
 	}
 	else									//数字小于0
 	{
-		OLED_ShowChar(X, Y, '-', FontSize);	//显示-号
+		oled_show_char(X, Y, '-', FontSize);	//显示-号
 		Number = -Number;					//Number取负
 	}
 	
 	/*提取整数部分和小数部分*/
 	IntNum = Number;						//直接赋值给整型变量，提取整数
 	Number -= IntNum;						//将Number的整数减掉，防止之后将小数乘到整数时因数过大造成错误
-	PowNum = OLED_Pow(10, FraLength);		//根据指定小数的位数，确定乘数
+	PowNum = oled_pow(10, FraLength);		//根据指定小数的位数，确定乘数
 	FraNum = round(Number * PowNum);		//将小数乘到整数，同时四舍五入，避免显示误差
 	IntNum += FraNum / PowNum;				//若四舍五入造成了进位，则需要再加给整数
 	
 	/*显示整数部分*/
-	OLED_ShowNum(X + FontSize, Y, IntNum, IntLength, FontSize);
+	oled_show_num(X + FontSize, Y, IntNum, IntLength, FontSize);
 	
 	/*显示小数点*/
-	OLED_ShowChar(X + (IntLength + 1) * FontSize, Y, '.', FontSize);
+	oled_show_char(X + (IntLength + 1) * FontSize, Y, '.', FontSize);
 	
 	/*显示小数部分*/
-	OLED_ShowNum(X + (IntLength + 2) * FontSize, Y, FraNum, FraLength, FontSize);
+	oled_show_num(X + (IntLength + 2) * FontSize, Y, FraNum, FraLength, FontSize);
 }
 
 /**
@@ -691,7 +677,7 @@ void OLED_ShowImage(int16_t X, int16_t Y, uint8_t Width, uint8_t Height, const u
 	int16_t Page, Shift;
 	
 	/*将图像所在区域清空*/
-	OLED_ClearArea(X, Y, Width, Height);
+	oled_clear_area(X, Y, Width, Height);
 	
 	/*遍历指定图像涉及的相关页*/
 	/*(Height - 1) / 8 + 1的目的是Height / 8并向上取整*/
@@ -746,7 +732,7 @@ void OLED_Printf(int16_t X, int16_t Y, uint8_t FontSize, char *format, ...)
 	va_start(arg, format);					//从format开始，接收参数列表到arg变量
 	vsprintf(String, format, arg);			//使用vsprintf打印格式化字符串和参数列表到字符数组中
 	va_end(arg);							//结束变量arg
-	OLED_ShowString(X, Y, String, FontSize);//OLED显示字符数组（字符串）
+	oled_show_str(X, Y, String, FontSize);//OLED显示字符数组（字符串）
 }
 
 /**
@@ -993,7 +979,7 @@ void OLED_DrawTriangle(int16_t X0, int16_t Y0, int16_t X1, int16_t Y1, int16_t X
 			{
 				/*调用OLED_pnpoly，判断指定点是否在指定三角形之中*/
 				/*如果在，则画点，如果不在，则不做处理*/
-				if (OLED_pnpoly(3, vx, vy, i, j)) {OLED_DrawPoint(i, j);}
+				if (oled_pnpoly(3, vx, vy, i, j)) {OLED_DrawPoint(i, j);}
 			}
 		}
 	}
@@ -1218,10 +1204,10 @@ void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int1
 	y = Radius;
 	
 	/*在画圆的每个点时，判断指定点是否在指定角度内，在，则画点，不在，则不做处理*/
-	if (OLED_IsInAngle(x, y, StartAngle, EndAngle))	{OLED_DrawPoint(X + x, Y + y);}
-	if (OLED_IsInAngle(-x, -y, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y - y);}
-	if (OLED_IsInAngle(y, x, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y + x);}
-	if (OLED_IsInAngle(-y, -x, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y - x);}
+	if (oled_is_inangle(x, y, StartAngle, EndAngle))	{OLED_DrawPoint(X + x, Y + y);}
+	if (oled_is_inangle(-x, -y, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y - y);}
+	if (oled_is_inangle(y, x, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y + x);}
+	if (oled_is_inangle(-y, -x, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y - x);}
 	
 	if (IsFilled)	//指定圆弧填充
 	{
@@ -1229,7 +1215,7 @@ void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int1
 		for (j = -y; j < y; j ++)
 		{
 			/*在填充圆的每个点时，判断指定点是否在指定角度内，在，则画点，不在，则不做处理*/
-			if (OLED_IsInAngle(0, j, StartAngle, EndAngle)) {OLED_DrawPoint(X, Y + j);}
+			if (oled_is_inangle(0, j, StartAngle, EndAngle)) {OLED_DrawPoint(X, Y + j);}
 		}
 	}
 	
@@ -1247,14 +1233,14 @@ void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int1
 		}
 		
 		/*在画圆的每个点时，判断指定点是否在指定角度内，在，则画点，不在，则不做处理*/
-		if (OLED_IsInAngle(x, y, StartAngle, EndAngle)) {OLED_DrawPoint(X + x, Y + y);}
-		if (OLED_IsInAngle(y, x, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y + x);}
-		if (OLED_IsInAngle(-x, -y, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y - y);}
-		if (OLED_IsInAngle(-y, -x, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y - x);}
-		if (OLED_IsInAngle(x, -y, StartAngle, EndAngle)) {OLED_DrawPoint(X + x, Y - y);}
-		if (OLED_IsInAngle(y, -x, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y - x);}
-		if (OLED_IsInAngle(-x, y, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y + y);}
-		if (OLED_IsInAngle(-y, x, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y + x);}
+		if (oled_is_inangle(x, y, StartAngle, EndAngle)) {OLED_DrawPoint(X + x, Y + y);}
+		if (oled_is_inangle(y, x, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y + x);}
+		if (oled_is_inangle(-x, -y, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y - y);}
+		if (oled_is_inangle(-y, -x, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y - x);}
+		if (oled_is_inangle(x, -y, StartAngle, EndAngle)) {OLED_DrawPoint(X + x, Y - y);}
+		if (oled_is_inangle(y, -x, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y - x);}
+		if (oled_is_inangle(-x, y, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y + y);}
+		if (oled_is_inangle(-y, x, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y + x);}
 		
 		if (IsFilled)	//指定圆弧填充
 		{
@@ -1262,22 +1248,30 @@ void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int1
 			for (j = -y; j < y; j ++)
 			{
 				/*在填充圆的每个点时，判断指定点是否在指定角度内，在，则画点，不在，则不做处理*/
-				if (OLED_IsInAngle(x, j, StartAngle, EndAngle)) {OLED_DrawPoint(X + x, Y + j);}
-				if (OLED_IsInAngle(-x, j, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y + j);}
+				if (oled_is_inangle(x, j, StartAngle, EndAngle)) {OLED_DrawPoint(X + x, Y + j);}
+				if (oled_is_inangle(-x, j, StartAngle, EndAngle)) {OLED_DrawPoint(X - x, Y + j);}
 			}
 			
 			/*遍历两侧部分*/
 			for (j = -x; j < x; j ++)
 			{
 				/*在填充圆的每个点时，判断指定点是否在指定角度内，在，则画点，不在，则不做处理*/
-				if (OLED_IsInAngle(-y, j, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y + j);}
-				if (OLED_IsInAngle(y, j, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y + j);}
+				if (oled_is_inangle(-y, j, StartAngle, EndAngle)) {OLED_DrawPoint(X - y, Y + j);}
+				if (oled_is_inangle(y, j, StartAngle, EndAngle)) {OLED_DrawPoint(X + y, Y + j);}
 			}
 		}
 	}
 }
 
 /*********************功能函数*/
+
+
+void oled_print_int(int16_t x,int16_t y,char* str1,int num,char* str2,uint8_t font_size)
+{
+	oled_show_str(x,y,str1,font_size);
+	oled_show_signed_num(x+sizeof(str1),y,num,3,font_size);
+	oled_show_str(x+sizeof(str1)+3,y,str2,font_size);
+}
 
 
 /*****************江协科技|版权所有****************/

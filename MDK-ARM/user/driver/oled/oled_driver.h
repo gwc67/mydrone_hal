@@ -15,20 +15,20 @@
 #define OLED_FILLED				1
 
 
-void OLED_Update(void);
-void OLED_UpdateArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height);
+void oled_update(void);
+void oled_update_area(int16_t X, int16_t Y, uint8_t Width, uint8_t Height);
 
 /*显存控制函数*/
-void OLED_Clear(void);
-void OLED_ClearArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height);
-void OLED_Reverse(void);
-void OLED_ReverseArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height);
+void oled_clear(void);
+void oled_clear_area(int16_t X, int16_t Y, uint8_t Width, uint8_t Height);
+void oled_reverse(void);
+void oled_reverse_area(int16_t X, int16_t Y, uint8_t Width, uint8_t Height);
 
 /*显示函数*/
-void OLED_ShowChar(int16_t X, int16_t Y, char Char, uint8_t FontSize);
-void OLED_ShowString(int16_t X, int16_t Y,const char *String, uint8_t FontSize);
-void OLED_ShowNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize);
-void OLED_ShowSignedNum(int16_t X, int16_t Y, int32_t Number, uint8_t Length, uint8_t FontSize);
+void oled_show_char(int16_t X, int16_t Y, char Char, uint8_t FontSize);
+void oled_show_str(int16_t X, int16_t Y,const char *String, uint8_t FontSize);
+void oled_show_num(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize);
+void oled_show_signed_num(int16_t X, int16_t Y, int32_t Number, uint8_t Length, uint8_t FontSize);
 void OLED_ShowHexNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize);
 void OLED_ShowBinNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize);
 void OLED_ShowFloatNum(int16_t X, int16_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint8_t FontSize);

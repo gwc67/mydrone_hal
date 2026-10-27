@@ -6,6 +6,11 @@
 #define unlikely(x) (__builtin_expect((bool)!!(x), false) != 0L)
 #define ARG_UNUSED(x) (void)(x)
 
+#define IS_NAN(x)   ((x) != (x))
+#define IS_INF(x)   (!IS_NAN(x) && IS_NAN(x - x))
+
+
+
 #define CHECKIF(expr) \
 	if (expr)
 

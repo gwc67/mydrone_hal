@@ -132,9 +132,12 @@ void task_1ms(void *argument)
     {
 	s_count32 = 0;
       	// gpio_drv_toggle(g_led_red);
-	OLED_Clear();
-	OLED_Printf(0,0,OLED_8X16,"hello %d",s_count16); 
-	OLED_Update();
+	oled_clear();
+	OLED_Printf(0,0,OLED_8X16, "hello gzd %d",s_count16); 
+	OLED_Printf(0,16,OLED_8X16,"hello gzd  %d",s_count16); 
+	OLED_Printf(0,32,OLED_8X16,"hello gzd  %d",s_count16); 
+	OLED_Printf(0,48,OLED_8X16,"hello gzd  %d",s_count16); 
+	oled_update();
 	
     }
 
