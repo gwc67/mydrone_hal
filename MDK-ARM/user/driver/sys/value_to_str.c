@@ -93,48 +93,46 @@ int float_to_str_fast(char *buf, uint32_t buf_size, float value, uint8_t decimal
 }
 
 
-int int32_to_str(char *buf, uint32_t buf_size, int32_t value)
+int int32_to_str_fast(char *buf, uint32_t buf_size, int32_t value)
 {
     if (buf == NULL || buf_size < 2) {
         return -1;
     }
 
     uint32_t pos = 0;
+    uint32_t uvalue; // 使用无符号整数进行数学运算，速度更快
 
-    /* 处理 INT32_MIN（-2147483648），避免取绝对值溢出 */
-    if (value == INT32_MIN) {
-        const char *min_str = "-2147483648";
-        for (int i = 0; min_str[i] != '\0'; i++) {
-            if (pos >= buf_size - 1) return -1;
-            buf[pos++] = min_str[i];
-        }
-        buf[pos] = '\0';
-        return (int)pos;
-    }
-
-    /* 处理负数 */
+    /* 1. 处理负数（巧妙化解 INT32_MIN 溢出危机） */
     if (value < 0) {
+        if (pos >= buf_size - 1) return -1;
         buf[pos++] = '-';
-        value = -value;
+        
+        // 核心魔法：先强转为 uint32_t，再取负。
+        // 对于 INT32_MIN (-2147483648)，强转后是 0x80000000，
+        // 对其取负（0 - 0x80000000）在无符号运算下依然是 0x80000000 (即 2147483648)。
+        // 完美避开了有符号整数取绝对值的溢出未定义行为！
+        uvalue = 0U - (uint32_t)value; 
+    } else {
+        uvalue = (uint32_t)value;
     }
 
-    /* 提取各位数字（逆序） */
-    char temp[12];
+    /* 2. 提取各位数字（逆序存入临时数组） */
+    char temp[10]; // 32位无符号整数最大 4294967295，最多 10 位
     int i = 0;
 
-    if (value == 0) {
+    if (uvalue == 0) {
         temp[i++] = '0';
     } else {
-        while (value > 0) {
-            temp[i++] = '0' + (value % 10);
-            value /= 10;
+        while (uvalue > 0) {
+            temp[i++] = '0' + (uvalue % 10);
+            uvalue /= 10;
         }
     }
 
-    /* 检查缓冲区 */
+    /* 3. 检查缓冲区剩余空间 */
     if (pos + i >= buf_size) return -1;
 
-    /* 反转写入 */
+    /* 4. 反转写入目标缓冲区 */
     for (int j = i - 1; j >= 0; j--) {
         buf[pos++] = temp[j];
     }

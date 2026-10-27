@@ -9,6 +9,8 @@
 #include "stdarg.h"
 #include "stdio.h"
 #include "driver_registry.h"
+#include "value_to_str.h"
+
 
 #define OLED_RING_BUF_SIZE 	1200
 #define TX_BUF_LEN		140
@@ -1270,13 +1272,94 @@ void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int1
 /*********************功能函数*/
 
 
-void oled_print_int(int16_t x,int16_t y,char* str1,int num,char* str2,uint8_t font_size)
+void oled_print_float(int16_t x, int16_t y, 
+                      const char *str1, 
+                      float data, 
+                      uint8_t decimal_places, 
+                      const char *str2, 
+                      uint8_t font_size)
 {
-	oled_show_str(x,y,str1,font_size);
-	oled_show_signed_num(x+sizeof(str1),y,num,3,font_size);
-	oled_show_str(x+sizeof(str1)+3,y,str2,font_size);
+    // 1. 扩大缓冲区，防止极端数据（如 -123.456789）导致栈溢出
+    // 最大可能长度: 负号(1) + 整数(4) + 小数点(1) + 小数(6) + 结束符(1) = 13
+    char buf[16];
+
+    // 2. 获取字体宽度（像素）
+    // 假设 font_size 传入的是 6 或 8。如果是其他枚举值，请改为 if-else 或 switch
+    uint8_t font_width = (font_size == 8) ? 8 : 6;
+
+    // 3. 转换浮点数，并直接获取字符串长度（避免再次调用 strlen，提升性能）
+    int buf_len = float_to_str_fast(buf, sizeof(buf), data, decimal_places);
+    if (buf_len < 0){
+        buf_len = 0; // 转换失败时的防御性处理
+        buf[0] = '\0';
+    }
+
+    int16_t current_x = x;
+
+    // 4. 打印前缀 str1 (带 NULL 防护)
+    if (str1 != NULL && str1[0] != '\0'){
+        oled_show_str(current_x, y, str1, font_size);
+        // 关键修正：像素坐标 = 当前X + (字符数 * 字体宽度)
+        current_x += (int16_t)(strlen(str1) * font_width);
+    }
+
+    // 5. 打印浮点数核心数据
+    oled_show_str(current_x, y, buf, font_size);
+    current_x += (int16_t)(buf_len * font_width);
+
+    // 6. 打印后缀 str2 (带 NULL 防护)
+    if (str2 != NULL && str2[0] != '\0')  
+        oled_show_str(current_x, y, str2, font_size);
+        // current_x += (int16_t)(strlen(str2) * font_width); // 如果后面还要接着画，需要这行
+
 }
 
+/**
+ * @brief 在 OLED 屏幕上打印整数（支持前缀和后缀）
+ * 
+ * @param x             起始 X 像素坐标
+ * @param y             起始 Y 像素坐标
+ * @param str1          前缀字符串 (可为 NULL)
+ * @param data          要打印的 32 位整数
+ * @param str2          后缀字符串 (可为 NULL)
+ * @param font_size     字体大小 (传入 6 代表 6x8，传入 8 代表 8x16)
+ */
+void oled_print_int(int16_t x, int16_t y, 
+                    const char *str1, 
+                    int32_t data, 
+                    const char *str2, 
+                    uint8_t font_size)
+{
+    // 1. 缓冲区准备 (最大 "-2147483648" 需要 12 字节，给 16 字节留足余量)
+    char buf[16]; 
+    
+    // 2. 获取字体宽度（像素）
+    uint8_t font_width = (font_size == OLED_8X16) ? 8 : 6; 
+
+    // 3. 转换整数，并获取字符串长度
+    int buf_len = int32_to_str_fast(buf, sizeof(buf), data);
+    if (buf_len < 0) {
+        buf_len = 0; 
+        buf[0] = '\0';
+    }
+
+    int16_t current_x = x;
+
+    // 4. 打印前缀 str1 (带 NULL 和 空字符串 防护)
+    if (str1 != NULL && str1[0] != '\0') {
+        oled_show_str(current_x, y, str1, font_size);
+        // 像素偏移 = 字符数 * 字体宽度
+        current_x += (int16_t)(strlen(str1) * font_width); 
+    }
+
+    // 5. 打印整数核心数据
+    oled_show_str(current_x, y, buf, font_size);
+    current_x += (int16_t)(buf_len * font_width);
+
+    // 6. 打印后缀 str2 (带 NULL 和 空字符串 防护)
+    if (str2 != NULL && str2[0] != '\0')
+        oled_show_str(current_x, y, str2, font_size); 
+}
 
 /*****************江协科技|版权所有****************/
 /*****************jiangxiekeji.com*****************/

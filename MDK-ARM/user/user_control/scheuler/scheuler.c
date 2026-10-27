@@ -133,23 +133,13 @@ void task_1ms(void *argument)
     {
 	s_count32 = 0;
 
-	static float tmp = 1.1f;
+	static float tmp = -1.1f;
 
 	tmp += 0.001f;
 
-	char buf[10];
-	
-	
-      	// gpio_drv_toggle(g_led_red);
 	oled_clear();
-	float_to_str_fast(buf,10,tmp,3);
-
-	oled_show_str(0,0,buf,OLED_8X16);
-	
-	// OLED_Printf(0,0,OLED_8X16, "hello gzd %d",s_count16); 
-	// OLED_Printf(0,16,OLED_8X16,"hello gzd  %d",s_count16); 
-	// OLED_Printf(0,32,OLED_8X16,"hello gzd  %d",s_count16); 
-	// OLED_Printf(0,48,OLED_8X16,"hello gzd  %d",s_count16); 
+	oled_print_float(0,0,NULL,tmp,DEC_3_PLACES,NULL,OLED_8X16);
+	oled_print_int(0,16,"int:",s_count16," gzd",OLED_8X16);
 	oled_update();
 	
     }
