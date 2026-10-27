@@ -17,6 +17,7 @@
 		((type *)(((char *)(ptr)) - offsetof(type, field)));                               \
 })
     
+#define	EIO 5
 #define	EAGAIN 11		/* No more processes */
 #define	ENOMEM 12		/* Device or resource busy */
 #define	EBUSY 16		/* Device or resource busy */

@@ -15,6 +15,8 @@
 #include "gpio_drv.h"
 #include "timer_drv/timer_drv.h"
 #include "ano_device_lx.h"
+#include "oled\oled_driver.h"
+
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
 extern QueueHandle_t      ano_tx_queue;
@@ -112,8 +114,8 @@ void task_event(void *argument)
 
 void task_start(void);
 
-// static uint32_t s_count32;
-
+static uint32_t s_count32;
+static uint32_t s_count16;
 void task_1ms(void *argument)
 {
   /* USER CODE BEGIN task_1ms */
@@ -124,13 +126,17 @@ void task_1ms(void *argument)
   {
     ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
 
-    // s_count32++;
-    
-    // if(s_count32 == 300)
-    // {
-    //   s_count32 = 0;
-    //   gpio_drv_toggle(g_led_red);
-    // }
+    s_count32++;
+    s_count16++;
+    if(s_count32 == 50)
+    {
+	s_count32 = 0;
+      	// gpio_drv_toggle(g_led_red);
+	OLED_Clear();
+	OLED_Printf(0,0,OLED_8X16,"hello %d",s_count16); 
+	OLED_Update();
+	
+    }
 
     // gpio_drv_blink(g_led_red, 2, 500, GPIO_BLINK_PRIO_LOW);
     // gpio_drv_blink(g_led_blue, 2, 500, GPIO_BLINK_PRIO_LOW);
