@@ -163,7 +163,7 @@ void oled_init(void)
 	oled_write_cmd(0xAF);	//开启显示
 	
 	oled_clear();				//清空显存数组
-	oled_show_str(0,0,"init",OLED_8X16);
+	oled_show_str(0,0,"is initing",OLED_8X16);
 	oled_update();				//更新显示，清屏，防止初始化后未显示内容时花屏
 }
 

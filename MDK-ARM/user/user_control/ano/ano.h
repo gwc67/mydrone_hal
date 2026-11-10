@@ -65,7 +65,7 @@ extern struct ano_base_t* g_lx_ano;
 int ano_send_cmd(struct ano_base_t*me, struct cmd_t* cmd_pst);
 int ano_set_send2check(struct ano_base_t*me, struct ck_t* ck_pst);
 int ano_set_par(struct ano_base_t*me, struct par_t* par_pst);
-int ano_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id_e event_id_e,uint8_t prio);
+int ano_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id event_id,uint8_t prio);
 int ano_send_data(struct ano_base_t* me, uint8_t frame);
 int ano_data_setWts(struct ano_base_t* base,uint8_t frame);
 int ano_get_send2check(struct ano_base_t* base , struct ck_t* ck_pst);

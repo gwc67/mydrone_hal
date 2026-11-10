@@ -7,7 +7,7 @@
 
 typedef int16_t sub_handler_t  ;
 
-enum event_id_e
+enum event_id
 {
     EVT_NONE,
     EVT_TIMER_10MS,
@@ -30,7 +30,7 @@ enum {
 };
 
 // 定义优先级枚举，数值越大，优先级越高
-enum event_prio_e
+enum event_prio
 {
     EVT_PRIO_LOW,
     EVT_PRIO_NORMAL,
@@ -38,21 +38,21 @@ enum event_prio_e
     EVT_PRIO_MAX  // 用于记录队列总数
 };
 
-struct event_t {
-  enum event_id_e id;
-  enum event_prio_e prio;
+struct event {
+  enum event_id id;
+  enum event_prio prio;
   uint32_t param;
   uint32_t seq;
 };
 
 
-typedef void (*event_handler_t)(enum event_id_e id, uint32_t param, void *user);
+typedef void (*event_handler_t)(enum event_id id, uint32_t param, void *user);
 
-void event_publish_sy(enum event_id_e id,uint32_t param);
+void event_publish_sy(enum event_id id,uint32_t param);
 
-sub_handler_t event_subscribe(enum event_id_e id, event_handler_t handler, void *user, uint8_t priority);
+sub_handler_t event_subscribe(enum event_id id, event_handler_t handler, void *user, uint8_t priority);
 
-void dispatch_event(struct event_t *e);
+void dispatch_event(struct event *e);
 
 int event_desubscribe(sub_handler_t handler);
 

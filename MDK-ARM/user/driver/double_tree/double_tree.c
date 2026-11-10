@@ -1,18 +1,18 @@
 #include "double_tree.h"
 #include "event.h"
 #include "driver_registry.h"
-struct PrioQueue_t {
-    struct event_t heap[PQ_MAX_CAPACITY];
+struct prio_queue {
+    struct event heap[PQ_MAX_CAPACITY];
     uint32_t size;
     uint32_t seq_counter;           //全局递增序列号
     SemaphoreHandle_t mutex;   
     SemaphoreHandle_t sem;          //计数信号量，用于阻塞等待
 };
 
-static struct PrioQueue_t s_pq;
+static struct prio_queue s_pq;
 
 //prio 越大 优先级越高
-static inline BaseType_t is_higher(const struct event_t *a,const struct event_t *b)
+static inline BaseType_t is_higher(const struct event *a,const struct event *b)
 {
     if (a->prio > b->prio) {
      return pdTRUE;
@@ -23,16 +23,16 @@ static inline BaseType_t is_higher(const struct event_t *a,const struct event_t 
     return pdFALSE;
 }
 
-static void heap_swap(struct event_t *a,struct event_t* b)
+static void heap_swap(struct event *a,struct event* b)
 {
-    struct event_t temp = *a;
+    struct event temp = *a;
     *a = *b;
     *b = temp;
 }
 
 
 //上浮，将自己替换成父母
-static void heap_bubble_up( PrioQueue_t* pq,uint32_t index)
+static void heap_bubble_up(struct prio_queue* pq,uint32_t index)
 {
     while (index > 0) {
         uint32_t parent = (index - 1) / 2;
@@ -46,7 +46,7 @@ static void heap_bubble_up( PrioQueue_t* pq,uint32_t index)
     }
 }
 
-static void heap_bubble_down( PrioQueue_t *pq,uint32_t index)
+static void heap_bubble_down(struct prio_queue *pq,uint32_t index)
 {
     while (1) {
         uint32_t left = 2*index + 1;
@@ -72,10 +72,7 @@ static void heap_bubble_down( PrioQueue_t *pq,uint32_t index)
     }
 }
 
-
-
-//这样不就只能创建一个static 静态变量吗？
-void pq_init(void)
+void prio_queue_init(void)
 {
     s_pq.size = 0;
     s_pq.seq_counter = 0;
@@ -87,10 +84,10 @@ void pq_init(void)
     }
 }
 
-DRIVER_INIT_1(pq_init);
+DRIVER_INIT_1(prio_queue_init);
 
-BaseType_t pq_push_simple(enum event_id_e id,
-  enum event_prio_e prio,TickType_t timeout)
+BaseType_t pq_push_simple(enum event_id id,
+  enum event_prio prio,TickType_t timeout)
 {
 
     if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
@@ -102,7 +99,7 @@ BaseType_t pq_push_simple(enum event_id_e id,
         return errQUEUE_FULL;
     }
 
-    struct event_t event = {.id = id,.prio = prio};
+    struct event event = {.id = id,.prio = prio};
 
     s_pq.heap[s_pq.size] = event;
     s_pq.heap[s_pq.size].seq = s_pq.seq_counter++;
@@ -116,7 +113,7 @@ BaseType_t pq_push_simple(enum event_id_e id,
     return pdPASS;
 }
 
-BaseType_t pq_push(const struct event_t* event,TickType_t timeout)
+BaseType_t pq_push(const struct event* event,TickType_t timeout)
 {
      if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
         return pdFAIL;
@@ -139,7 +136,7 @@ BaseType_t pq_push(const struct event_t* event,TickType_t timeout)
     return pdPASS;
 }
 
-BaseType_t pq_pushfromIsr(const struct event_t *event, BaseType_t *pxHigherprioTaskWoken)
+BaseType_t pq_pushfromIsr(const struct event *event, BaseType_t *pxHigherprioTaskWoken)
 {
     UBaseType_t uxSavedInterruptStautus = taskENTER_CRITICAL_FROM_ISR();
 
@@ -158,7 +155,7 @@ BaseType_t pq_pushfromIsr(const struct event_t *event, BaseType_t *pxHigherprioT
     return pdPASS;
 }
 
-BaseType_t pq_pop(struct event_t *out_event, TickType_t timeout)
+BaseType_t pq_pop(struct event *out_event, TickType_t timeout)
 {
     if (out_event == NULL) {
         return pdFAIL;

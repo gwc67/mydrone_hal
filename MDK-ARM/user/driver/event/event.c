@@ -4,7 +4,7 @@
 #include "driver_registry.h"
 #include "mesc.h"
 struct sub_item_t {
-    enum event_id_e id;
+    enum event_id id;
     event_handler_t handler;
     void *user;
     uint8_t used;
@@ -29,7 +29,7 @@ void event_bus_init(void)
 }
 DRIVER_INIT_1(event_bus_init);
 
-sub_handler_t event_subscribe(enum event_id_e id, event_handler_t handler, void *user, uint8_t priority)
+sub_handler_t event_subscribe(enum event_id id, event_handler_t handler, void *user, uint8_t priority)
 {
 
     if (priority > SUB_PRIO_MAX)
@@ -53,7 +53,7 @@ sub_handler_t event_subscribe(enum event_id_e id, event_handler_t handler, void 
     return -1;
 }
 
-void event_publish_sy(enum event_id_e id,uint32_t param)
+void event_publish_sy(enum event_id id,uint32_t param)
 {
   uint16_t i;
   for (i = 0; i < SUB_MAX; i++) {
@@ -64,7 +64,7 @@ void event_publish_sy(enum event_id_e id,uint32_t param)
 }
 
 //prio 越小先执行
-void dispatch_event(struct event_t *e)
+void dispatch_event(struct event *e)
 {
     for (int16_t prior = 0; prior < SUB_PRIO_SUM; prior++)
     {
@@ -87,16 +87,16 @@ int event_desubscribe(sub_handler_t handler)
     return 0;
 }
 
-// void event_publish_ay(enum event_id_e id, uint32_t param, enum event_prio_e prior)
+// void event_publish_ay(enum event_id_e id, uint32_t param, enum event_prio prior)
 // {
-//     struct event_t e = {.id = id, .param = param};
+//     struct event e = {.id = id, .param = param};
 //     xQueueSend(event_queue[prior], &e, 0);
 //     xSemaphoreGive(dispatch_semap);
 // }
 
-// void event_publish_ay_isr(enum event_id_e id,uint32_t param,enum event_prio_e prior)
+// void event_publish_ay_isr(enum event_id_e id,uint32_t param,enum event_prio prior)
 // {
-//     struct event_t e = {.id = id,.param = param};
+//     struct event e = {.id = id,.param = param};
 //     BaseType_t xtaskwoken = pdFALSE;
 //     xQueueSendToBackFromISR(event_queue[prior], &e, &xtaskwoken);
 //     xSemaphoreGiveFromISR(dispatch_semap,&xtaskwoken);

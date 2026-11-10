@@ -7,7 +7,7 @@
 extern QueueHandle_t      ano_tx_queue;
 //对应匿名定时发送，使用的是订阅机制，走的是统一订阅事件
 //匿名接受，使用的rx和tx单独的队列机制
-static void s_ano_event_callback(enum event_id_e id,uint32_t param,void* user)
+static void s_ano_event_callback(enum event_id id,uint32_t param,void* user)
 {
 
     struct ano_event_t* event = (struct ano_event_t*)user;
@@ -151,15 +151,15 @@ int ano_clear_wait(struct ano_base_t* base)
     return 0;
 }
 
-int ano_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id_e event_id_e,uint8_t prio)
+int ano_set_send_id(struct ano_base_t* base,uint8_t frame,enum event_id event_id,uint8_t prio)
 {
 
     struct ano_device_t *me = CONTAINER_OF(base,struct ano_device_t,base);
     me->frame_p->ano_event_p[frame].me = base;
     me->frame_p->ano_event_p[frame].frame = frame;
-    if(event_id_e != EVT_NONE)
+    if(event_id != EVT_NONE)
     {
-        event_subscribe(event_id_e, s_ano_event_callback,&me->frame_p->ano_event_p[frame],prio);
+        event_subscribe(event_id, s_ano_event_callback,&me->frame_p->ano_event_p[frame],prio);
     }
     return 0;
 }
