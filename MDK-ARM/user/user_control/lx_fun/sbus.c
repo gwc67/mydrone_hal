@@ -62,7 +62,7 @@ int sbus_analyze(uint8_t* data,uint32_t len,void* user_data)
 
 void subs_init(void)
 {
-    uart_register_callback(g_uart_sbus,sbus_analyze, NULL);
+    uart_callback_set(g_uart_sbus,sbus_analyze, NULL);
     s_rc_input.fail_safe = 1;// no_signal：是飞控自己统计出来的（1 秒内成功帧数 ≤ 5），属于“软件层面的失联判断”。
     s_rc_input.no_signal = 1;// fail_safe：是接收机硬件层面告知飞控的（通过 SBUS 帧内的标志位），属于“硬件层面的失控通知”。
 }

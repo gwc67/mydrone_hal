@@ -53,15 +53,15 @@ sub_handler_t event_subscribe(enum event_id id, event_handler_t handler, void *u
     return -1;
 }
 
-void event_publish_sy(enum event_id id,uint32_t param)
-{
-  uint16_t i;
-  for (i = 0; i < SUB_MAX; i++) {
-    if ((s_subs[i].used != 0) && (s_subs[i].id == id)) {
-      s_subs[i].handler(id,param,s_subs[i].user);
-    }
-  }
-}
+// void event_publish_sy(enum event_id id,uint32_t param)
+// {
+//   uint16_t i;
+//   for (i = 0; i < SUB_MAX; i++) {
+//     if ((s_subs[i].used != 0) && (s_subs[i].id == id)) {
+//       s_subs[i].handler(id,s_subs[i].user);
+//     }
+//   }
+// }
 
 //prio 越小先执行
 void dispatch_event(struct event *e)
@@ -72,7 +72,7 @@ void dispatch_event(struct event *e)
         {
             if (s_subs[i].used && s_subs[i].id == e->id && s_subs[i].priority == prior)
             {
-                s_subs[i].handler(e->id, e->param, s_subs[i].user);
+                s_subs[i].handler(e->id, s_subs[i].user);
             }
         }
     }

@@ -41,14 +41,11 @@ enum event_prio
 struct event {
   enum event_id id;
   enum event_prio prio;
-  uint32_t param;
   uint32_t seq;
 };
 
 
-typedef void (*event_handler_t)(enum event_id id, uint32_t param, void *user);
-
-void event_publish_sy(enum event_id id,uint32_t param);
+typedef void (*event_handler_t)(enum event_id id, void *user);
 
 sub_handler_t event_subscribe(enum event_id id, event_handler_t handler, void *user, uint8_t priority);
 

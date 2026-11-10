@@ -39,13 +39,13 @@ UART_HandleTypeDef* uart_get_handle(uart_base_t* me)
     }
     return  me->ops->uart_get_handle(me);
 }
-int uart_register_callback(uart_base_t* me,uart_callback_t callback,void* user_data)
+int uart_callback_set(uart_base_t* me,uart_callback_t cb,void* user_data)
 {
-    CHECKIF(!me || !me->ops->uart_register_callback)
+    CHECKIF(!me || !me->ops->uart_callback_set)
     {
         return -EINVAL;
     }
-    return  me->ops->uart_register_callback(me,callback,user_data);
+    return  me->ops->uart_callback_set(me,cb,user_data);
 }
 
 int uart_rx_analyze(uart_base_t*me)

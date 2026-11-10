@@ -7,7 +7,7 @@
 extern QueueHandle_t      ano_tx_queue;
 //对应匿名定时发送，使用的是订阅机制，走的是统一订阅事件
 //匿名接受，使用的rx和tx单独的队列机制
-static void s_ano_event_callback(enum event_id id,uint32_t param,void* user)
+static void s_ano_event_callback(enum event_id id,void* user)
 {
 
     struct ano_event_t* event = (struct ano_event_t*)user;
@@ -23,7 +23,6 @@ static void s_ano_event_callback(enum event_id id,uint32_t param,void* user)
         }
     }
     xQueueSend(ano_tx_queue,event,0);
-
 }
 
 int ano_send_data(struct ano_base_t* base,uint8_t frame)
@@ -285,7 +284,7 @@ int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_p,uint8_t*
 
     me->base.name = name;
     //注册解析函数到串口
-    uart_register_callback(uart_base,s_ano_rx_callback,&me->base);
+    uart_callback_set(uart_base,s_ano_rx_callback,&me->base);
     return 0;
 }
 

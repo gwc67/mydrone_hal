@@ -22,7 +22,7 @@ typedef struct {
     int (*uart_rx_enable)(uart_base_t* me);                  //由于是异步的，故这个是设置多久没数据判断为空闲状态     
     UART_HandleTypeDef* (*uart_get_handle)(uart_base_t* me);
     int (*uart_rx_analyze)(uart_base_t*me);
-    int (*uart_register_callback)(uart_base_t* me,uart_callback_t callback,void* user_data);
+    int (*uart_callback_set)(uart_base_t* me,uart_callback_t callback,void* user_data);
     int (*uart_tx_isr)(struct uart_base_t *base);
     int (*uart_tx_callback)(struct uart_base_t* base,enum uart_event_type_e event);
 }uart_ops_t;
@@ -48,7 +48,7 @@ int uart_transmit(uart_base_t* me,uint8_t* data_puc ,uint32_t len32);
 int uart_receive_enable(uart_base_t* me);
 int uart_rx_isr(uart_base_t* me,uint32_t len32);
 UART_HandleTypeDef* uart_get_handle(uart_base_t* me);
-int uart_register_callback(uart_base_t* me,uart_callback_t callback,void* user_data);
+int uart_callback_set(uart_base_t* me,uart_callback_t callback,void* user_data);
 int uart_rx_analyze(uart_base_t*me);
 int uart_tx_callback(struct uart_base_t* me,enum uart_event_type_e event);
 int uart_tx_isr(struct uart_base_t *me);
