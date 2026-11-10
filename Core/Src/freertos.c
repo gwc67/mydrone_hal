@@ -171,7 +171,7 @@ void MX_FREERTOS_Init(void) {
   /* add queues, ... */
   uart_tx_queue = xQueueCreate(30, sizeof(struct uart_event_t));
   uart_rx_queue = xQueueCreate(30, sizeof(struct uart_event_t));
-  ano_tx_queue = xQueueCreate(30,sizeof(struct ano_event_t));
+  ano_tx_queue = xQueueCreate(30,sizeof(struct ano_event));
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */

@@ -7,26 +7,26 @@
 #define FRAME_NUM_LEN 256       /* 0~0xff 共256个帧ID */
 #define FRAME_MAX_LENGTH 256    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
 
-struct check_repeat_t
+struct check_repeat
 {
     uint8_t wait_ck;
     uint8_t repeat;
 };
 
-struct ano_frame_t
+struct ano_frame
 {
-    struct ano_event_t ano_event_p[FRAME_NUM_LEN];
-    struct check_repeat_t check_repeat;      
-    struct cmd_t send_cmd;
-    struct ck_t send2check;
-    struct ck_t back2check;
-    struct par_t par_data;
+    struct ano_event ano_event_p[FRAME_NUM_LEN];
+    struct check_repeat check_repeat;      
+    struct ano_cmd send_cmd;
+    struct ano_ck send2check;
+    struct ano_ck back2check;
+    struct ano_par par_data;
 };
 
-struct ano_device_t
+struct ano_device
 {
-    struct ano_base_t base;
-    struct ano_frame_t* frame_p;
+    struct ano_base base;
+    struct ano_frame* frame;
     uint8_t*rx_buffer;
     uint8_t rx_state;
     uint8_t data_len8;
@@ -39,7 +39,7 @@ struct ano_device_t
     ano_receive_anl_t  receive_anl;
 };
 
-int ano_device_init(struct ano_device_t* me,struct ano_frame_t* frame_p,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name);
+int ano_device_init(struct ano_device* me,struct ano_frame* frame_p,uint8_t* rx_buffer,uart_base_t* uart_base, const char* name);
 
 
 #endif

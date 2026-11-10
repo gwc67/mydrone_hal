@@ -90,7 +90,7 @@ void task_tx(void *argument)
 void task_ano_send(void *argument)
 {
 	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
-	struct ano_event_t ano_event;
+	struct ano_event ano_event;
 	for (;;)
 	{
 		xQueueReceive(ano_tx_queue, &ano_event, portMAX_DELAY);

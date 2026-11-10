@@ -38,7 +38,7 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
     {
     case 0x00:
         {
-            struct ck_t send2check = {0};
+            struct ano_ck send2check = {0};
             ano_get_send2check(ANO_HANDEL,&send2check);
             data[(*cnt_ptr)++] = send2check.id_uc;
             data[(*cnt_ptr)++] = send2check.sc_uc;
@@ -82,14 +82,14 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
     }
     break;
     case 0xe0: {
-        struct cmd_t snap;
+        struct ano_cmd snap;
         ano_get_cmd(ANO_HANDEL, &snap);
         memcpy(data + *cnt_ptr, &snap, sizeof(snap));
         *cnt_ptr += sizeof(snap);
     }
     break;
     case 0xe2: {
-        struct par_t snap;
+        struct ano_par snap;
         ano_get_par(ANO_HANDEL, &snap);
         memcpy(data + *cnt_ptr, &snap, sizeof(snap));
         *cnt_ptr += sizeof(snap);
@@ -143,7 +143,7 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
     }
     else if (*(data + 2) == 0xe0)
     {
-        struct ck_t send2check = {0};
+        struct ano_ck send2check = {0};
         send2check.id_uc = *(data + 2);
         send2check.sc_uc = check_sum1;
         send2check.ac_uc = check_sum2;
@@ -151,7 +151,7 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
     }
     else if (*(data + 2) == 0xe1)
     {
-        struct ck_t send2check = {0};
+        struct ano_ck send2check = {0};
         send2check.id_uc = *(data + 2);
         send2check.sc_uc = check_sum1;
         send2check.ac_uc = check_sum2;
@@ -159,7 +159,7 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
     }
     if(*(data + 2) == 0x00)
     {
-        struct ck_t snap = {0};
+        struct ano_ck snap = {0};
         ano_get_send2check(ANO_HANDEL,&snap);
         if (snap.id_uc == *(data + 4) && snap.sc_uc == *(data + 5) && snap.ac_uc == *(data + 6)) {
             ano_check_0back(ANO_HANDEL);

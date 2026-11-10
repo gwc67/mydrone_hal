@@ -6,15 +6,15 @@
 //可不可以通过注册回调的方式是上层调用给底层，而不是在board_init中进行包含其他的上层的函数呢？
 // *******************************************************************************************************
 
-static struct ano_device_t s_com;
+static struct ano_device s_com;
 static uint8_t s_com_rxbuffer[FRAME_MAX_LENGTH];
-static struct ano_frame_t s_com_frame;
-struct ano_base_t* g_com_ano;
+static struct ano_frame s_com_frame;
+struct ano_base* g_com_ano;
 
-static struct ano_device_t s_ano_lx;
+static struct ano_device s_ano_lx;
 static uint8_t s_lx_rxbuffer[FRAME_MAX_LENGTH];
-static struct ano_frame_t s_lx_frame;
-struct ano_base_t* g_lx_ano;
+static struct ano_frame s_lx_frame;
+struct ano_base* g_lx_ano;
 
 void ano_board_init(void)
 {
