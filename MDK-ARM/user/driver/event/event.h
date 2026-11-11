@@ -9,39 +9,41 @@ typedef int16_t sub_handler_t  ;
 
 enum event_id
 {
-    EVT_NONE,
-    EVT_TIMER_10MS,
-    EVT_TIMER_20MS,
-    EVT_TIMER_100MS,
-    EVT_TIMER_500MS,
-    EVT_TIMER_1000MS,
+	EVT_NONE,
+	EVT_TIMER_10MS,
+	EVT_TIMER_20MS,
+	EVT_TIMER_100MS,
+	EVT_TIMER_500MS,
+	EVT_TIMER_1000MS,
+	EVT_KEY_PRESS,
 };
 
 enum {
-  SUB_PRIO_HIGH3 = 0,
-  SUB_PRIO_HIGH2,  
-  SUB_PRIO_HIGH1,
-  SUB_PRIO_HIGH,
-  SUB_PRIO_NORMAL3,
-  SUB_PRIO_NORMAL2,
-  SUB_PRIO_NORMAL1,
-  SUB_PRIO_NORMAL,
-  SUB_PRIO_SUM,
+	SUB_PRIO_HIGH3 = 0,
+	SUB_PRIO_HIGH2,  
+	SUB_PRIO_HIGH1,
+	SUB_PRIO_HIGH,
+	SUB_PRIO_NORMAL3,
+	SUB_PRIO_NORMAL2,
+	SUB_PRIO_NORMAL1,
+	SUB_PRIO_NORMAL,
+	SUB_PRIO_SUM,
 };
 
 // 定义优先级枚举，数值越大，优先级越高
 enum event_prio
 {
-    EVT_PRIO_LOW,
-    EVT_PRIO_NORMAL,
-    EVT_PRIO_HIGH,
-    EVT_PRIO_MAX  // 用于记录队列总数
+	EVT_PRIO_LOW,
+	EVT_PRIO_NORMAL,
+	EVT_PRIO_HIGH,
+	EVT_PRIO_MAX  // 用于记录队列总数
 };
 
 struct event {
-  enum event_id id;
-  enum event_prio prio;
-  uint32_t seq;
+	enum event_id id;
+	enum event_prio prio;
+	void *user;
+	uint32_t seq;
 };
 
 

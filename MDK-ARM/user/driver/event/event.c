@@ -4,11 +4,11 @@
 #include "driver_registry.h"
 #include "mesc.h"
 struct sub_item_t {
-    enum event_id id;
-    event_handler_t handler;
-    void *user;
-    uint8_t used;
-    uint8_t priority;               // 优先级，数值越小，优先级越高 解决同一个事件下，不同订阅者的优先级
+	event_handler_t handler;
+	enum event_id id;
+	void *user;
+	uint8_t used;
+	uint8_t priority;               // 优先级，数值越小，优先级越高 解决同一个事件下，不同订阅者的优先级
 };
 
 #define SUB_MAX 32 

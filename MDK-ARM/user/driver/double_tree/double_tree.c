@@ -1,8 +1,10 @@
 #include "double_tree.h"
 #include "event.h"
 #include "driver_registry.h"
+#include "stdbool.h"
+#include "mesc.h"
 struct prio_queue {
-    struct event heap[PQ_MAX_CAPACITY];
+    struct event heap[PRIO_QUEUE_MAX_CAPACITY];
     uint32_t size;
     uint32_t seq_counter;           //全局递增序列号
     SemaphoreHandle_t mutex;   
@@ -12,15 +14,15 @@ struct prio_queue {
 static struct prio_queue s_pq;
 
 //prio 越大 优先级越高
-static inline BaseType_t is_higher(const struct event *a,const struct event *b)
+static inline bool is_higher(const struct event *a,const struct event *b)
 {
     if (a->prio > b->prio) {
-     return pdTRUE;
+     return true;
     }
     if (a->prio == b->prio && a->seq < b->seq) {
-        return pdFALSE;
+        return false;
     }
-    return pdFALSE;
+    return false;
 }
 
 static void heap_swap(struct event *a,struct event* b)
@@ -77,7 +79,7 @@ void prio_queue_init(void)
     s_pq.size = 0;
     s_pq.seq_counter = 0;
     s_pq.mutex = xSemaphoreCreateMutex();
-    s_pq.sem = xSemaphoreCreateCounting(PQ_MAX_CAPACITY, 0);
+    s_pq.sem = xSemaphoreCreateCounting(PRIO_QUEUE_MAX_CAPACITY, 0);
 
     if (s_pq.mutex == NULL || s_pq.sem == NULL) {
         return;
@@ -86,17 +88,17 @@ void prio_queue_init(void)
 
 DRIVER_INIT_1(prio_queue_init);
 
-BaseType_t pq_push_simple(enum event_id id,
-  enum event_prio prio,TickType_t timeout)
+int prio_queue_push(enum event_id id, enum event_prio prio, 
+			void *user_data, TickType_t timeout)
 {
 
     if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
-        return pdFAIL;
+        return -EINVAL;
     }
 
-    if (s_pq.size >= PQ_MAX_CAPACITY) {
+    if (s_pq.size >= PRIO_QUEUE_MAX_CAPACITY) {
         xSemaphoreGive(s_pq.mutex);
-        return errQUEUE_FULL;
+        return -ENOSPC;
     }
 
     struct event event = {.id = id,.prio = prio};
@@ -110,39 +112,17 @@ BaseType_t pq_push_simple(enum event_id id,
     xSemaphoreGive(s_pq.mutex);
     xSemaphoreGive(s_pq.sem);
 
-    return pdPASS;
+    return 0;
 }
 
-BaseType_t pq_push(const struct event* event,TickType_t timeout)
-{
-     if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
-        return pdFAIL;
-    }
 
-    if (s_pq.size >= PQ_MAX_CAPACITY) {
-        xSemaphoreGive(s_pq.mutex);
-        return errQUEUE_FULL;
-    }
-
-    s_pq.heap[s_pq.size] = *event;
-    s_pq.heap[s_pq.size].seq = s_pq.seq_counter++;
-
-    heap_bubble_up(&s_pq, s_pq.size);
-    s_pq.size++;
-
-    xSemaphoreGive(s_pq.mutex);
-    xSemaphoreGive(s_pq.sem);
-
-    return pdPASS;
-}
-
-BaseType_t pq_pushfromIsr(const struct event *event, BaseType_t *pxHigherprioTaskWoken)
+int prio_push_fromisr(const struct event *event, BaseType_t *pxHigherprioTaskWoken)
 {
     UBaseType_t uxSavedInterruptStautus = taskENTER_CRITICAL_FROM_ISR();
 
-    if (s_pq.size >= PQ_MAX_CAPACITY) {
+    if (s_pq.size >= PRIO_QUEUE_MAX_CAPACITY) {
         taskEXIT_CRITICAL_FROM_ISR(uxSavedInterruptStautus);
-        return errQUEUE_FULL;
+        return -ENOSPC;
     }
 
     s_pq.heap[s_pq.size] = *event;
@@ -152,34 +132,34 @@ BaseType_t pq_pushfromIsr(const struct event *event, BaseType_t *pxHigherprioTas
 
     taskEXIT_CRITICAL_FROM_ISR(uxSavedInterruptStautus);
     xSemaphoreGiveFromISR(s_pq.sem, pxHigherprioTaskWoken);
-    return pdPASS;
+    return 0;
 }
 
-BaseType_t pq_pop(struct event *out_event, TickType_t timeout)
+int prio_queue_pop(struct event *out, TickType_t timeout)
 {
-    if (out_event == NULL) {
-        return pdFAIL;
+    if (out == NULL) {
+        return -EINVAL;
     }
 
     if (xSemaphoreTake(s_pq.sem, timeout) != pdPASS) {
-        return pdFAIL;
+        return -ETIMEDOUT;
     }
 
     xSemaphoreTake(s_pq.mutex, portMAX_DELAY);
 
     if (s_pq.size == 0) {
         xSemaphoreGive(s_pq.mutex);
-        return pdFAIL;
+        return -ENODATA;
     }
 
-    *out_event = s_pq.heap[0];
+    *out = s_pq.heap[0];
     s_pq.size--;
     if (s_pq.size > 0) {
         s_pq.heap[0] = s_pq.heap[s_pq.size];
         heap_bubble_down(&s_pq, 0);
     }
     xSemaphoreGive(s_pq.mutex);
-    return pdPASS;
+    return 0;
 }
 
 
