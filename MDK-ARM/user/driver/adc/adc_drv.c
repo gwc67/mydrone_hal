@@ -1,6 +1,8 @@
 #include "adc_drv.h"
 #include "adc.h"
 #include "driver_registry.h"
+#include "FreeRTOS.h"
+#include "cmsis_os2.h"
 #define  ADC_VALUE_LENGTH 50
 
 #define UP_R 10 //10K

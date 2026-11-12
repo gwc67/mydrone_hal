@@ -70,7 +70,7 @@ void pwm_init(void)
 	for(uint16_t i = 0; i < 1000; i ++)
 	{
         //这里严格是两秒种
-        osDelay(1);
+        	osDelay(1);
 		pwm_set_motor(PWM);
 	}
 }

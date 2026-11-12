@@ -173,7 +173,7 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
 void lx_send_buffer(uint8_t* data,uint8_t len8)
 {
     uart_transmit(g_uart_lx, data, len8);
-    uart_transmit(g_uart_com, data, len8);
+//     uart_transmit(g_uart_com, data, len8);
 }
 
 static void s_ano_device_lx_init(void)

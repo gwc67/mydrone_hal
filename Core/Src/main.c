@@ -132,6 +132,7 @@ int main(void)
   MX_TIM14_Init();
   MX_UART5_Init();
   /* USER CODE BEGIN 2 */
+  HAL_UART_Transmit(&huart1,"SUCESSS1\r\n",9,HAL_MAX_DELAY);
 
   /* USER CODE END 2 */
 

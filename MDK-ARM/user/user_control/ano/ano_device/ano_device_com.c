@@ -98,7 +98,7 @@ static void s_ano_device_com_init(void)
 
     // ano_set_send_id(ANO_HANDEL, 0xe0,EVT_NONE,2);
     
-    ano_set_send_id(ANO_HANDEL, 0x01,EVT_TIMER_500MS,1);
+//     ano_set_send_id(ANO_HANDEL, 0x01,EVT_TIMER_500MS,1);
 }
 
 DRIVER_INIT_3(s_ano_device_com_init);
