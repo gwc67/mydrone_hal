@@ -105,7 +105,7 @@ void task_event(void *argument)
 	struct event event_rx;
 	for(;;)
 	{
-		if (prio_queue_pop( &event_rx, portMAX_DELAY)) {
+		if (prio_queue_pop( &event_rx, portMAX_DELAY) == 0) {
 			dispatch_event(&event_rx);
 		}
 	}

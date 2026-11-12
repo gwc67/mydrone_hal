@@ -2,10 +2,11 @@
 #define __EVENT_H
 
 #include "main.h"
+#include "driver_registry.h"
 #define  HIGH_PRIO_QUEUE_SIZE 16
 #define  NORMAL_PRIO_QUEUE_SIZE 32
 
-typedef int16_t sub_handler_t  ;
+typedef int16_t sub_id_t  ;
 
 enum event_id
 {
@@ -16,6 +17,7 @@ enum event_id
 	EVT_TIMER_500MS,
 	EVT_TIMER_1000MS,
 	EVT_KEY_PRESS,
+	EVT_KEY_RELEASE,
 };
 
 enum {
@@ -47,13 +49,22 @@ struct event {
 };
 
 
-typedef void (*event_handler_t)(enum event_id id, void *user);
-
-sub_handler_t event_subscribe(enum event_id id, event_handler_t handler, void *user, uint8_t priority);
+typedef void (*event_handler_t)(struct event* e, void *sub_user);
+/* 这里的user 是 订阅者的user ，而不是发布者的user */
+sub_id_t event_subscribe(enum event_id id, event_handler_t handler, void *sub_user, uint8_t priority);
 
 void dispatch_event(struct event *e);
 
-int event_desubscribe(sub_handler_t handler);
+int event_desubscribe(sub_id_t handler);
 
+
+#define EVENT_SUBSCRIBE(id, fn, usr, prio)                         	\
+    static void __evt_sub_init_f_##id##_##fn(void)                      \
+    {                                                                   \
+        sub_id_t _sid = event_subscribe((id), (fn), (usr), (prio));     \
+        assert_param(_sid >= 0);                                        \
+        ARG_UNUSED(_sid);                                               \
+    }                                                                   \
+    DRIVER_INIT_4(__evt_sub_init_f_##id##_##fn)
 
 #endif

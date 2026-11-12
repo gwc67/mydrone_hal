@@ -12,7 +12,7 @@ struct sub_item_t {
 };
 
 #define SUB_MAX 32 
-#define SUB_PRIO_MAX 100
+
 static struct sub_item_t s_subs[SUB_MAX];
 
 
@@ -29,28 +29,24 @@ void event_bus_init(void)
 }
 DRIVER_INIT_1(event_bus_init);
 
-sub_handler_t event_subscribe(enum event_id id, event_handler_t handler, void *user, uint8_t priority)
+sub_id_t event_subscribe(enum event_id id, event_handler_t handler, void *user, uint8_t priority)
 {
 
-    if (priority > SUB_PRIO_MAX)
-    {
-        return -EINVAL;
-    }
+    	if (priority > SUB_PRIO_SUM || handler == NULL)
+        	return -EINVAL;
 
-    uint16_t i;
-    for (i = 0; i < SUB_MAX; i++)
-    {
-        if (s_subs[i].used == 0)
-        {
-            s_subs[i].id = id;
-            s_subs[i].handler = handler;
-            s_subs[i].used = 1;
-            s_subs[i].user = user;
-            s_subs[i].priority = priority;
-            return i;
-        }
-    }
-    return -1;
+    	uint16_t i;
+	for (i = 0; i < SUB_MAX; i++) {
+		if (s_subs[i].used == 0) {
+			s_subs[i].id = id;
+			s_subs[i].handler = handler;
+			s_subs[i].used = 1;
+			s_subs[i].user = user;
+			s_subs[i].priority = priority;
+			return i;
+		}
+	}
+    	return -ENOSPC;
 }
 
 // void event_publish_sy(enum event_id id,uint32_t param)
@@ -72,18 +68,18 @@ void dispatch_event(struct event *e)
         {
             if (s_subs[i].used && s_subs[i].id == e->id && s_subs[i].priority == prior)
             {
-                s_subs[i].handler(e->id, s_subs[i].user);
+                s_subs[i].handler(e, s_subs[i].user);
             }
         }
     }
 }
 
-int event_desubscribe(sub_handler_t handler)
+int event_desubscribe(sub_id_t sub_id)
 {
-    if (handler < 0 || handler >= SUB_MAX) {
+    if (sub_id < 0 || sub_id >= SUB_MAX) {
         return -ENODATA;
     }
-    s_subs[handler].used = 0;
+    s_subs[sub_id].used = 0;
     return 0;
 }
 

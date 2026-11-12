@@ -87,13 +87,13 @@ void MX_GPIO_Init(void)
 
   /*Configure GPIO pins : Key1_Pin Key3_Pin Key4_Pin */
   GPIO_InitStruct.Pin = Key1_Pin|Key3_Pin|Key4_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : Key2_Pin */
   GPIO_InitStruct.Pin = Key2_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(Key2_GPIO_Port, &GPIO_InitStruct);
 

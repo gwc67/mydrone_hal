@@ -32,7 +32,7 @@ struct ano_device
     uint8_t data_len8;
     uint8_t data_cnt8;
 
-    sub_handler_t sub_id;       //0xe0的订阅者id
+    sub_id_t sub_id;       //0xe0的订阅者id
 
     ano_add_send_data_t add_send_data;
     ano_send_buffer_t  send_buffer;
