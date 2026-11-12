@@ -187,8 +187,5 @@ void key_gesture_cb(struct event *evt, void *sub_data)
         }
     }
 }
-
-
-
 EVENT_SUBSCRIBE(EVT_KEY_PRESS,key_gesture_cb,NULL,EVT_PRIO_LOW);
 EVENT_SUBSCRIBE(EVT_KEY_RELEASE,key_gesture_cb,NULL,EVT_PRIO_LOW);

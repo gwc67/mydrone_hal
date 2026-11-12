@@ -92,27 +92,31 @@ int prio_queue_push(enum event_id id, enum event_prio prio,
 			void *user_data, TickType_t timeout)
 {
 
-    if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
-        return -ETIMEDOUT;
-    }
+	if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
+		return -ETIMEDOUT;
+	}
 
-    if (s_pq.size >= PRIO_QUEUE_MAX_CAPACITY) {
-        xSemaphoreGive(s_pq.mutex);
-        return -ENOSPC;
-    }
+	if (s_pq.size >= PRIO_QUEUE_MAX_CAPACITY) {
+		xSemaphoreGive(s_pq.mutex);
+		return -ENOSPC;
+	}
 
-    struct event event = {.id = id,.prio = prio};
+	struct event event = {
+		.id = id,
+		.prio = prio,
+		.user = user_data
+	};
 
-    s_pq.heap[s_pq.size] = event;
-    s_pq.heap[s_pq.size].seq = s_pq.seq_counter++;
+	s_pq.heap[s_pq.size] = event;
+	s_pq.heap[s_pq.size].seq = s_pq.seq_counter++;
 
-    heap_bubble_up(&s_pq, s_pq.size);
-    s_pq.size++;
+	heap_bubble_up(&s_pq, s_pq.size);
+	s_pq.size++;
 
-    xSemaphoreGive(s_pq.mutex);
-    xSemaphoreGive(s_pq.sem);
+	xSemaphoreGive(s_pq.mutex);
+	xSemaphoreGive(s_pq.sem);
 
-    return 0;
+    	return 0;
 }
 
 
