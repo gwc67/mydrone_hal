@@ -93,7 +93,7 @@ int prio_queue_push(enum event_id id, enum event_prio prio,
 {
 
     if (xSemaphoreTake(s_pq.mutex,timeout) != pdPASS) {
-        return -EINVAL;
+        return -ETIMEDOUT;
     }
 
     if (s_pq.size >= PRIO_QUEUE_MAX_CAPACITY) {

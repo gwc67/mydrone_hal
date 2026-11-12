@@ -301,15 +301,14 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   {
     HAL_IncTick();
   }
-  else if (htim->Instance == TIM16) {
-    if (task_1ms_nameHandle != NULL) {
-      BaseType_t highTaskWoken = pdFALSE;
-      vTaskNotifyGiveFromISR(task_1ms_nameHandle,&highTaskWoken);
-      portYIELD_FROM_ISR(highTaskWoken);
-    }
-  }
   /* USER CODE BEGIN Callback 1 */
-
+	else if (htim->Instance == TIM16) {
+			if (task_1ms_nameHandle != NULL) {
+			BaseType_t highTaskWoken = pdFALSE;
+			vTaskNotifyGiveFromISR(task_1ms_nameHandle,&highTaskWoken);
+			portYIELD_FROM_ISR(highTaskWoken);
+		}
+  	}
   /* USER CODE END Callback 1 */
 }
 

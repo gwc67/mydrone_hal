@@ -1,6 +1,8 @@
 #ifndef __KEY_H
 #define __KEY_H
 
+#include "main.h"
+
 enum {
 	KEY_0,
 	KEY_1,
@@ -8,7 +10,6 @@ enum {
 	KEY_3,
 	KEY_CNT,
 };
-
 
 
 #endif /* _KEY__H */

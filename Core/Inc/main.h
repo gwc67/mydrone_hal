@@ -60,12 +60,16 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define Key1_Pin GPIO_PIN_4
 #define Key1_GPIO_Port GPIOA
+#define Key1_EXTI_IRQn EXTI4_IRQn
 #define Key2_Pin GPIO_PIN_5
 #define Key2_GPIO_Port GPIOA
+#define Key2_EXTI_IRQn EXTI9_5_IRQn
 #define Key3_Pin GPIO_PIN_6
 #define Key3_GPIO_Port GPIOA
+#define Key3_EXTI_IRQn EXTI9_5_IRQn
 #define Key4_Pin GPIO_PIN_7
 #define Key4_GPIO_Port GPIOA
+#define Key4_EXTI_IRQn EXTI9_5_IRQn
 #define Lazer_Pin GPIO_PIN_12
 #define Lazer_GPIO_Port GPIOD
 #define Radar_Ctrl_Pin GPIO_PIN_13
