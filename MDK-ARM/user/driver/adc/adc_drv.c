@@ -3,6 +3,9 @@
 #include "driver_registry.h"
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
+#include "usart.h"
+
+
 #define  ADC_VALUE_LENGTH 50
 
 #define UP_R 10 //10K
@@ -17,10 +20,14 @@ void adc_init(void)
 	HAL_ADC_Stop(&hadc2);
 	HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET, ADC_SINGLE_ENDED);
     // HAL_Delay(10);
-    osDelay(10);
+	  HAL_UART_Transmit(&huart1,"POINT2\r\n",9,HAL_MAX_DELAY);
+
+    
+    
+//     osDelay(10);
 
     HAL_ADCEx_Calibration_Start(&hadc2, ADC_CALIB_OFFSET, ADC_SINGLE_ENDED);
-    osDelay(10);
+//     osDelay(10);
 
     HAL_ADC_Start_DMA(&hadc2, (uint32_t *)voltage_adc, ADC_VALUE_LENGTH);
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t *)curr_adc, ADC_VALUE_LENGTH);

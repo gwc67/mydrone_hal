@@ -35,7 +35,6 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -66,7 +65,7 @@ void MX_FREERTOS_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 extern osThreadId_t task_1ms_nameHandle;
-
+void adc_init(void);
 /* USER CODE END 0 */
 
 /**
@@ -132,8 +131,7 @@ int main(void)
   MX_TIM14_Init();
   MX_UART5_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UART_Transmit(&huart1,"SUCESSS1\r\n",9,HAL_MAX_DELAY);
-
+  HAL_UART_Transmit(&huart1,"POINT1\r\n",strlen("POINT1\r\n"),HAL_MAX_DELAY);
   /* USER CODE END 2 */
 
   /* Init scheduler */
