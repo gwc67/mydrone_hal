@@ -131,7 +131,6 @@ int main(void)
   MX_TIM14_Init();
   MX_UART5_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UART_Transmit(&huart1,"POINT1\r\n",strlen("POINT1\r\n"),HAL_MAX_DELAY);
   /* USER CODE END 2 */
 
   /* Init scheduler */

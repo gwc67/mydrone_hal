@@ -1,5 +1,29 @@
 #include "uarts.h"
 #include "main.h"
+#include "stdio.h"
+
+void _sys_exit(int x)
+{
+    x = x;
+}
+ 
+struct __FILE
+{
+    int handle;
+};
+ 
+FILE __stdout;
+ 
+int fputc(int ch, FILE *stream)
+{
+    while((USART1->ISR & 0X40) == 0);
+
+    USART1->TDR = (uint8_t) ch;
+ 
+    return ch;
+}
+
+
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
