@@ -17,6 +17,7 @@
 #include "ano_device_lx.h"
 #include "oled\oled_driver.h"
 #include "value_to_str.h"
+#include "uart_drv.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -134,7 +135,7 @@ void task_1ms(void *argument)
 		static float tmp = -1.1f;
 
 		tmp += 0.001f;
-
+		
 		oled_clear();
 		oled_print_float(0,0,NULL,tmp,DEC_3_PLACES,NULL,OLED_8X16);
 		oled_print_int(0,16,"int:",s_count16," gzd",OLED_8X16);

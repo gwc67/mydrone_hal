@@ -1,7 +1,9 @@
 #include "uarts.h"
 #include "main.h"
 #include "stdio.h"
-
+#include "mesc.h"
+#include "uart_drv.h"
+#include "stdarg.h"
 void _sys_exit(int x)
 {
     x = x;
@@ -24,6 +26,30 @@ int fputc(int ch, FILE *stream)
 }
 
 
+static char printk_buf[128];
+
+void printk_keneral(const char* fmt, va_list ap)
+{
+
+	uint32_t array_size = ARRAY_SIZE(printk_buf);
+	
+	int len = vsnprintf(printk_buf, array_size, fmt, ap);
+	
+	if (len <= 0)
+		return;
+	if (len >= array_size)
+		len = array_size - 1;
+
+	uart_transmit(g_uart_com,(uint8_t*)printk_buf,len);
+}
+
+void printk(const char* fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	printk_keneral(fmt, ap);
+	va_end(ap);
+}
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {

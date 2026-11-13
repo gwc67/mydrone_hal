@@ -73,8 +73,6 @@ void uart_board_init(void)
 
     uart_it_init(&s_uart_sbus, &sbus_cfg, "uart_sbus");
     g_uart_sbus = &s_uart_sbus.base;
-    HAL_UART_Transmit(&huart1,"POINT3\r\n",9,HAL_MAX_DELAY);
-   
 }
 DRIVER_INIT_1(uart_board_init);
 

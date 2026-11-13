@@ -9,6 +9,9 @@
 #include "main.h"
 #include "tim.h"
 #include "driver_registry.h"
+#include "FreeRTOS.h"
+#include "task.h"
+
 static uint16_t prepareDshotPacket(uint16_t value)
 {
 	uint16_t packet = (value << 1) | 0;//不打开遥测
@@ -70,7 +73,7 @@ void pwm_init(void)
 	for(uint16_t i = 0; i < 1000; i ++)
 	{
         //这里严格是两秒种
-        	osDelay(1);
+		vTaskDelay(pdMS_TO_TICKS(1));
 		pwm_set_motor(PWM);
 	}
 }
