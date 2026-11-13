@@ -6,26 +6,15 @@
 //传感器采样，本就应该是定时轮询
 
 
-static struct rt_tar_t s_rt_tar; 
-static struct lx_bat_t s_battary;
+static struct rt_tar s_rt_tar; 
 
-void rt_tar_copy(struct rt_tar_t *out)
+void rt_tar_get(struct rt_tar *out)
 {
     *out = s_rt_tar;
 }
 
 
-// ####################################################################
-void battery_copy(struct lx_bat_t *out)
-{
-    *out = s_battary;
-}
 
-void bat_sample(void)
-{
-    s_battary.voltage_100 =  adc_get_volatge() * 0.1 + 0.1; //发送的电压信息需要增大100倍
-    s_battary.current_100 = adc_get_curr() * 125 * 0.01149;
-}
 
 // ####################################################################
 

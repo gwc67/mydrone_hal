@@ -31,8 +31,6 @@
 QueueHandle_t uart_tx_queue = NULL;
 QueueHandle_t uart_rx_queue = NULL;
 QueueHandle_t ano_tx_queue = NULL;
-extern void syster_timer_init(void);
-
 
 /* USER CODE END Includes */
 
@@ -111,6 +109,13 @@ const osThreadAttr_t oled_thread_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for sensor_100ms */
+osThreadId_t sensor_100msHandle;
+const osThreadAttr_t sensor_100ms_attributes = {
+  .name = "sensor_100ms",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow1,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -123,6 +128,7 @@ void task_start(void)
     xTaskNotifyGive(task_ano_send_eHandle);
     xTaskNotifyGive(task_timer_evenHandle);
     xTaskNotifyGive(oled_threadHandle);
+    xTaskNotifyGive(sensor_100msHandle);
 }
 /* USER CODE END FunctionPrototypes */
 
@@ -134,6 +140,7 @@ void task_event(void *argument);
 void task_timer_event(void *argument);
 void task_10ms(void *argument);
 void oled_display(void *argument);
+void task_100ms(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -207,6 +214,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of oled_thread */
   oled_threadHandle = osThreadNew(oled_display, NULL, &oled_thread_attributes);
+
+  /* creation of sensor_100ms */
+  sensor_100msHandle = osThreadNew(task_100ms, NULL, &sensor_100ms_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -361,6 +371,24 @@ __weak void oled_display(void *argument)
     osDelay(1);
   }
   /* USER CODE END oled_display */
+}
+
+/* USER CODE BEGIN Header_task_100ms */
+/**
+* @brief Function implementing the sensor_100ms thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_task_100ms */
+__weak void task_100ms(void *argument)
+{
+  /* USER CODE BEGIN task_100ms */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END task_100ms */
 }
 
 /* Private application code --------------------------------------------------*/

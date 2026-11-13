@@ -25,8 +25,8 @@ void oled_draw_senosr(void)
 {
         // struct imu_data_t data;
 
-	extern uint32_t s_count16;
-	oled_print_int(0,18,"s_count", s_count16,NULL,OLED_6X8);
+	// extern uint32_t s_count16;
+	// oled_print_int(0,18,"s_count", s_count16,NULL,OLED_6X8);
 
 	
 	

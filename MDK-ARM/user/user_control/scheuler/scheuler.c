@@ -19,6 +19,7 @@
 #include "value_to_str.h"
 #include "uart_drv.h"
 #include "menu.h"
+#include "lx_sensor.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -113,47 +114,52 @@ void task_event(void *argument)
 	}
 }
 
-void task_start(void);
 
-static uint32_t s_count32;
- uint32_t s_count16;
-void task_1ms(void *argument)
+/* oled刷新线程 */
+void oled_display(void *argument)
 {
-	/* USER CODE BEGIN task_1ms */
-	driver_init_all();
-	task_start();
-	/* Infinite loop */
-	for(;;)
-	{
-	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
-
-	s_count32++;
-	if(s_count32 == 50)
-	{
-		s_count32 = 0;
-		s_count16++;
-
-		// static float tmp = -1.1f;
-
-		// tmp += 0.001f;
-
-// 		// oled_clear();
-// 		// oled_print_float(0,0,NULL,tmp,DEC_3_PLACES,NULL,OLED_8X16);
-// 		// oled_print_int(0,16,"int:",s_count16," gzd",OLED_8X16);
-// 		// oled_update();
-	
-    }
-
-  }
-  /* USER CODE END task_1ms */
+  	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+	ui_render_run();
 }
 
 
-void oled_display(void *argument)
+/* ============================ 传感器轮询线程 =============================== */
+void task_start(void);
+
+/* 1ms 线程 */
+void task_1ms(void *argument)
 {
-  /* USER CODE BEGIN oled_display */
-  /* Infinite loop */
-  	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
-	ui_render_run();
-  /* USER CODE END oled_display */
+	driver_init_all();
+	task_start();
+
+	for(;;)	{
+		ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+
+  	}
+
+}
+
+
+void task_10ms(void *argument)
+{
+	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+	TickType_t last_wake_time;
+	last_wake_time = xTaskGetTickCount();
+	for(;;)	{
+
+		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
+  	}
+}
+
+void task_100ms(void *argument)
+{
+	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+	TickType_t last_wake_time;
+	last_wake_time = xTaskGetTickCount();
+
+	for (;;) {
+		bat_sample();
+		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(100));
+	}
+
 }
