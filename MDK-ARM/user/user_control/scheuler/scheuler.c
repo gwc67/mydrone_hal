@@ -115,8 +115,8 @@ void task_event(void *argument)
 
 void task_start(void);
 
-// static uint32_t s_count32;
-// static uint32_t s_count16;
+static uint32_t s_count32;
+ uint32_t s_count16;
 void task_1ms(void *argument)
 {
 	/* USER CODE BEGIN task_1ms */
@@ -127,22 +127,22 @@ void task_1ms(void *argument)
 	{
 	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
 
-	// s_count32++;
-	// s_count16++;
-// 	if(s_count32 == 50)
-// 	{
-// 		// s_count32 = 0;
+	s_count32++;
+	if(s_count32 == 50)
+	{
+		s_count32 = 0;
+		s_count16++;
 
-// 		// static float tmp = -1.1f;
+		// static float tmp = -1.1f;
 
-// 		// tmp += 0.001f;
+		// tmp += 0.001f;
 
 // 		// oled_clear();
 // 		// oled_print_float(0,0,NULL,tmp,DEC_3_PLACES,NULL,OLED_8X16);
 // 		// oled_print_int(0,16,"int:",s_count16," gzd",OLED_8X16);
 // 		// oled_update();
 	
-//     }
+    }
 
   }
   /* USER CODE END task_1ms */

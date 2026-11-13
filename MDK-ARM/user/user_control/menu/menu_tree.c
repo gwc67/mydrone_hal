@@ -5,7 +5,7 @@
 #include <string.h>
 #include "event.h"
 #include "driver_registry.h"
-
+#include "oled/oled_driver.h"
 static struct menu_folder folder_test;
 
 static float test_f;
@@ -24,6 +24,13 @@ void oled_draw_test_f(void)
 void oled_draw_senosr(void)
 {
         // struct imu_data_t data;
+
+	extern uint32_t s_count16;
+	oled_print_int(0,18,"s_count", s_count16,NULL,OLED_6X8);
+
+	
+	
+	
         // imu_get_data(&data, SENSOR_CHAN_ACCEL_XYZ);
         
         // oled_print_float(0, 10, "ax:", data.x_f,3, NULL,OLED_6X8);
