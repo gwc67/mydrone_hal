@@ -26,22 +26,22 @@ void menu_input_callback(uint8_t key_id, uint8_t key_evt)
 		case KEY_0:
 		{
 			if (key_evt == KEY_EVENT_SINGLE) {
-				menu_handler(MENU_ACTION_UP_em);
+				menu_handler(MENU_ACTION_UP);
 			}
 			else if (key_evt == KEY_EVENT_REPEAT) {
-				menu_handler(MENU_ACTION_UP_em);
+				menu_handler(MENU_ACTION_UP);
 			} else if (key_evt == KEY_EVENT_DOUBLE) {
 				menu_handler(MENU_ACTION_STEP_INC);
 			}
 		}
 		break;
-		case KEY_1:
+		case KEY_3:
 		{
 			if (key_evt == KEY_EVENT_SINGLE) {
-				menu_handler(MENU_ACTION_DOWN_em);
+				menu_handler(MENU_ACTION_DOWN);
 			}
 			else if (key_evt == KEY_EVENT_REPEAT) {
-				menu_handler(MENU_ACTION_DOWN_em);
+				menu_handler(MENU_ACTION_DOWN);
 			} else if (key_evt == KEY_EVENT_DOUBLE) {
 				menu_handler(MENU_ACTION_STEP_DEC);
 			}
@@ -50,17 +50,17 @@ void menu_input_callback(uint8_t key_id, uint8_t key_evt)
 		case KEY_2:
 		{
 			if (key_evt == KEY_EVENT_SINGLE) {
-				menu_handler(MENU_ACTION_ENTER_em);
+				menu_handler(MENU_ACTION_ENTER);
 			}
 			else if (key_evt == KEY_EVENT_DOUBLE) {
-				menu_handler(MENU_ACTION_TOGGLE_em);
+				menu_handler(MENU_ACTION_TOGGLE);
 			}
 			else if (key_evt == KEY_EVENT_LONG) {
 				menu_handler(MENU_ACTION_SAVE_DATA);
 			}
 		}
 		break;
-		case KEY_3:
+		case KEY_1:
 		{
 			if (key_evt == KEY_EVENT_SINGLE) {
 				menu_handler(MENU_ACTION_BACK_em);

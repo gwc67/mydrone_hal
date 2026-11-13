@@ -12,9 +12,6 @@
 #include "timers.h"
 #include "semphr.h"
 
-/* 假设你已经把 Zephyr 的 sys_dlist 和 sys_dnode 抠出来了，如果没有，请替换为你自己的双向链表实现 */
-// #include "sys_dlist.h" 
-
 /* 全局变量 */
 static struct menu_base *g_menu_focus;   /* 当前所在 folder 指针 */
 static TimerHandle_t ui_refresh_timer = NULL;
@@ -22,7 +19,6 @@ static TimerHandle_t ui_refresh_timer = NULL;
 /* 线程间通信与状态同步 */
 static SemaphoreHandle_t ui_wakeup_sem = NULL;
 static volatile uint8_t ui_dirty = 0;    /* 替代 atomic_t */
-static TaskHandle_t ui_task_handle = NULL;
 
 const float menu_step_values_f[MENU_STEP_COUNT_FLOAT] = { 0.01f, 0.1f, 1.0f, 5.0f, 10.0f, 50.f, 100.0f };
 const int32_t menu_step_values_s32[MENU_STEP_COUNT_S32] = { 1, 5, 10 , 20, 50,100 ,500,1000};
@@ -55,104 +51,148 @@ static inline void ui_refresh_timer_cb(TimerHandle_t xTimer)
     ui_invalidate();  /* 唤醒 UI 线程 */
 }
 
-/* UI 渲染线程 */
-static void ui_thread(void *pvParameters)
-{
-    (void)pvParameters;
-
-    while (1) {
-        /* 永久阻塞等待信号量 */
-        
-    }
-}
 
 /* ===========================  初始化结点函数 =========================*/
 /* 注：为了节省篇幅，这部分逻辑保持原样，只删除了不需要的注释 */
 
-int menu_folder_init(struct menu_folder *node, struct menu_folder *parent_folder, const char* name)
+int menu_folder_init(struct menu_folder *node,
+	struct menu_folder *parent_folder,
+	const char* name)
 {
-    if (!node || !name)
-        return -EINVAL;
+        if (!node || !name)
+                return -EINVAL;
 	
-    struct menu_base *base = &node->base;
-    base->kind = MENU_KIND_FOLDER;
-    base->name = name;
-    base->parent = parent_folder ? &parent_folder->base : NULL;
-    
-    // sys_dnode_init(&base->node); // 请替换为你自己的双向链表节点初始化宏/函数
-    // sys_dlist_init(&node->children);
-    
-    node->sel = NULL;
-    node->view_offset = 0;
+        struct menu_base *base = &node->base;
 
-    if (parent_folder != NULL) {
-        // sys_dlist_append(&parent_folder->children, &base->node);
+        base->kind = MENU_KIND_FOLDER;
+        base->name = name;
+        base->parent = &parent_folder->base;
+        sys_dnode_init(&base->node);
+        sys_dlist_init(&node->children);
+        node->sel = NULL;
+        node->view_offset = 0;
+
+        /* 父节点非空，把当前的folder挂载到父节点的children链表 */
+
+        if (parent_folder != NULL) {
+
+                sys_dlist_append(&parent_folder->children, &base->node);
+
+                //若是parent_folder->sel没有初始化，则让sel指向当前base
+                if (!parent_folder->sel)
+                        parent_folder->sel = base;
+        }
+
+        return 0;
+}
+
+
+int menu_leaf_plain_init(struct menu_leaf_plain *node,
+        struct menu_folder *parent_folder,
+        const char *name,
+        menu_draw draw,bool is_live)
+{
+        struct menu_base *base = &node->base;
+
+        if(!node || !name || !parent_folder)
+                return -EINVAL;
+
+        base->kind = MENU_KIND_LEAF_PLAIN;
+        base->name = name;
+        base->parent = &parent_folder->base;
+        sys_dnode_init(&base->node);
+
+        node->draw = draw;
+	node->live_fresh = is_live;
+	
         if (!parent_folder->sel)
-            parent_folder->sel = base;
-    }
-    return 0;
+                parent_folder->sel = base;
+        
+        sys_dlist_append(&parent_folder->children, &base->node);
+
+        return 0;
 }
 
-int menu_leaf_plain_init(struct menu_leaf_plain *node, struct menu_folder *parent_folder, const char *name, menu_draw draw, bool is_live)
+
+static int menu_leaf_numeric_init(struct menu_leaf_numeric *node,
+			    struct menu_folder *parent_folder,
+			    const char *name,
+			    menu_draw draw,enum menu_data_type dtype)
 {
-    if(!node || !name || !parent_folder)
-        return -EINVAL;
+        struct menu_base *base = &node->base;
 
-    struct menu_base *base = &node->base;
-    base->kind = MENU_KIND_LEAF_PLAIN;
-    base->name = name;
-    base->parent = &parent_folder->base;
-    
-    // sys_dnode_init(&base->node);
-
-    node->draw = draw;
-    node->live_fresh = is_live;
-	
-    if (!parent_folder->sel)
-        parent_folder->sel = base;
+        if (!node)
+                return -EINVAL;
         
-    // sys_dlist_append(&parent_folder->children, &base->node);
-    return 0;
+        base->kind = MENU_KIND_LEAF_NUM;
+        base->name = name;
+        base->parent = &parent_folder->base;
+
+        sys_dnode_init(&base->node);      //dnode 有什么区别？
+
+        node->draw = draw;
+        node->dtype = dtype ;
+        node->data_min = 0.0f;
+        node->data_max = 0.0f;
+        node->limit_en = false;
+
+
+        if (!parent_folder->sel)
+                parent_folder->sel = base;        
+        sys_dlist_append(&parent_folder->children, &base->node);
+        
+        return 0;
+        
 }
 
-static int menu_leaf_numeric_init(struct menu_leaf_numeric *node, struct menu_folder *parent_folder, const char *name, menu_draw draw, enum menu_data_type dtype)
+
+int menu_leaf_numeric_s32_init(struct menu_leaf_numeric *node,
+				struct menu_folder *parent,
+				const char *name, 
+				menu_draw draw, 
+				int32_t data_defalut, 
+				menu_set_s32 set, 
+				menu_get_s32 get)
 {
-    if (!node || !parent_folder)
-        return -EINVAL;
+        int ret;
+
+        ret = menu_leaf_numeric_init(node, parent, name, draw, DATA_TYPE_S32);
+
+        if(ret != 0)
+                return ret;
         
-    struct menu_base *base = &node->base;
-    base->kind = MENU_KIND_LEAF_NUM;
-    base->name = name;
-    base->parent = &parent_folder->base;
-
-    // sys_dnode_init(&base->node);
-
-     
-    // sys_dlist_append(&parent_folder->children, &base->node);
-    
-    return 0;
+        node->data.s32 = data_defalut;        
+	node->accessor.s32.set = set;
+	node->accessor.s32.get = get;
+	return 0;
 }
 
-int menu_leaf_numeric_s32_init(struct menu_leaf_numeric *node, struct menu_folder *parent, const char *name, menu_draw draw, int32_t data_defalut, menu_set_s32 set, menu_get_s32 get)
-{
-    int ret = menu_leaf_numeric_init(node, parent, name, draw, DATA_TYPE_S32);
-    if(ret != 0) return ret;
-        
-    node->data.s32 = data_defalut;        
-    node->accessor.s32.set = set;
-    node->accessor.s32.get = get;
-    return 0;
-}
 
-int menu_leaf_numeric_float_init(struct menu_leaf_numeric *node, struct menu_folder *parent_folder, const char *name, menu_draw draw, float data_defalut, menu_set_f set, menu_get_f get)
+
+
+int menu_leaf_numeric_float_init(struct menu_leaf_numeric *node,
+                                struct menu_folder *parent_folder,
+                                const char *name,
+                                menu_draw draw,
+				float data_defalut,
+				menu_set_f set,
+				menu_get_f get)
 {
-    int ret = menu_leaf_numeric_init(node, parent_folder, name, draw, DATA_TYPE_FLOAT);
-    if(ret != 0) return ret;
+
+
+        int ret;
+
+        ret = menu_leaf_numeric_init(node, parent_folder, name, draw, DATA_TYPE_FLOAT);
+
+        if(ret != 0)    
+                return ret;
         
-    node->data.f = data_defalut;        
-    node->accessor.f.set = set;
-    node->accessor.f.get = get;
-    return 0;
+        node->data.f = data_defalut;        
+        
+	node->accessor.f.set = set;
+	node->accessor.f.get = get;
+	return 0;
+
 }
 
 /* ===========================  驱动初始化与焦点设置 =========================*/
@@ -176,10 +216,6 @@ int menu_set_focus(struct menu_folder *root)
         ui_refresh_timer = xTimerCreate("ui_ref", pdMS_TO_TICKS(33), pdTRUE, NULL, ui_refresh_timer_cb);
     }
 
-    /* 创建 UI 渲染任务 (栈深度 512 words = 2KB) */
-    if (ui_task_handle == NULL) {
-        xTaskCreate(ui_thread, "ui_task", 512, NULL, 5, &ui_task_handle);
-    }
 	
     return 0;
 }
@@ -397,13 +433,13 @@ static void menu_action_linux(enum menu_action_e action)
     }
 
     switch (action) {
-    case MENU_ACTION_UP_em:
+    case MENU_ACTION_UP:
         menu_input_prev(g_menu_focus);
         break;
-    case MENU_ACTION_DOWN_em:
+    case MENU_ACTION_DOWN:
         menu_input_next(g_menu_focus);
         break;
-    case MENU_ACTION_ENTER_em: {
+    case MENU_ACTION_ENTER: {
         if (num) {
             is_editing = !is_editing;
         } else {
@@ -419,7 +455,7 @@ static void menu_action_linux(enum menu_action_e action)
         }
         break;
     }
-    case MENU_ACTION_TOGGLE_em:
+    case MENU_ACTION_TOGGLE:
         break;
     case MENU_ACTION_SAVE_DATA: {
         if (!num) break;
