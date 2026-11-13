@@ -104,6 +104,13 @@ const osThreadAttr_t task_10ms_name_attributes = {
   .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityNormal5,
 };
+/* Definitions for oled_thread */
+osThreadId_t oled_threadHandle;
+const osThreadAttr_t oled_thread_attributes = {
+  .name = "oled_thread",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -115,6 +122,7 @@ void task_start(void)
     xTaskNotifyGive(task_10ms_nameHandle);
     xTaskNotifyGive(task_ano_send_eHandle);
     xTaskNotifyGive(task_timer_evenHandle);
+    xTaskNotifyGive(oled_threadHandle);
 }
 /* USER CODE END FunctionPrototypes */
 
@@ -125,6 +133,7 @@ void task_ano_send(void *argument);
 void task_event(void *argument);
 void task_timer_event(void *argument);
 void task_10ms(void *argument);
+void oled_display(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -195,6 +204,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of task_10ms_name */
   task_10ms_nameHandle = osThreadNew(task_10ms, NULL, &task_10ms_name_attributes);
+
+  /* creation of oled_thread */
+  oled_threadHandle = osThreadNew(oled_display, NULL, &oled_thread_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -331,6 +343,24 @@ __weak void task_10ms(void *argument)
     osDelay(1);
   }
   /* USER CODE END task_10ms */
+}
+
+/* USER CODE BEGIN Header_oled_display */
+/**
+* @brief Function implementing the oled_thread thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_oled_display */
+__weak void oled_display(void *argument)
+{
+  /* USER CODE BEGIN oled_display */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END oled_display */
 }
 
 /* Private application code --------------------------------------------------*/

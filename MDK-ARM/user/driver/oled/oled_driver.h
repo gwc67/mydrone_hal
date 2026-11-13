@@ -55,15 +55,16 @@ void OLED_DrawCircle(int16_t X, int16_t Y, uint8_t Radius, uint8_t IsFilled);
 void OLED_DrawEllipse(int16_t X, int16_t Y, uint8_t A, uint8_t B, uint8_t IsFilled);
 void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int16_t EndAngle, uint8_t IsFilled);
 
-void oled_print_float(int16_t x, int16_t y,
-                      const char *str1,
-                      float data,
-                      uint8_t decimal_places,
-                      const char *str2,
+void oled_print_float(int16_t x, int16_t y, 
+                      const char *str1, float data, 
+                      uint8_t decimal_places, const char *str2, 
                       uint8_t font_size);
+
 void oled_print_int(int16_t x, int16_t y, 
-                    const char *str1, 
-                    int32_t data, 
-                    const char *str2, 
-                    uint8_t font_size);
+                    const char *str1, int32_t data, 
+                    const char *str2, uint8_t font_size);
+
+void oled_print_str(int16_t x, int16_t y, 
+		const char *str1, const char *str2,
+		const char *str3, uint8_t font_size);
 #endif /* _OLED_DRIVER__H */

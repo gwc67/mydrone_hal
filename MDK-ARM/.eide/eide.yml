@@ -118,6 +118,8 @@ targets:
         - user/user_control/lx_fun
         - user/driver/adc
         - user/driver/gpio_drv
+        - user/driver/key
+        - user/user_control/menu
       libList: []
     excludeList: []
     settings:

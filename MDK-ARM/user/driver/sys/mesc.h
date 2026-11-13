@@ -9,7 +9,8 @@
 #define IS_NAN(x)   ((x) != (x))
 #define IS_INF(x)   (!IS_NAN(x) && IS_NAN(x - x))
 
-
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 #define CHECKIF(expr) \
 	if (expr)

@@ -1273,10 +1273,8 @@ void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int1
 
 
 void oled_print_float(int16_t x, int16_t y, 
-                      const char *str1, 
-                      float data, 
-                      uint8_t decimal_places, 
-                      const char *str2, 
+                      const char *str1, float data, 
+                      uint8_t decimal_places, const char *str2, 
                       uint8_t font_size)
 {
     // 1. 扩大缓冲区，防止极端数据（如 -123.456789）导致栈溢出
@@ -1325,10 +1323,8 @@ void oled_print_float(int16_t x, int16_t y,
  * @param font_size     字体大小 (传入 6 代表 6x8，传入 8 代表 8x16)
  */
 void oled_print_int(int16_t x, int16_t y, 
-                    const char *str1, 
-                    int32_t data, 
-                    const char *str2, 
-                    uint8_t font_size)
+                    const char *str1, int32_t data, 
+                    const char *str2, uint8_t font_size)
 {
     // 1. 缓冲区准备 (最大 "-2147483648" 需要 12 字节，给 16 字节留足余量)
     char buf[16]; 
@@ -1359,6 +1355,38 @@ void oled_print_int(int16_t x, int16_t y,
     // 6. 打印后缀 str2 (带 NULL 和 空字符串 防护)
     if (str2 != NULL && str2[0] != '\0')
         oled_show_str(current_x, y, str2, font_size); 
+}
+
+
+
+void oled_print_str(int16_t x, int16_t y, 
+		const char *str1, const char *str2,
+		const char *str3, uint8_t font_size)
+{
+
+	if (!(str1 || str2 || str3)) 
+		return;
+	
+	int16_t current_x = x;
+	uint8_t font_width = (font_size == OLED_8X16) ? 8 : 6; 
+
+	if (str1 != NULL && str1[0] != '\0'){
+        	oled_show_str(current_x, y, str1, font_size);
+		// 关键修正：像素坐标 = 当前X + (字符数 * 字体宽度)
+		current_x += (int16_t)(strlen(str1) * font_width);
+	}
+
+
+	if (str2 != NULL && str2[0] != '\0')  
+	{
+        	oled_show_str(current_x, y, str2, font_size);
+		current_x += (int16_t)((strlen(str2) * font_width));
+	}
+
+	// 6. 打印后缀 str2 (带 NULL 防护)
+	if (str3 != NULL && str3[0] != '\0')  
+        	oled_show_str(current_x, y, str3, font_size);
+		// current_x += (int16_t)(strlen(str3) * font_width); // 如果后面还要接着画，需要这行
 }
 
 /*****************江协科技|版权所有****************/
