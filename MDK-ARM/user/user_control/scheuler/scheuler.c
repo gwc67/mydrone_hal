@@ -20,6 +20,7 @@
 #include "uart_drv.h"
 #include "menu.h"
 #include "lx_sensor.h"
+#include "sbus.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -146,7 +147,7 @@ void task_10ms(void *argument)
 	TickType_t last_wake_time;
 	last_wake_time = xTaskGetTickCount();
 	for(;;)	{
-
+		sbus_sample();
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
   	}
 }

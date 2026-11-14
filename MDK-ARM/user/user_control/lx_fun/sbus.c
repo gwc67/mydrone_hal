@@ -1,13 +1,15 @@
 #include "sbus.h"
 #include "driver_registry.h"
 #include "uarts.h"
+#include "event\event.h"
+#include "mesc.h"
 
 #define SBUS_FRAME_LEN 25
 #define SBUS_CH_NUM    16
 
 struct rc_input_raw
 {
-	int16_t sbus_ch[16];    //原始通道信号
+	int16_t sbus_raw_ch[16];    //原始通道信号
 	struct rc_channel rc_ch;          //经过解析后的数据信号
 	uint16_t signal_free;    //1s 内的信号频率
 	bool sbus_flag;
@@ -32,7 +34,7 @@ static void sbus_frame_decode(const uint8_t *frame)
 {
     	for (int i = 0; i < SBUS_CH_NUM; i++)
     	{
-        	input_raw.sbus_ch[i] = sbus_channel(frame + 1,i); // +1?
+        	input_raw.sbus_raw_ch[i] = sbus_channel(frame + 1,i); // +1?
     	}
     	input_raw.sbus_flag = frame[23];
     	if (!(input_raw.sbus_flag & 0x08)) // 不是失控态 每解析一次 说明解析计数加1
@@ -58,35 +60,50 @@ int sbus_analyze(uint8_t* data,uint32_t len,void* user_data)
     return 0;
 }
 
-//1s执行一次的函数
-
-
-
 
 void subs_init(void)
 {
-    uart_callback_set(g_uart_sbus,sbus_analyze, NULL);
-    input_raw.fail_safe = true;// no_signal：是飞控自己统计出来的（1 秒内成功帧数 ≤ 5），属于“软件层面的失联判断”。
-    input_raw.no_signal = true;// fail_safe：是接收机硬件层面告知飞控的（通过 SBUS 帧内的标志位），属于“硬件层面的失控通知”。
+    	uart_callback_set(g_uart_sbus,sbus_analyze, NULL);
+    	input_raw.fail_safe = true;// no_signal：是飞控自己统计出来的（1 秒内成功帧数 ≤ 5），属于“软件层面的失联判断”。
+    	input_raw.no_signal = true;// fail_safe：是接收机硬件层面告知飞控的（通过 SBUS 帧内的标志位），属于“硬件层面的失控通知”。
+    
 }
 DRIVER_INIT_3(subs_init);
 
-
-static void sbus_signalcheck(void)
+//1s执行一次的函数
+static void sbus_signal_check(struct event* e, void *sub_user)
 {
-    static uint16_t s_time_dly;
-    s_time_dly += 10;                                       // 1 对应1ms 是由 lx_task的运行频率所决定的
-    if (s_time_dly > 100)
-    {
-        s_time_dly = 0;
-
 	if (input_raw.signal_free <= 5)
-            	input_raw.no_signal = true;                       // 帧数太少 → 无信号 是no_signal
-        else
-            	input_raw.no_signal = false;                       // 帧数够多 → 有信号
-        input_raw.signal_free = 0;                                
-	
-    }
+		input_raw.no_signal = true;                       
+	else
+		input_raw.no_signal = false;                       
+	input_raw.signal_free = 0;                                
+}
+EVENT_SUBSCRIBE(EVT_TIMER_1000MS,sbus_signal_check,NULL,SUB_PRIO_HIGH);
+
+
+
+void sbus_sample(void)
+{
+	if (input_raw.no_signal == true) {
+		input_raw.fail_safe = true; /* 不安全 */
+		for (uint8_t i = 0; i < ARRAY_SIZE(input_raw.rc_ch.channel); i++)
+		{
+			input_raw.rc_ch.channel[i] = 0;
+		}
+		
+	} else {
+		for(uint8_t i = 0; i < ARRAY_SIZE(input_raw.rc_ch.channel); i++)
+		{
+			input_raw.rc_ch.channel[i] = 0.644f * (input_raw.sbus_raw_ch[i] - 1024) + 1500;  /* 248 -- 1024 -- 1800 转换到1000 - 2000 */
+		}
+		if ((input_raw.rc_ch.channel[CH_5_AUX1] > 1200 && input_raw.rc_ch.channel[CH_5_AUX1] < 1400) || 
+			(input_raw.rc_ch.channel[CH_5_AUX1] > 1600  && input_raw.rc_ch.channel[CH_5_AUX1] < 1800))
+			input_raw.fail_safe = true;
+		else 
+			input_raw.fail_safe = false;
+			
+	}
 }
 
 void sbus_ch_get(struct rc_channel *out)

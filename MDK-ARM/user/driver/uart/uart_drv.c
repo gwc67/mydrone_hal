@@ -58,14 +58,17 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
     //     HAL_UART_AbortReceive_IT(uart_handle_get(pstbase_subus_uart));
     //     uart_receive_enable(pstbase_subus_uart);
     // }
-    if (huart == uart_get_handle(g_uart_lx)) //????imu
-    {
-        //清除错误标志位
-        __HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_lx), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
-        HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_lx));
-        uart_receive_enable(g_uart_lx);
-    }
-//     if (huart == uart_handle_get(pstbase_anoof_uart)) //????
+    	if (huart == uart_get_handle(g_uart_lx)) {
+        	__HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_lx), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
+        	HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_lx));
+        	uart_receive_enable(g_uart_lx);
+    	}
+    	else if (huart == uart_get_handle(g_uart_sbus)) {
+		__HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_sbus), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
+		HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_sbus));
+		uart_receive_enable(g_uart_sbus);
+    	}
+    //     if (huart == uart_handle_get(pstbase_anoof_uart)) //????
 //     {
 //         __HAL_UART_CLEAR_FLAG(uart_handle_get(pstbase_anoof_uart), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
 //         HAL_UART_AbortReceive_IT(uart_handle_get(pstbase_anoof_uart));     

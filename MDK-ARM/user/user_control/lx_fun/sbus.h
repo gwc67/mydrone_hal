@@ -29,5 +29,5 @@ struct rc_channel
 
 
 void sbus_ch_get(struct rc_channel *out);
-
+void sbus_sample(void);
 #endif
