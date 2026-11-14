@@ -56,11 +56,23 @@ int ano_send_data(struct ano_base* base,uint8_t frame)
     tx_buffer[cnt++] = check_sum2;
 
     if (me->frame->check_repeat.wait_ck == 0 && frame == 0xe0) {
-        me->frame->send2check.id_uc = frame;
-        me->frame->send2check.sc_uc = check_sum1;
-        me->frame->send2check.ac_uc = check_sum2;
-        me->sub_id = event_subscribe(EVT_TIMER_1000MS, s_ano_event_callback, &me->frame->ano_event_p[0xe0],SUB_PRIO_HIGH1);
-        me->frame->check_repeat.wait_ck = 1;
+        
+
+	struct ano_event *evt_cmd;
+	for (int i = 0; i < FRAME_NUM; i++)
+	{
+		if(me->frame->ano_event_p[i].frame == 0xe0)
+			evt_cmd = &me->frame->ano_event_p[i];
+	}
+	
+	CHECKIF(evt_cmd)
+	{
+		me->sub_id = event_subscribe(EVT_TIMER_1000MS, s_ano_event_callback, evt_cmd,SUB_PRIO_HIGH1);
+		me->frame->send2check.id_uc = frame;
+        	me->frame->send2check.sc_uc = check_sum1;
+        	me->frame->send2check.ac_uc = check_sum2;
+		me->frame->check_repeat.wait_ck = 1;
+	}
     }
 
     CHECKIF(me->send_buffer)
@@ -153,36 +165,24 @@ int ano_clear_wait(struct ano_base* base)
 int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t prio)
 {
 
-    struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
-    me->frame->ano_event_p[frame].me = base;
-    me->frame->ano_event_p[frame].frame = frame;
-    if(event_id != EVT_NONE)
-    {
-        event_subscribe(event_id, s_ano_event_callback,&me->frame->ano_event_p[frame],prio);
-    }
-    return 0;
+	
+	
+	struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
+
+	if (me->frame->nr_used >= FRAME_NUM)
+		return -ENOSPC;
+		
+	me->frame->ano_event_p[me->frame->nr_used].me = base;
+	me->frame->ano_event_p[me->frame->nr_used].frame = frame;
+
+	
+	if(event_id != EVT_NONE)
+		event_subscribe(event_id, s_ano_event_callback,&me->frame->ano_event_p[me->frame->nr_used],prio);
+
+	me->frame->nr_used++;
+
+    	return 0;
 }
-
-
-//event_pulish 每个要有一个handler但是， 先统一定义一个handler，然后让它们调用就可以了，上层只需要进行event_subscibe 和 event_desubscribe
-//需要记住此时的帧id和端口其实，然而这个sub指向的示例必须是静态的，因此还需要加两个函数
-
-
-// static int s_check_0back(struct ano_base_t* base,uint8_t begin)
-// {
-//     struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
-    
-//     if (begin == CHECK_0BACK_BEGIN) {
-//         me->sub_id = event_subscribe(EVT_TIMER_500MS, s_ano_event_callback, &me->frame_pst->ano_event_pst[0xe0],SUB_PRIO_HIGH1);
-//     }
-//     else if (begin == CHECK_0BACK_STOP) {
-//         event_desubscribe(me->sub_id);
-//         me->frame_pst->check_repeat_st.repeat = 0;
-//         me->frame_pst->check_repeat_st.wait_ck = 0;
-//     }
-//     return 0;
-// }
-
 
 
 int ano_check_0back(struct ano_base* base)
@@ -194,23 +194,6 @@ int ano_check_0back(struct ano_base* base)
     return 0;
 }
 
-
-// const ano_ops_t ano_ops_st = {
-//     .send_data = s_frame_send,
-//     .send_cmd = s_send_cmd,
-//     .data_SetWts = s_data_SetWts,
-//     .get_send2check = s_get_send2check,
-//     .get_cmd = s_get_cmd,
-//     .get_par = s_get_par,
-//     .set_send_id = s_set_send_id,
-//     .set_send2check = s_send2check,
-//     .set_par = s_set_par,
-//     .register_callback = s_register_callback,
-//     .clear_wait = s_clear_wait,
-//     .ano_check_0back = ano_check_0back,
-// };
-
-// static uint32_t s_test_count;
 
 static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 {
