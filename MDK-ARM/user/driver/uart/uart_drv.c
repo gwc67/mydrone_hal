@@ -101,22 +101,20 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-    if (huart == uart_get_handle(g_uart_com)) {
-        uart_rx_isr(g_uart_com, Size);
-    }
-    else if(huart == uart_get_handle(g_uart_lx)) {
-        uart_rx_isr(g_uart_lx, Size);
-    }
+	if (huart == uart_get_handle(g_uart_com))
+		uart_rx_isr(g_uart_com, Size);
+	else if(huart == uart_get_handle(g_uart_lx))
+		uart_rx_isr(g_uart_lx, Size);
+	else if(huart == uart_get_handle(g_uart_sbus))
+		uart_rx_isr(g_uart_sbus, Size);
 }
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
-    if (huart == uart_get_handle(g_uart_lx)) {
-        uart_tx_isr(g_uart_lx);
-    }
-    else if(huart == uart_get_handle(g_uart_com)) {
-        uart_tx_isr(g_uart_com);
-    }
+	if (huart == uart_get_handle(g_uart_lx))
+		uart_tx_isr(g_uart_lx);
+	else if(huart == uart_get_handle(g_uart_com))
+		uart_tx_isr(g_uart_com);
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)

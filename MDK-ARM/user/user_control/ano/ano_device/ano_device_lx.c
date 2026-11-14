@@ -66,8 +66,8 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	}
 	break;
 	case LX_RC_CH_TX: {
-		struct rc_ch_t snap;
-		sbus_ch_copy(&snap);
+		struct rc_channel snap;
+		sbus_ch_get(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}

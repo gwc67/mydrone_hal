@@ -6,7 +6,6 @@
 #include "event.h"
 #include "driver_registry.h"
 #include "oled/oled_driver.h"
-static struct menu_folder folder_test;
 
 static float test_f;
 static int32_t test_s32;
@@ -64,9 +63,12 @@ void test_s32_set(int32_t data)
 {
         test_s32 = data;
 }
+static struct menu_folder main;
+static struct menu_folder sensor;
+
 
 static struct menu_leaf_plain leaf_A;
-static struct menu_leaf_plain leaf_B;
+static struct menu_leaf_plain sbus_channel;
 static struct menu_leaf_numeric leaf_C;
 static struct menu_leaf_numeric leaf_D;
 static struct menu_leaf_plain leaf_E;
@@ -75,21 +77,24 @@ static struct menu_leaf_plain leaf_G;
 static struct menu_leaf_plain leaf_H;
 static struct menu_leaf_plain leaf_I;
 
+void sbus_draw(void);
 
 void menu_tree_init(void)
 {
-        menu_folder_init(&folder_test, NULL,"main");
-        menu_leaf_plain_init(&leaf_A, &folder_test, "sensor", oled_draw_senosr,true);
-        menu_leaf_plain_init(&leaf_B, &folder_test, "B_leaf", oled_draw,false);
-        menu_leaf_numeric_float_init(&leaf_C, &folder_test, "C_data", oled_draw_test_f,1.0f,test_f_set,test_f_get);
-        menu_leaf_numeric_s32_init(&leaf_D, &folder_test, "C_s32",oled_draw , 10, test_s32_set , test_s32_get);
-        menu_leaf_plain_init(&leaf_E, &folder_test, "E_leaf", oled_draw,false);
-        menu_leaf_plain_init(&leaf_F, &folder_test, "F_leaf", oled_draw,false);
-        menu_leaf_plain_init(&leaf_G, &folder_test, "G_leaf", oled_draw,false);
-        menu_leaf_plain_init(&leaf_H, &folder_test, "H_leaf", oled_draw,false);
-        menu_leaf_plain_init(&leaf_I, &folder_test, "I_leaf", oled_draw,false);
+        menu_folder_init(&main, NULL,"main");
+        menu_folder_init(&sensor, &main,"sensor");
+        menu_leaf_plain_init(&sbus_channel, &sensor, "sbus", sbus_draw,true);
+
+        menu_leaf_plain_init(&leaf_A, &main, "sensor_leaf", oled_draw_senosr,true);
+        menu_leaf_numeric_float_init(&leaf_C, &main, "C_data", oled_draw_test_f,1.0f,test_f_set,test_f_get);
+        menu_leaf_numeric_s32_init(&leaf_D, &main, "C_s32",oled_draw , 10, test_s32_set , test_s32_get);
+        menu_leaf_plain_init(&leaf_E, &main, "E_leaf", oled_draw,false);
+        menu_leaf_plain_init(&leaf_F, &main, "F_leaf", oled_draw,false);
+        menu_leaf_plain_init(&leaf_G, &main, "G_leaf", oled_draw,false);
+        menu_leaf_plain_init(&leaf_H, &main, "H_leaf", oled_draw,false);
+        menu_leaf_plain_init(&leaf_I, &main, "I_leaf", oled_draw,false);
         
-        menu_set_focus(&folder_test);
+        menu_set_focus(&main);
         ui_invalidate();
 }
 DRIVER_INIT_2(menu_tree_init);

@@ -1,0 +1,21 @@
+#include "menu.h"
+#include "sbus.h"
+#include "oled/oled_driver.h"
+void sbus_draw(void)
+{
+	struct rc_channel rc_ch; 
+	sbus_ch_get(&rc_ch);
+	oled_print_int(0, 16, "ROL:", rc_ch.channel[CH_1_ROL],NULL,OLED_6X8);
+	oled_print_int(0, 24, "PIT:", rc_ch.channel[CH_2_PIT],NULL,OLED_6X8);
+	oled_print_int(0, 32, "THR:", rc_ch.channel[CH_3_THR],NULL,OLED_6X8);
+	oled_print_int(0, 40, "YAW:", rc_ch.channel[CH_4_YAW],NULL,OLED_6X8);
+	oled_print_int(0, 48, "AUX1:", rc_ch.channel[CH_5_AUX1],NULL,OLED_6X8);
+	oled_print_int(64, 16, "AUX2:", rc_ch.channel[CH_6_AUX2],NULL,OLED_6X8);
+	oled_print_int(64, 24, "AUX3:", rc_ch.channel[CH_7_AUX3],NULL,OLED_6X8);
+	oled_print_int(64, 32, "AUX4:", rc_ch.channel[CH_8_AUX4],NULL,OLED_6X8);
+	oled_print_int(64, 40, "AUX5:", rc_ch.channel[CH_9_AUX5],NULL,OLED_6X8);
+	oled_print_int(64, 48, "AUX6:", rc_ch.channel[CH_10_AUX6],NULL,OLED_6X8);
+
+	
+}
+
