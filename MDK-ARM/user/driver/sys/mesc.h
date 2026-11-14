@@ -3,6 +3,10 @@
 
 #include "stddef.h"
 
+#define DEFINE_DMA_BUF(_type, _name, _size) \
+    __attribute__((section(".dma_buf"), aligned(32))) static _type _name[_size]
+
+
 #define unlikely(x) (__builtin_expect((bool)!!(x), false) != 0L)
 #define ARG_UNUSED(x) (void)(x)
 

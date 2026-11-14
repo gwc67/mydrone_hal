@@ -2,17 +2,18 @@
 #include "uarts.h"
 #include "driver_registry.h"
 #include "ano.h"
+#include "mesc.h"
 //*************************************************************************************************** */
 //可不可以通过注册回调的方式是上层调用给底层，而不是在board_init中进行包含其他的上层的函数呢？
 // *******************************************************************************************************
 
 static struct ano_device s_com;
-static uint8_t s_com_rxbuffer[FRAME_MAX_LENGTH];
+static uint8_t frame_buf_com[FRAME_MAX_LENGTH];
 static struct ano_frame s_com_frame;
 struct ano_base* g_com_ano;
 
 static struct ano_device s_ano_lx;
-static uint8_t s_lx_rxbuffer[FRAME_MAX_LENGTH];
+static uint8_t frame_buf_lx[FRAME_MAX_LENGTH];
 static struct ano_frame s_lx_frame;
 struct ano_base* g_lx_ano;
 
@@ -20,13 +21,13 @@ void ano_board_init(void)
 {
     int result = 0;
 
-    result = ano_device_init(&s_com, &s_com_frame, s_com_rxbuffer,g_uart_com,"computer");
+    result = ano_device_init(&s_com, &s_com_frame, frame_buf_com,ARRAY_SIZE(frame_buf_com),g_uart_debug,"computer");
     if (result != 0) {
         return;
     } 
     g_com_ano = &s_com.base;
 
-    result = ano_device_init(&s_ano_lx, &s_lx_frame, s_lx_rxbuffer,g_uart_lx,"lx");
+    result = ano_device_init(&s_ano_lx, &s_lx_frame, frame_buf_lx,ARRAY_SIZE(frame_buf_lx),g_uart_lx,"lx");
     if (result != 0) {
         return;
     } 

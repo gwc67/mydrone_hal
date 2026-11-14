@@ -227,45 +227,50 @@ const uart_ops_t uart_ops_dma_it = {
 
 int uart_it_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name)
 {
-    if (!me) {
-        return -EINVAL;
-    }
-    me->base.name = name;
-    me->base.ops = &uart_ops_it;
-    me->uart_handle = cfg->uart_handle;
-    
-    ring_buf_init(&me->rx_ring,cfg->rx_ring_len32,cfg->rx_ring_data);
-    ring_buf_init(&me->tx_ring,cfg->tx_ring_len32,cfg->tx_ring_data);
+    	if (!me) 
+        	return -EINVAL;
 
-    me->rx_data = cfg->rx_data;
-    me->tx_data = cfg->tx_data;
+	me->base.name = name;
+	me->base.ops = &uart_ops_it;
+	me->uart_handle = cfg->uart_handle;
 
-    me->tx_len32 = cfg->tx_len32;
-    me->rx_len32 = cfg->rx_len32;
-    return  0;
+	CHECKIF(cfg->tx_ring_data)
+    		ring_buf_init(&me->tx_ring,cfg->tx_ring_len32,cfg->tx_ring_data);
+    	CHECKIF(cfg->rx_ring_data)
+		ring_buf_init(&me->rx_ring,cfg->rx_ring_len32,cfg->rx_ring_data);
+    	
+
+	me->rx_data = cfg->rx_data;
+	me->tx_data = cfg->tx_data;
+
+	me->tx_len32 = cfg->tx_len32;
+	me->rx_len32 = cfg->rx_len32;
+	return  0;
 }
 
 int uart_dma_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name)
 {
-    if (!me) {
-        return -EINVAL;
-    }
-    me->base.name = name;
-    me->base.ops = &uart_ops_dma;
-    me->uart_handle = cfg->uart_handle;
+    	if (!me) 
+        	return -EINVAL;
+		
+	me->base.name = name;
+	me->base.ops = &uart_ops_dma;
+	me->uart_handle = cfg->uart_handle;
     
-    ring_buf_init(&me->rx_ring,cfg->rx_ring_len32,cfg->rx_ring_data);
-    ring_buf_init(&me->tx_ring,cfg->tx_ring_len32,cfg->tx_ring_data);
+    	CHECKIF(cfg->tx_ring_data)
+    		ring_buf_init(&me->tx_ring,cfg->tx_ring_len32,cfg->tx_ring_data);
+    	CHECKIF(cfg->rx_ring_data)
+		ring_buf_init(&me->rx_ring,cfg->rx_ring_len32,cfg->rx_ring_data);
 
-    me->rx_data = cfg->rx_data;
-    me->tx_data = cfg->tx_data;
+	me->rx_data = cfg->rx_data;
+	me->tx_data = cfg->tx_data;
 
-    me->tx_len32 = cfg->tx_len32;
-    me->rx_len32 = cfg->rx_len32;
+	me->tx_len32 = cfg->tx_len32;
+	me->rx_len32 = cfg->rx_len32;
 
-    me->old_pos32 = 0;
+	me->old_pos32 = 0;
 
-    return  0;
+    	return  0;
 }
 
 //dma 发送 it 接受

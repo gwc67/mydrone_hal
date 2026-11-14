@@ -40,7 +40,7 @@ void printk_keneral(const char* fmt, va_list ap)
 	if (len >= array_size)
 		len = array_size - 1;
 
-	uart_transmit(g_uart_com,(uint8_t*)printk_buf,len);
+	uart_transmit(g_uart_debug,(uint8_t*)printk_buf,len);
 }
 
 void printk(const char* fmt, ...)
@@ -104,8 +104,8 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-	if (huart == uart_get_handle(g_uart_com))
-		uart_rx_isr(g_uart_com, Size);
+	if (huart == uart_get_handle(g_uart_debug))
+		uart_rx_isr(g_uart_debug, Size);
 	else if(huart == uart_get_handle(g_uart_lx))
 		uart_rx_isr(g_uart_lx, Size);
 	else if(huart == uart_get_handle(g_uart_sbus))
@@ -116,8 +116,8 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
 	if (huart == uart_get_handle(g_uart_lx))
 		uart_tx_isr(g_uart_lx);
-	else if(huart == uart_get_handle(g_uart_com))
-		uart_tx_isr(g_uart_com);
+	else if(huart == uart_get_handle(g_uart_debug))
+		uart_tx_isr(g_uart_debug);
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
