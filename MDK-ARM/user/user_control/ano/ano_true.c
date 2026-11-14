@@ -169,9 +169,13 @@ int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,u
 	
 	struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
 
+	CHECKIF(!me->frame)
+		return -EINVAL;
+		
 	if (me->frame->nr_used >= FRAME_NUM)
 		return -ENOSPC;
-		
+	
+	
 	me->frame->ano_event_p[me->frame->nr_used].me = base;
 	me->frame->ano_event_p[me->frame->nr_used].frame = frame;
 
@@ -200,6 +204,9 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 	struct ano_base* base =  (struct ano_base* )user_data;
 	struct ano_device* me = CONTAINER_OF(base, struct ano_device, base);
 
+	CHECKIF(!me->frame_buf)
+		return -EINVAL;
+	
 	for (uint32_t i = 0;i < len32;i++ ) {
 
 		if (me->rx_state == 0 && data[i] == 0xAA)
@@ -252,7 +259,7 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 		}
 		else
 		{
-		me->rx_state = 0;
+			me->rx_state = 0;
 		}
 	}
 	return 0;
@@ -260,20 +267,19 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 
 int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base_t* uart_base, const char* name)
 {
-    if (!me || !frame || me->frame_buf)
-    {
-        return -EINVAL;
-    }
-    me->frame = frame;
-    me->frame_buf = frame_buf;
-    me->data_cnt8 = 0;
-    me->data_len8 = 0;
-    me->rx_state = 0;
-    me->frame_buf_len = frame_buf_len;
+	if (!me || me->frame_buf)
+		return -EINVAL;
 
-    me->base.name = name;
-    //注册解析函数到串口
-    uart_callback_set(uart_base,s_ano_rx_callback,&me->base);
+	me->frame = frame;
+	me->frame_buf = frame_buf;
+	me->data_cnt8 = 0;
+	me->data_len8 = 0;
+	me->rx_state = 0;
+	me->frame_buf_len = frame_buf_len;
+
+	me->base.name = name;
+	//注册解析函数到串口
+	uart_callback_set(uart_base,s_ano_rx_callback,&me->base);
     return 0;
 }
 

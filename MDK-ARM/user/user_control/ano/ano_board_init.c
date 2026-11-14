@@ -19,23 +19,28 @@ static struct ano_frame s_lx_frame;
 struct ano_base* g_lx_ano;
 
 /* ============ 匿名 光流 ==========  */
-
+static struct ano_device s_ano_of;
+static uint8_t frame_buf_of[FRAME_BUF_MAX];        
+struct ano_base *g_of_ano;         
 
 void ano_board_init(void)
 {
-    int result = 0;
+	int result = 0;
 
-    result = ano_device_init(&s_com, &s_com_frame, frame_buf_com,ARRAY_SIZE(frame_buf_com),g_uart_debug,"computer");
-    if (result != 0) {
-        return;
-    } 
-    g_com_ano = &s_com.base;
+	result = ano_device_init(&s_com, &s_com_frame, frame_buf_com,ARRAY_SIZE(frame_buf_com),g_uart_debug,"computer");
+	if (result != 0) 
+		return;
+	g_com_ano = &s_com.base;
 
-    result = ano_device_init(&s_ano_lx, &s_lx_frame, frame_buf_lx,ARRAY_SIZE(frame_buf_lx),g_uart_lx,"lx");
-    if (result != 0) {
-        return;
-    } 
-    g_lx_ano = &s_ano_lx.base;
+	result = ano_device_init(&s_ano_lx, &s_lx_frame, frame_buf_lx,ARRAY_SIZE(frame_buf_lx),g_uart_lx,"lx");
+	if (result != 0)
+		return;
+	g_lx_ano = &s_ano_lx.base;
+
+	result = ano_device_init(&s_ano_of,NULL, frame_buf_of,ARRAY_SIZE(frame_buf_of),g_uart_anoof,"anoof");
+	if (result != 0) 
+		return;
+	g_of_ano = &s_ano_of.base;
 
 
 }

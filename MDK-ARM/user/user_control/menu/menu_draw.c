@@ -1,6 +1,8 @@
 #include "menu.h"
 #include "sbus.h"
 #include "oled/oled_driver.h"
+#include "lx_sensor.h"
+#include "ano_device_anoof.h"
 void sbus_draw(void)
 {
 	struct rc_channel rc_ch; 
@@ -15,7 +17,25 @@ void sbus_draw(void)
 	oled_print_int(64, 32, "AUX4:", rc_ch.channel[CH_8_AUX4],NULL,OLED_6X8);
 	oled_print_int(64, 40, "AUX5:", rc_ch.channel[CH_9_AUX5],NULL,OLED_6X8);
 	oled_print_int(64, 48, "AUX6:", rc_ch.channel[CH_10_AUX6],NULL,OLED_6X8);
-
-	
 }
 
+void lx_vel_dis_draw(void)
+{
+	struct lx_vel vel;
+	struct lx_dis dis;
+	struct anoof1_spd of1_spd;
+	
+	lx_fused_vel_get(&vel);
+	lx_fused_dis_get(&dis);
+	anoof1_spd_get(&of1_spd);
+	
+
+	oled_print_int(0, 16, "velx:", vel.vel_x, NULL, OLED_6X8);
+	oled_print_int(0, 24, "vely:", vel.vel_y, NULL, OLED_6X8);
+	oled_print_int(0, 32, "velz:", vel.vel_z, NULL, OLED_6X8);
+	oled_print_int(0, 48, "qual:", of1_spd.of_quality, NULL, OLED_6X8);
+
+	oled_print_int(64, 16, "dis:", dis.distance_cm, NULL, OLED_6X8);
+	oled_print_int(64, 24, "dir:", dis.direction, NULL, OLED_6X8);
+	oled_print_int(64, 32, "angle:", dis.angle_100, NULL, OLED_6X8);
+}

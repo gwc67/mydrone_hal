@@ -53,14 +53,14 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	break;
 	case LX_GEN_VEL_TX: {
 		struct lx_vel snap;
-		vel_fusion_copy(&snap);
+		lx_fused_vel_get(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}
 	break;
 	case LX_GEN_DIS_TX: {
 		struct lx_dis snap;
-		dis_fusion_copy(&snap);
+		lx_fused_dis_get(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}

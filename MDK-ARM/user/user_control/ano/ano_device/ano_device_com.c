@@ -8,48 +8,39 @@
 
 void com_receive_anl(uint8_t* data,uint8_t len8)
 {
-    uint8_t check_sum1 = 0, check_sum2 = 0;
-    if (*(data + 3) != (len8 - 6))
-    {
-        return;
-    }
-    for (uint8_t i = 0; i < len8 - 2; i++)
-    {
-        check_sum1 += *(data + i);
-        check_sum2 += check_sum1;
-    }
-
-    if ((check_sum1 != *(data + len8 - 2)) || (check_sum2 != *(data + len8 - 1)))
-    {
-        return;
-    }
+   	uint8_t check_sum1 = 0, check_sum2 = 0;
+	if (*(data + 3) != (len8 - 6))
+		return;
+	for (uint8_t i = 0; i < len8 - 2; i++) {
+		check_sum1 += *(data + i);
+		check_sum2 += check_sum1;
+	}
+	if ((check_sum1 != *(data + len8 - 2)) || (check_sum2 != *(data + len8 - 1)))
+		return;
     
-    if(*(data + 2) == 0x00)
-    {
-        struct ano_ck snap = {0};
-        ano_get_send2check(ANO_HANDEL,&snap);
-        if (snap.id_uc == *(data + 4) && snap.sc_uc == *(data + 5) && snap.ac_uc == *(data + 6)) {
-            ano_check_0back(ANO_HANDEL);
-        }
-    }
-    else if (*(data + 2) == 0xe0)
-    {
-        struct ano_ck send2check = {0};
-        send2check.id_uc = *(data + 2);
-        send2check.sc_uc = check_sum1;
-        send2check.ac_uc = check_sum2;
-        ano_set_send2check(ANO_HANDEL,&send2check);
-        struct ano_cmd temp = {.cid_uc = 1};
-        ano_send_cmd(ANO_HANDEL, &temp);
-    }
-    else if (*(data + 2) == 0xe1)
-    {
-        struct ano_ck send2check = {0};
-        send2check.id_uc = *(data + 2);
-        send2check.sc_uc = check_sum1;
-        send2check.ac_uc = check_sum2;
-        ano_set_send2check(ANO_HANDEL,&send2check);
-    }
+	if(*(data + 2) == 0x00)	{
+		struct ano_ck snap = {0};
+		ano_get_send2check(ANO_HANDEL,&snap);
+		if (snap.id_uc == *(data + 4) && snap.sc_uc == *(data + 5) && snap.ac_uc == *(data + 6)) {
+			ano_check_0back(ANO_HANDEL);
+		}
+	}
+	else if (*(data + 2) == 0xe0) {
+		struct ano_ck send2check = {0};
+		send2check.id_uc = *(data + 2);
+		send2check.sc_uc = check_sum1;
+		send2check.ac_uc = check_sum2;
+		ano_set_send2check(ANO_HANDEL,&send2check);
+		struct ano_cmd temp = {.cid_uc = 1};
+		ano_send_cmd(ANO_HANDEL, &temp);
+	}
+	else if (*(data + 2) == 0xe1) {
+		struct ano_ck send2check = {0};
+		send2check.id_uc = *(data + 2);
+		send2check.sc_uc = check_sum1;
+		send2check.ac_uc = check_sum2;
+		ano_set_send2check(ANO_HANDEL,&send2check);
+	}
 
 }
 

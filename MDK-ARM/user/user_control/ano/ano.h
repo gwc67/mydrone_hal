@@ -54,8 +54,9 @@ typedef void (*ano_add_send_data_t)(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data
 typedef void (*ano_send_buffer_t)(uint8_t *data,uint8_t len8);    //不同设备的指针对应的特殊指针
 
 
-extern struct ano_base* g_com_ano;
-extern struct ano_base* g_lx_ano;
+extern struct ano_base *g_com_ano;
+extern struct ano_base *g_lx_ano;
+extern struct ano_base *g_of_ano;
 
 int ano_send_cmd(struct ano_base*me, struct ano_cmd* cmd_pst);
 int ano_set_send2check(struct ano_base*me, struct ano_ck* ck_pst);

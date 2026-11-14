@@ -147,7 +147,9 @@ void task_10ms(void *argument)
 	TickType_t last_wake_time;
 	last_wake_time = xTaskGetTickCount();
 	for(;;)	{
+		lx_fusion_task();
 		sbus_sample();
+		
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
   	}
 }
