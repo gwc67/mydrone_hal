@@ -6,4 +6,6 @@
 extern struct uart_base_t* g_uart_debug;
 extern struct uart_base_t* g_uart_lx;
 extern struct uart_base_t* g_uart_sbus;
+extern struct uart_base_t* g_uart_anoof;
+
 #endif

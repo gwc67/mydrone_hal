@@ -8,7 +8,7 @@ extern QueueHandle_t uart_rx_queue;
 
 static int s_uart_tx(struct uart_base_t* base,uint8_t *data,uint32_t len32)
 {
-    struct uart_device_t *me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device *me = CONTAINER_OF(base, struct uart_device, base);
 
 
     if (!me->tx_data) {
@@ -44,7 +44,7 @@ static int s_uart_tx_isr(struct uart_base_t *base)
 //tx_busy 主要约束 EVENT_REQ事件
 static int s_uart_tx_callback_it(struct uart_base_t* base,enum uart_event_type_e event)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
 
     // 需要启动发送的条件：
     // 1. 收到 TX_REQ 且当前不忙
@@ -65,7 +65,7 @@ static int s_uart_tx_callback_it(struct uart_base_t* base,enum uart_event_type_e
 
 static int s_uart_tx_callback_dma(struct uart_base_t* base,enum uart_event_type_e event)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
 
     if ((event == UART_EVENT_TX_REQ && !me->is_busy_b) ||
         (event == UART_EVENT_TX_DONE && !ring_buf_is_empty(&me->tx_ring))) {
@@ -86,7 +86,7 @@ static int s_uart_tx_callback_dma(struct uart_base_t* base,enum uart_event_type_
 //这是给解析线程使用的
 static int s_uart_rx_isr_it(struct uart_base_t* base,uint32_t len32)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
 
     BaseType_t xtaskwoken = pdFALSE;
     ring_buf_put(&me->rx_ring, me->rx_data, len32);
@@ -102,7 +102,7 @@ static int s_uart_rx_isr_it(struct uart_base_t* base,uint32_t len32)
 
 static int s_uart_rx_isr_dma(struct uart_base_t* base,uint32_t Size)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
 
     BaseType_t xtaskwoken = pdFALSE;
 
@@ -146,26 +146,26 @@ static int s_uart_rx_isr_dma(struct uart_base_t* base,uint32_t Size)
 //通过引入不同的回调，可以对it，和dma产生只需要一次启动即可，就像zephyr一样
 static int s_uart_rx_enalbe_it(struct uart_base_t* base)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
     return HAL_UARTEx_ReceiveToIdle_IT(me->uart_handle, me->rx_data, me->rx_len32);   
 }
 
 static int s_uart_rx_enalbe_dma(struct uart_base_t* base)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
     __HAL_DMA_DISABLE_IT(me->uart_handle->hdmarx,DMA_IT_HT); // 关闭接受过半中断
     return HAL_UARTEx_ReceiveToIdle_DMA(me->uart_handle, me->rx_data, me->rx_len32);   
 }
 
 static UART_HandleTypeDef* s_uart_get_handle(struct uart_base_t* base)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
     return me->uart_handle;
 }
 
 static int s_uart_rx_analyze(uart_base_t* base)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);  
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);  
 
     if (me->callback == NULL) {
         return -EINVAL;
@@ -182,7 +182,7 @@ static int s_uart_rx_analyze(uart_base_t* base)
     
 static int s_uart_callback_register(uart_base_t* base,uart_callback_t callback,void* user_data)
 {
-    struct uart_device_t* me = CONTAINER_OF(base, struct uart_device_t, base);  
+    struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);  
     me->user_data = user_data;
     me->callback = callback;
     return 0;
@@ -225,7 +225,7 @@ const uart_ops_t uart_ops_dma_it = {
     .uart_tx_callback = s_uart_tx_callback_dma,
 };
 
-int uart_it_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name)
+int uart_it_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name)
 {
     	if (!me) 
         	return -EINVAL;
@@ -248,11 +248,11 @@ int uart_it_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const ch
 	return  0;
 }
 
-int uart_dma_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name)
+int uart_dma_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name)
 {
     	if (!me) 
         	return -EINVAL;
-		
+
 	me->base.name = name;
 	me->base.ops = &uart_ops_dma;
 	me->uart_handle = cfg->uart_handle;
@@ -274,7 +274,7 @@ int uart_dma_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const c
 }
 
 //dma 发送 it 接受
-int uart_dma_it_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name)
+int uart_dma_it_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name)
 {
     if (!me ) {
         return -EINVAL;

@@ -3,7 +3,7 @@
 
 #include "stddef.h"
 
-#define DEFINE_DMA_BUF(_type, _name, _size) \
+#define DEFINE_DMA_BUF_STATIC(_type, _name, _size) \
     __attribute__((section(".dma_buf"), aligned(32))) static _type _name[_size]
 
 

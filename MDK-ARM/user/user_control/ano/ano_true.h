@@ -4,9 +4,9 @@
 #include <stdint.h>
 #include "ano.h"
 #include "uart_base.h"
-#define FRAME_NUM 32       /* 0~0xff 共256个帧ID */
-#define FRAME_BUF_MAX 128    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
-#define ANO_DATA_LEN_MAX 64  /* 匿名帧id中的数据数据长度的最大范围 */
+#define FRAME_NUM 32       /* 0~0xff 共32个帧ID */
+#define FRAME_BUF_MAX 64    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
+#define ANO_DATA_LEN_MAX 48  /* 匿名帧id中的数据数据长度的最大范围 */
 
 
 

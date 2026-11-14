@@ -20,7 +20,7 @@ struct uart_cfg_t
     UART_HandleTypeDef* uart_handle;
 };
 
-struct uart_device_t
+struct uart_device
 {
     struct uart_base_t base;
     UART_HandleTypeDef *uart_handle;
@@ -36,8 +36,8 @@ struct uart_device_t
     uint32_t old_pos32;                        //为dma循环模式下设计的变量
 };
 
-int uart_it_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name);
-int uart_dma_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name);
-int uart_dma_it_init(struct uart_device_t* me,const struct uart_cfg_t* cfg, const char *name);
+int uart_it_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name);
+int uart_dma_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name);
+int uart_dma_it_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name);
 
 #endif
