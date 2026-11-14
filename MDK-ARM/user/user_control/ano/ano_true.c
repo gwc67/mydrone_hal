@@ -30,7 +30,7 @@ int ano_send_data(struct ano_base* base,uint8_t frame)
     struct ano_device* me = CONTAINER_OF(base, struct ano_device, base);
     
     uint8_t cnt = 0;
-    uint8_t tx_buffer[FRAME_MAX_LENGTH] = {0};
+    uint8_t tx_buffer[FRAME_BUF_MAX] = {0};
 
     tx_buffer[cnt++] = 0xAA;
     tx_buffer[cnt++] = 0xFF;
@@ -210,72 +210,69 @@ int ano_check_0back(struct ano_base* base)
 //     .ano_check_0back = ano_check_0back,
 // };
 
+// static uint32_t s_test_count;
+
 static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 {
-    struct ano_base* base =  (struct ano_base* )user_data;
-    struct ano_device* me = CONTAINER_OF(base, struct ano_device, base);
+	struct ano_base* base =  (struct ano_base* )user_data;
+	struct ano_device* me = CONTAINER_OF(base, struct ano_device, base);
 
-    for (uint32_t i = 0;i < len32;i++ ) {
+	for (uint32_t i = 0;i < len32;i++ ) {
 
-	// if (me->data_cnt8 >= ) {
-        //     me->rx_state = 0;
-        //     me->data_cnt8 = 0;
-        //     me->data_len8 = 0;
-        //     continue; 
-        // }
-
-        if (me->rx_state == 0 && data[i] == 0xAA)
-        {
-            me->rx_state = 1;
-            me->data_cnt8 = 0;
-            me->data_len8 = 0;
-            me->frame_buf[me->data_cnt8++] = data[i];
-        }
-        else if (me->rx_state == 1 && data[i] == 0xFF)
-        {
-            me->rx_state = 2;
-            me->frame_buf[me->data_cnt8++] = data[i];
-        }
-        else if (me->rx_state == 2)
-        {
-            me->rx_state = 3;
-            me->frame_buf[me->data_cnt8++] = data[i];
-        }
-        else if (me->rx_state == 3)
-        {
-            me->rx_state = 4;
-            me->frame_buf[me->data_cnt8++] = data[i];
-            me->data_len8 = data[i];
-        }
-        else if (me->rx_state == 4 && me->data_len8 > 0)
-        {
-            me->data_len8--;
-            me->frame_buf[me->data_cnt8++] = data[i];
-            if (me->data_len8 == 0)
-            {
-                me->rx_state = 5;
-            }
-        }
-        else if (me->rx_state == 5)
-        {
-            me->rx_state = 6;
-            me->frame_buf[me->data_cnt8++] = data[i];
-        }
-        else if (me->rx_state == 6)
-        {
-            me->rx_state = 0;
-            me->frame_buf[me->data_cnt8++] = data[i];
-            CHECKIF(me->receive_anl)
-            {
-                me->receive_anl(me->frame_buf, me->data_cnt8);
-            }
-        }
-        else
-        {
-            me->rx_state = 0;
-        }
-    }
-    return 0;
+		if (me->rx_state == 0 && data[i] == 0xAA)
+		{
+			me->rx_state = 1;
+			me->data_cnt8 = 0;
+			me->data_len8 = 0;
+			me->frame_buf[me->data_cnt8++] = data[i];
+		}
+		else if (me->rx_state == 1 && data[i] == 0xFF)
+		{
+			me->rx_state = 2;
+			me->frame_buf[me->data_cnt8++] = data[i];
+		}
+		else if (me->rx_state == 2)
+		{
+			me->rx_state = 3;
+			me->frame_buf[me->data_cnt8++] = data[i];
+		}
+		else if (me->rx_state == 3)
+		{
+			me->rx_state = 4;
+			me->frame_buf[me->data_cnt8++] = data[i];
+			me->data_len8 = data[i];		/* 这步就是bug的来源 */
+			if (me->data_len8 >= ANO_DATA_LEN_MAX)
+			{
+				me->rx_state = 0;
+				// s_test_count++;                   
+			}
+			
+		}
+		else if (me->rx_state == 4 && me->data_len8 > 0)
+		{
+			me->data_len8--;
+			me->frame_buf[me->data_cnt8++] = data[i];
+			if (me->data_len8 == 0)
+				me->rx_state = 5;
+		}
+		else if (me->rx_state == 5)
+		{
+			me->rx_state = 6;
+			me->frame_buf[me->data_cnt8++] = data[i];
+		}
+		else if (me->rx_state == 6)
+		{
+			me->rx_state = 0;
+			me->frame_buf[me->data_cnt8++] = data[i];
+			CHECKIF(me->receive_anl)
+				me->receive_anl(me->frame_buf, me->data_cnt8);
+		}
+		else
+		{
+		me->rx_state = 0;
+		}
+	}
+	return 0;
 }
 
 int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base_t* uart_base, const char* name)
@@ -290,7 +287,7 @@ int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame
     me->data_len8 = 0;
     me->rx_state = 0;
     me->frame_buf_len = frame_buf_len;
-    
+
     me->base.name = name;
     //注册解析函数到串口
     uart_callback_set(uart_base,s_ano_rx_callback,&me->base);

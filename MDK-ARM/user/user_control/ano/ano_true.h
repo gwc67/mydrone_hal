@@ -5,8 +5,8 @@
 #include "ano.h"
 #include "uart_base.h"
 #define FRAME_NUM_LEN 256       /* 0~0xff 共256个帧ID */
-#define FRAME_MAX_LENGTH 256    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
-
+#define FRAME_BUF_MAX 128    // data_cnt 竟然出现过大于 175 的情况，经过调试发现
+#define ANO_DATA_LEN_MAX 64  /* 匿名帧id中的数据数据长度的最大范围 */
 
 
 
@@ -24,6 +24,7 @@ struct ano_frame
     struct ano_ck send2check;
     struct ano_ck back2check;
     struct ano_par par_data;
+    uint8_t used_count;
 };
 
 struct ano_device

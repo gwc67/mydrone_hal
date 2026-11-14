@@ -8,14 +8,16 @@
 // *******************************************************************************************************
 
 static struct ano_device s_com;
-static uint8_t frame_buf_com[FRAME_MAX_LENGTH];
+static uint8_t frame_buf_com[FRAME_BUF_MAX];
 static struct ano_frame s_com_frame;
 struct ano_base* g_com_ano;
 
 static struct ano_device s_ano_lx;
-static uint8_t frame_buf_lx[FRAME_MAX_LENGTH];
+static uint8_t frame_buf_lx[FRAME_BUF_MAX];
 static struct ano_frame s_lx_frame;
 struct ano_base* g_lx_ano;
+
+
 
 void ano_board_init(void)
 {
