@@ -82,7 +82,9 @@ void anoof_check_state(struct event* e, void *sub_user)
 
 }
 
-EVENT_SUBSCRIBE(EVT_TIMER_100MS,anoof_check_state,NULL,SUB_PRIO_HIGH3);
+/* 这个看门狗如果，越低就会光流速度无效的情况越明显 */  /* 或许因为光流本身传递速度就慢 */ 
+/* 之后看看可以通过这个验证kalman滤波的效果 */
+EVENT_SUBSCRIBE(EVT_TIMER_500MS,anoof_check_state,NULL,SUB_PRIO_HIGH3);
 
 
 /**

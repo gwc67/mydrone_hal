@@ -171,14 +171,15 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
 void lx_send_buffer(uint8_t* data,uint8_t len8)
 {
     uart_transmit(g_uart_lx, data, len8);
-//     uart_transmit(g_uart_debug, data, len8);
+    uart_transmit(g_uart_debug, data, len8);
 }
 
 static void s_ano_device_lx_init(void)
 {
     ano_register_callback(ANO_HANDEL, lx_receive_anl, lx_add_send_data, lx_send_buffer);
-    ano_set_send_id(ANO_HANDEL, LX_GEN_VEL_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH3);
-    ano_set_send_id(ANO_HANDEL, LX_GEN_DIS_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH3);
+    ano_set_send_id(ANO_HANDEL, LX_GEN_VEL_TX,EVT_NONE,SUB_PRIO_HIGH3);
+    ano_set_send_id(ANO_HANDEL, LX_GEN_DIS_TX,EVT_NONE,SUB_PRIO_HIGH3);
+    
     ano_set_send_id(ANO_HANDEL, LX_RC_CH_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH2);
     ano_set_send_id(ANO_HANDEL, LX_RT_TAR_TX,EVT_TIMER_10MS,SUB_PRIO_HIGH3);
     ano_set_send_id(ANO_HANDEL, LX_BAT_TX,EVT_TIMER_10MS,SUB_PRIO_NORMAL);

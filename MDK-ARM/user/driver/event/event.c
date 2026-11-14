@@ -11,7 +11,7 @@ struct sub_item_t {
 	uint8_t priority;               // 优先级，数值越小，优先级越高 解决同一个事件下，不同订阅者的优先级
 };
 
-#define SUB_MAX 32 
+#define SUB_MAX 64 
 
 static struct sub_item_t s_subs[SUB_MAX];
 
