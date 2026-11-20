@@ -33,7 +33,8 @@ void lx_vel_dis_draw(void)
 	oled_print_int(0, 16, "velx:", vel.vel_x, NULL, OLED_6X8);
 	oled_print_int(0, 24, "vely:", vel.vel_y, NULL, OLED_6X8);
 	oled_print_int(0, 32, "velz:", vel.vel_z, NULL, OLED_6X8);
-	oled_print_int(0, 48, "qual:", of1_spd.of_quality, NULL, OLED_6X8);
+	oled_print_int(0, 40, "qual:", of1_spd.of_quality, NULL, OLED_6X8);
+	oled_print_int(0, 48, "sta:", of1_spd.of1_sta, NULL, OLED_6X8);
 
 	oled_print_int(64, 16, "dis:", dis.distance_cm, NULL, OLED_6X8);
 	oled_print_int(64, 24, "dir:", dis.direction, NULL, OLED_6X8);

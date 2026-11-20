@@ -3,7 +3,7 @@
 #include "semphr.h"
 #include "driver_registry.h"
 #include "mesc.h"
-struct sub_item_t {
+struct sub_item {
 	event_handler_t handler;
 	enum event_id id;
 	void *user;
@@ -13,7 +13,7 @@ struct sub_item_t {
 
 #define SUB_MAX 64 
 
-static struct sub_item_t s_subs[SUB_MAX];
+static struct sub_item s_subs[SUB_MAX];
 
 
 void event_bus_init(void)
@@ -49,15 +49,6 @@ sub_id_t event_subscribe(enum event_id id, event_handler_t handler, void *user, 
     	return -ENOSPC;
 }
 
-// void event_publish_sy(enum event_id id,uint32_t param)
-// {
-//   uint16_t i;
-//   for (i = 0; i < SUB_MAX; i++) {
-//     if ((s_subs[i].used != 0) && (s_subs[i].id == id)) {
-//       s_subs[i].handler(id,s_subs[i].user);
-//     }
-//   }
-// }
 
 //prio 越小先执行
 void dispatch_event(struct event *e)
@@ -82,20 +73,3 @@ int event_desubscribe(sub_id_t sub_id)
     s_subs[sub_id].used = 0;
     return 0;
 }
-
-// void event_publish_ay(enum event_id_e id, uint32_t param, enum event_prio prior)
-// {
-//     struct event e = {.id = id, .param = param};
-//     xQueueSend(event_queue[prior], &e, 0);
-//     xSemaphoreGive(dispatch_semap);
-// }
-
-// void event_publish_ay_isr(enum event_id_e id,uint32_t param,enum event_prio prior)
-// {
-//     struct event e = {.id = id,.param = param};
-//     BaseType_t xtaskwoken = pdFALSE;
-//     xQueueSendToBackFromISR(event_queue[prior], &e, &xtaskwoken);
-//     xSemaphoreGiveFromISR(dispatch_semap,&xtaskwoken);
-//     portYIELD_FROM_ISR(xtaskwoken);
-// }
-
