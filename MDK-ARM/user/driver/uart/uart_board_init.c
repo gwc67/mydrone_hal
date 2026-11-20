@@ -8,91 +8,115 @@
 #define RX_LEN 100
 
 /* ============= 电脑串口 ============== */
-static struct uart_device s_uart_debug;
-static uint8_t s_com_ring_rx[RING_RX_LEN];
-static uint8_t s_com_ring_tx[RING_TX_LEN];
-static uint8_t s_com_tx[TX_LEN];
-static uint8_t s_com_rx[RX_LEN];
+static struct uart_device debug_uart;
+static uint8_t com_ring_rx[RING_RX_LEN];
+static uint8_t com_ring_tx[RING_TX_LEN];
+static uint8_t com_tx_it[TX_LEN];
+static uint8_t com_rx_it[RX_LEN];
 
 /* ============= 匿名 IMU ============= */
-static struct uart_device s_uart_lx;
-static uint8_t s_lx_ring_rx[RING_RX_LEN];
-static uint8_t s_lx_ring_tx[RING_TX_LEN];
-DEFINE_DMA_BUF_STATIC(uint8_t, s_lx_tx, TX_LEN);
-DEFINE_DMA_BUF_STATIC(uint8_t, s_lx_rx, RX_LEN);
+static struct uart_device lx_uart;
+static uint8_t lx_ring_rx[RING_RX_LEN];
+static uint8_t lx_ring_tx[RING_TX_LEN];
+DEFINE_DMA_BUF_STATIC(uint8_t, lx_tx_dma, TX_LEN);
+DEFINE_DMA_BUF_STATIC(uint8_t, lx_rx_dma, RX_LEN);
 
+/* ============= jesnano ============ */
+static struct uart_device jesnano_uart;
+static uint8_t jesnano_ring_rx[RING_RX_LEN];
+static uint8_t jesnano_ring_tx[RING_TX_LEN];
+DEFINE_DMA_BUF_STATIC(uint8_t, jesnano_tx_dma, TX_LEN);
+DEFINE_DMA_BUF_STATIC(uint8_t, jesnano_rx_dma, RX_LEN);
 /* ============= 遥控器 ============ */
 
-static struct uart_device s_uart_sbus;
-static uint8_t s_sbus_ring_rx[RING_RX_LEN];
-static uint8_t s_sbus_rx[RX_LEN];
+static struct uart_device sbus_uart;
+static uint8_t sbus_ring_rx[RING_RX_LEN];
+static uint8_t sbus_rx_it[RX_LEN];
 
 /* ============ 光流 ============ */
-static struct uart_device s_uart_anoof;
-static  uint8_t s_anoof_ring_rx[RING_RX_LEN];
-DEFINE_DMA_BUF_STATIC(uint8_t,s_anoof_rx,RX_LEN);
+static struct uart_device anoof_uart;
+static  uint8_t anoof_ring_rx[RING_RX_LEN];
+DEFINE_DMA_BUF_STATIC(uint8_t,anoof_rx_dma,RX_LEN);
 
 
-struct uart_base_t* g_uart_debug;
-struct uart_base_t* g_uart_lx;
-struct uart_base_t* g_uart_sbus;
-struct uart_base_t* g_uart_anoof;
+struct uart_base* g_uart_debug;
+struct uart_base* g_uart_lx;
+struct uart_base* g_uart_sbus;
+struct uart_base* g_uart_anoof;
+struct uart_base* g_uart_jesnano;
 
 void uart_board_init(void)
 {
-    struct uart_cfg_t debug_cfg = {
+    struct uart_cfg debug_cfg = {
         .uart_handle = &huart1,
-        .rx_data = s_com_rx,
-        .tx_data = s_com_tx,
-        .rx_ring_data = s_com_ring_rx,
-        .tx_ring_data = s_com_ring_tx,
-        .tx_len32 = ARRAY_SIZE(s_com_tx),
-        .tx_ring_len32 = ARRAY_SIZE(s_com_ring_tx),
-        .rx_len32 = ARRAY_SIZE(s_com_rx),
-        .rx_ring_len32 = ARRAY_SIZE(s_com_ring_rx),
+        .rx_data = com_rx_it,
+        .tx_data = com_tx_it,
+        .rx_ring_data = com_ring_rx,
+        .tx_ring_data = com_ring_tx,
+        .tx_len32 = ARRAY_SIZE(com_tx_it),
+        .tx_ring_len32 = ARRAY_SIZE(com_ring_tx),
+        .rx_len32 = ARRAY_SIZE(com_rx_it),
+        .rx_ring_len32 = ARRAY_SIZE(com_ring_rx),
     };
-    uart_it_init(&s_uart_debug, &debug_cfg, "uart_computer");
-    g_uart_debug = &s_uart_debug.base;
+    uart_it_init(&debug_uart, &debug_cfg, "uart_computer");
+    g_uart_debug = &debug_uart.base;
 
-    struct uart_cfg_t lx_cfg = {
+    struct uart_cfg lx_cfg = {
         .uart_handle = &huart4,
-        .rx_data = s_lx_rx,
-        .tx_data = s_lx_tx,
-        .rx_ring_data = s_lx_ring_rx,
-        .tx_ring_data = s_lx_ring_tx,
-        .tx_len32 = ARRAY_SIZE(s_lx_tx),
-        .tx_ring_len32 = ARRAY_SIZE(s_lx_ring_tx),
-        .rx_len32 = ARRAY_SIZE(s_lx_rx),
-        .rx_ring_len32 = ARRAY_SIZE(s_lx_ring_rx),
+        .rx_data = lx_rx_dma,
+        .tx_data = lx_tx_dma,
+        .rx_ring_data = lx_ring_rx,
+        .tx_ring_data = lx_ring_tx,
+        .tx_len32 = ARRAY_SIZE(lx_tx_dma),
+        .tx_ring_len32 = ARRAY_SIZE(lx_ring_tx),
+        .rx_len32 = ARRAY_SIZE(lx_rx_dma),
+        .rx_ring_len32 = ARRAY_SIZE(lx_ring_rx),
     };
-    uart_dma_init(&s_uart_lx, &lx_cfg, "uart_lx");
-    g_uart_lx = &s_uart_lx.base;
+    uart_dma_init(&lx_uart, &lx_cfg, "lx_uart");
+    g_uart_lx = &lx_uart.base;
 
-    struct uart_cfg_t sbus_cfg = {
+    struct uart_cfg sbus_cfg = {
         .uart_handle = &huart8,
-        .rx_data = s_sbus_rx,
+        .rx_data = sbus_rx_it,
         .tx_data = NULL,
-        .rx_ring_data = s_sbus_ring_rx,
+        .rx_ring_data = sbus_ring_rx,
         .tx_ring_data = NULL,
         .tx_len32 = 0,
         .tx_ring_len32 = 0,
-        .rx_len32 = ARRAY_SIZE(s_sbus_rx),
-        .rx_ring_len32 = ARRAY_SIZE(s_sbus_ring_rx),
+        .rx_len32 = ARRAY_SIZE(sbus_rx_it),
+        .rx_ring_len32 = ARRAY_SIZE(sbus_ring_rx),
     };
 
-    uart_it_init(&s_uart_sbus, &sbus_cfg, "uart_sbus");
-    g_uart_sbus = &s_uart_sbus.base;
+    uart_it_init(&sbus_uart, &sbus_cfg, "uart_sbus");
+    g_uart_sbus = &sbus_uart.base;
 
-    struct uart_cfg_t anoof_cfg = {
+    struct uart_cfg anoof_cfg = {
         .uart_handle = &huart2,
-        .rx_data = s_anoof_rx,
-        .rx_ring_data = s_anoof_ring_rx,
-        .rx_len32 = ARRAY_SIZE(s_anoof_rx),
-        .rx_ring_len32 = ARRAY_SIZE(s_anoof_ring_rx),
+        .rx_data = anoof_rx_dma,
+        .rx_ring_data = anoof_ring_rx,
+        .rx_len32 = ARRAY_SIZE(anoof_rx_dma),
+        .rx_ring_len32 = ARRAY_SIZE(anoof_ring_rx),
     };
 
-    uart_dma_init(&s_uart_anoof, &anoof_cfg, "uart_sbus");
-    g_uart_anoof = &s_uart_anoof.base;
+    uart_dma_init(&anoof_uart, &anoof_cfg, "uart_sbus");
+    g_uart_anoof = &anoof_uart.base;
+
+    struct uart_cfg jesnano_cfg = {
+        .uart_handle = &huart3,
+        .rx_data = jesnano_rx_dma,
+        .rx_ring_data = jesnano_ring_rx,
+        .rx_len32 = ARRAY_SIZE(jesnano_rx_dma),
+        .rx_ring_len32 = ARRAY_SIZE(jesnano_ring_rx),
+	.tx_data = jesnano_tx_dma,
+	.tx_ring_data = jesnano_ring_tx,
+	.tx_len32 = ARRAY_SIZE(jesnano_tx_dma),
+	.tx_ring_len32 = ARRAY_SIZE(jesnano_ring_tx),
+    };
+
+    uart_dma_init(&jesnano_uart, &jesnano_cfg, "uart_sbus");
+    g_uart_jesnano = &jesnano_uart.base;
+
+
     
     
 }
@@ -104,5 +128,6 @@ void uart_receive_all_init(void)
     uart_receive_enable(g_uart_lx);
     uart_receive_enable(g_uart_sbus);
     uart_receive_enable(g_uart_anoof);
+    uart_receive_enable(g_uart_jesnano);
 }
 DRIVER_INIT_4(uart_receive_all_init);

@@ -265,7 +265,7 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 	return 0;
 }
 
-int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base_t* uart_base, const char* name)
+int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base* uart_base, const char* name)
 {
 	if (!me || me->frame_buf)
 		return -EINVAL;

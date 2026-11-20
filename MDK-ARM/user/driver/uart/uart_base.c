@@ -4,7 +4,7 @@
 
 
 
-int uart_transmit(uart_base_t* me,uint8_t* data ,uint32_t len32)
+int uart_transmit(uart_base* me,uint8_t* data ,uint32_t len32)
 {
     CHECKIF(!me || !me->ops->uart_transmit)
     {
@@ -14,7 +14,7 @@ int uart_transmit(uart_base_t* me,uint8_t* data ,uint32_t len32)
     return me->ops->uart_transmit(me,data,len32);
 }
 
-int uart_receive_enable(uart_base_t* me)
+int uart_receive_enable(uart_base* me)
 {
     CHECKIF(!me || !me->ops->uart_rx_enable)
     {
@@ -22,7 +22,7 @@ int uart_receive_enable(uart_base_t* me)
     }
     return  me->ops->uart_rx_enable(me);
 }
-int uart_rx_isr(uart_base_t* me,uint32_t len32)
+int uart_rx_isr(uart_base* me,uint32_t len32)
 {
     CHECKIF(!me || !me->ops->uart_rx_isr)
     {
@@ -31,7 +31,7 @@ int uart_rx_isr(uart_base_t* me,uint32_t len32)
     return  me->ops->uart_rx_isr(me,len32);
 }
 
-UART_HandleTypeDef* uart_get_handle(uart_base_t* me)
+UART_HandleTypeDef* uart_get_handle(uart_base* me)
 {
     CHECKIF(!me || !me->ops->uart_get_handle)
     {
@@ -39,7 +39,7 @@ UART_HandleTypeDef* uart_get_handle(uart_base_t* me)
     }
     return  me->ops->uart_get_handle(me);
 }
-int uart_callback_set(uart_base_t* me,uart_callback_t cb,void* user_data)
+int uart_callback_set(uart_base* me,uart_callback_t cb,void* user_data)
 {
     CHECKIF(!me || !me->ops->uart_callback_set)
     {
@@ -48,7 +48,7 @@ int uart_callback_set(uart_base_t* me,uart_callback_t cb,void* user_data)
     return  me->ops->uart_callback_set(me,cb,user_data);
 }
 
-int uart_rx_analyze(uart_base_t*me)
+int uart_rx_analyze(uart_base*me)
 {
     CHECKIF(!me || !me->ops->uart_rx_analyze)
     {
@@ -58,7 +58,7 @@ int uart_rx_analyze(uart_base_t*me)
 }
 
 
-int uart_tx_callback(struct uart_base_t* me,enum uart_event_type_e event)
+int uart_tx_callback(struct uart_base* me,enum uart_event_type_e event)
 {
     CHECKIF(!me || !me->ops->uart_tx_callback)
     {
@@ -67,7 +67,7 @@ int uart_tx_callback(struct uart_base_t* me,enum uart_event_type_e event)
     return  me->ops->uart_tx_callback(me,event);
 }
 
-int uart_tx_isr(struct uart_base_t *me)
+int uart_tx_isr(struct uart_base *me)
 {
     CHECKIF(!me || !me->ops->uart_tx_isr)
     {

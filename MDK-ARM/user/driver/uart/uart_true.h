@@ -7,7 +7,7 @@
 #include "uart_base.h"
 
 //方便初始化使用的而定义的临时结构体
-struct uart_cfg_t
+struct uart_cfg
 {
     uint32_t tx_len32;  
     uint32_t rx_len32;  
@@ -22,7 +22,7 @@ struct uart_cfg_t
 
 struct uart_device
 {
-    struct uart_base_t base;
+    struct uart_base base;
     UART_HandleTypeDef *uart_handle;
     struct ring_buf tx_ring;
     struct ring_buf rx_ring;
@@ -36,8 +36,8 @@ struct uart_device
     uint32_t old_pos32;                        //为dma循环模式下设计的变量
 };
 
-int uart_it_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name);
-int uart_dma_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name);
-int uart_dma_it_init(struct uart_device* me,const struct uart_cfg_t* cfg, const char *name);
+int uart_it_init(struct uart_device* me,const struct uart_cfg* cfg, const char *name);
+int uart_dma_init(struct uart_device* me,const struct uart_cfg* cfg, const char *name);
+int uart_dma_it_init(struct uart_device* me,const struct uart_cfg* cfg, const char *name);
 
 #endif

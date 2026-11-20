@@ -45,7 +45,7 @@ struct ano_device
     	uint8_t data_cnt8;
 };
 
-int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base_t* uart_base, const char* name);
+int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base* uart_base, const char* name);
 
 
 #endif
