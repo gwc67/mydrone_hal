@@ -1,6 +1,18 @@
 #ifndef __ANO_DEVICE_JESNANO_H
 #define __ANO_DEVICE_JESNANO_H
 
+#include "main.h"
 
+struct radar_pos {
+	int16_t x_s;
+	int16_t y_s;
+	int16_t z_s;
+};
+
+struct radar_speed {
+	int16_t spd_x_s;
+	int16_t spd_y_s;
+	int16_t spd_z_s;
+};
 
 #endif /* _ANO_DEVICE_JESNANO__H */

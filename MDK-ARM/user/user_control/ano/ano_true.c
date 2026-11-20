@@ -265,6 +265,31 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 	return 0;
 }
 
+
+
+int ano_check_frame(uint8_t *data, uint8_t len8)
+{
+	 uint8_t check_sum1 = 0, check_sum2 = 0;
+	
+	if (*(data + 3) != (len8 - 6))
+		return -EINVAL;
+	
+	for (uint8_t i = 0; i < len8 - 2; i++)
+	{
+		check_sum1 += *(data + i);
+		check_sum2 += check_sum1;
+	}
+	
+	if ((check_sum1 != *(data + len8 - 2)) || (check_sum2 != *(data + len8 - 1))) 
+		return -EINVAL;
+	
+	if (*(data) != 0xAA || *(data + 1) != 0xff)
+		return -EINVAL;
+	
+	return 0;
+}
+
+
 int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame_buf,uint16_t frame_buf_len,uart_base* uart_base, const char* name)
 {
 	if (!me || me->frame_buf)

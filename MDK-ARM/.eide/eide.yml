@@ -120,6 +120,7 @@ targets:
         - user/driver/gpio_drv
         - user/driver/key
         - user/user_control/menu
+        - user/user_control/freq
       libList: []
     excludeList: []
     settings:

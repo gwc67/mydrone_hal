@@ -2,7 +2,10 @@
 #include "sbus.h"
 #include "oled/oled_driver.h"
 #include "lx_sensor.h"
+#include "freq_detector.h"
 #include "ano_device_anoof.h"
+
+
 void sbus_draw(void)
 {
 	struct rc_channel rc_ch; 
@@ -17,6 +20,8 @@ void sbus_draw(void)
 	oled_print_int(64, 32, "AUX4:", rc_ch.channel[CH_8_AUX4],NULL,OLED_6X8);
 	oled_print_int(64, 40, "AUX5:", rc_ch.channel[CH_9_AUX5],NULL,OLED_6X8);
 	oled_print_int(64, 48, "AUX6:", rc_ch.channel[CH_10_AUX6],NULL,OLED_6X8);
+	oled_print_int(64, 56, "freq", freq_detector_get_freq(DATA_STREAM_SBUS),NULL,OLED_6X8);
+
 }
 
 void lx_vel_dis_draw(void)

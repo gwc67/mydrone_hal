@@ -3,6 +3,8 @@
 #include "uarts.h"
 #include "event\event.h"
 #include "mesc.h"
+#include "freq_detector.h"
+
 
 #define SBUS_FRAME_LEN 25
 #define SBUS_CH_NUM    16
@@ -85,6 +87,7 @@ EVENT_SUBSCRIBE(EVT_TIMER_1000MS,sbus_signal_check,NULL,SUB_PRIO_HIGH);
 
 void sbus_sample(void)
 {
+	
 	if (input_raw.no_signal == true) {
 		input_raw.fail_safe = true; /* 不安全 */
 		for (uint8_t i = 0; i < ARRAY_SIZE(input_raw.rc_ch.channel); i++)
@@ -103,6 +106,7 @@ void sbus_sample(void)
 		else 
 			input_raw.fail_safe = false;
 			
+		freq_detector_count(DATA_STREAM_SBUS);
 	}
 }
 

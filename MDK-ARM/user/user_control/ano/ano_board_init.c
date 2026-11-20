@@ -23,6 +23,12 @@ static struct ano_device s_ano_of;
 static uint8_t frame_buf_of[FRAME_BUF_MAX];        
 struct ano_base *g_of_ano;         
 
+static struct ano_device ano_jesnano;
+static struct ano_frame jesnano_frame;
+static uint8_t frame_buf_jesnano[FRAME_BUF_MAX];        
+struct ano_base *g_jesnano_ano;         
+
+
 void ano_board_init(void)
 {
 	int result = 0;
@@ -38,6 +44,11 @@ void ano_board_init(void)
 	g_lx_ano = &s_ano_lx.base;
 
 	result = ano_device_init(&s_ano_of,NULL, frame_buf_of,ARRAY_SIZE(frame_buf_of),g_uart_anoof,"anoof");
+	if (result != 0) 
+		return;
+	g_of_ano = &s_ano_of.base;
+
+	result = ano_device_init(&ano_jesnano,&jesnano_frame, frame_buf_jesnano,ARRAY_SIZE(frame_buf_jesnano),g_uart_jesnano,"jesnano");
 	if (result != 0) 
 		return;
 	g_of_ano = &s_ano_of.base;

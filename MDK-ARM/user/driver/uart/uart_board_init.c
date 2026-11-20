@@ -115,9 +115,6 @@ void uart_board_init(void)
 
     uart_dma_init(&jesnano_uart, &jesnano_cfg, "uart_sbus");
     g_uart_jesnano = &jesnano_uart.base;
-
-
-    
     
 }
 DRIVER_INIT_1(uart_board_init);
