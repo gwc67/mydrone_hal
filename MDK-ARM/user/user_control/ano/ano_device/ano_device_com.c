@@ -6,6 +6,7 @@
 #define ANO_HANDEL  g_com_ano
 
 
+
 void com_receive_anl(uint8_t* data,uint8_t len8)
 {
    	uint8_t check_sum1 = 0, check_sum2 = 0;

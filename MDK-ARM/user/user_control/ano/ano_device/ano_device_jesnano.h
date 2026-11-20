@@ -15,4 +15,6 @@ struct radar_speed {
 	int16_t spd_z_s;
 };
 
+void jesnano_get_spd(struct radar_speed *out);
+
 #endif /* _ANO_DEVICE_JESNANO__H */

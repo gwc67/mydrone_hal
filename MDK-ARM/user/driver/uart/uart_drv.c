@@ -68,6 +68,11 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 		HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_anoof));
 		uart_receive_enable(g_uart_anoof);
     	}
+    	else if (huart == uart_get_handle(g_uart_jesnano)) {
+		__HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_anoof), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
+		HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_anoof));
+		uart_receive_enable(g_uart_anoof);
+    	}
 }
 
 
@@ -81,6 +86,8 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 		uart_rx_isr(g_uart_sbus, Size);
 	else if(huart == uart_get_handle(g_uart_anoof))
 		uart_rx_isr(g_uart_anoof, Size);
+	else if(huart == uart_get_handle(g_uart_jesnano))
+		uart_rx_isr(g_uart_jesnano, Size);
 }
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)

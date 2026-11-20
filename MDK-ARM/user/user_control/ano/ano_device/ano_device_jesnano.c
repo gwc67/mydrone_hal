@@ -1,5 +1,7 @@
 #include "ano_device_jesnano.h"
 #include "ano.h"
+#include "freq_detector.h"
+#include "mesc.h"
 
 #define RADAR_ACTUAL_POS_RX 		0x01
 #define RADAR_ACTUAL_SPEED_RX 		0x02
@@ -40,9 +42,11 @@ void jesnano_receive_anl(uint8_t *data, uint8_t len8)
 			radar_pos_data.y_s = radar_pos_data.y_s - radar_pos_init_data.y_s;
 			radar_pos_data.z_s = radar_pos_data.z_s - radar_pos_init_data.z_s;
 		}
-			
-	} else if (frame_id == RADAR_ACTUAL_SPEED_RX) {
+		freq_detector_count(DATA_STREAM_RADAR_POS);
 		
+	} else if (frame_id == RADAR_ACTUAL_SPEED_RX) {
+		memcpy(&radar_spd_data, data + 4, sizeof(struct radar_speed));
+		freq_detector_count(DATA_STREAM_RADAR_SPEED);
 	} else if (frame_id == CAM_ERROR_RX) {
 		
 	} else if (frame_id == RADAR_QUA_RX) {
@@ -61,4 +65,11 @@ void jesnano_ano_init(void)
 	ano_register_callback(g_jesnano_ano,jesnano_receive_anl,NULL,NULL);
 	ano_set_send_id(g_jesnano_ano,0x00,EVT_NONE,0);
 	ano_set_send_id(g_jesnano_ano,0xe0,EVT_NONE,0);
+}
+DRIVER_INIT_3(jesnano_ano_init);
+
+void jesnano_get_spd(struct radar_speed *out)
+{
+	CHECKIF(out)
+		*out = radar_spd_data;
 }

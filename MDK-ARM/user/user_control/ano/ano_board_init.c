@@ -51,7 +51,7 @@ void ano_board_init(void)
 	result = ano_device_init(&ano_jesnano,&jesnano_frame, frame_buf_jesnano,ARRAY_SIZE(frame_buf_jesnano),g_uart_jesnano,"jesnano");
 	if (result != 0) 
 		return;
-	g_of_ano = &s_ano_of.base;
+	g_jesnano_ano = &ano_jesnano.base;
 
 
 }

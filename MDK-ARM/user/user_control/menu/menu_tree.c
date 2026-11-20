@@ -71,7 +71,7 @@ static struct menu_leaf_plain lx_fused_data;
 static struct menu_leaf_plain sbus_channel;
 static struct menu_leaf_numeric leaf_C;
 static struct menu_leaf_numeric leaf_D;
-static struct menu_leaf_plain leaf_E;
+static struct menu_leaf_plain radar_spd;
 static struct menu_leaf_plain leaf_F;
 static struct menu_leaf_plain leaf_G;
 static struct menu_leaf_plain leaf_H;
@@ -79,6 +79,7 @@ static struct menu_leaf_plain leaf_I;
 
 void sbus_draw(void);
 void lx_vel_dis_draw(void);
+void radar_draw_spd(void);
 
 void menu_tree_init(void)
 {
@@ -86,10 +87,10 @@ void menu_tree_init(void)
         menu_folder_init(&sensor, &main,"sensor");
         menu_leaf_plain_init(&sbus_channel, &sensor, "sbus", sbus_draw,true);
         menu_leaf_plain_init(&lx_fused_data, &sensor, "vel,dis", lx_vel_dis_draw,true);
+        menu_leaf_plain_init(&radar_spd, &sensor, "radar_spd", radar_draw_spd,true);
 
         menu_leaf_numeric_float_init(&leaf_C, &main, "C_data", oled_draw_test_f,1.0f,test_f_set,test_f_get);
         menu_leaf_numeric_s32_init(&leaf_D, &main, "C_s32",oled_draw , 10, test_s32_set , test_s32_get);
-        menu_leaf_plain_init(&leaf_E, &main, "E_leaf", oled_draw,false);
         menu_leaf_plain_init(&leaf_F, &main, "F_leaf", oled_draw,false);
         menu_leaf_plain_init(&leaf_G, &main, "G_leaf", oled_draw,false);
         menu_leaf_plain_init(&leaf_H, &main, "H_leaf", oled_draw,false);
