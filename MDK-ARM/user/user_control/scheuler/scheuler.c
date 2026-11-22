@@ -21,6 +21,9 @@
 #include "menu.h"
 #include "lx_sensor.h"
 #include "sbus.h"
+#include "freq_detector.h"
+#include "ano_device_jesnano.h"
+#include "ano_device_anoof.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -130,9 +133,10 @@ void task_start(void);
 /* 1ms 线程 */
 void task_1ms(void *argument)
 {
+
 	driver_init_all();
 	task_start();
-
+	HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port,Radar_Ctrl_Pin,GPIO_PIN_SET);
 	for(;;)	{
 		ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
 
@@ -149,7 +153,15 @@ void task_10ms(void *argument)
 	for(;;)	{
 		lx_fusion_task();
 		sbus_sample();
-		
+		struct radar_speed spd;
+		jesnano_get_spd(&spd);
+		struct anoof1_spd of1_spd;
+		anoof1_spd_get(&of1_spd);
+
+		char buf[10];
+		float_to_str_fast(buf,10,xTaskGetTickCount()*0.001f,3);
+		printk("%s,%d,%d,%d,%d\r\n",buf,of1_spd.of1_dx,of1_spd.of1_dy,spd.spd_x_s,spd.spd_y_s);
+
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
   	}
 }
@@ -162,6 +174,8 @@ void task_100ms(void *argument)
 
 	for (;;) {
 		bat_sample();
+		freq_detector_update_all();
+		
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(100));
 	}
 

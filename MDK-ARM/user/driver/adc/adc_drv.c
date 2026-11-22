@@ -4,15 +4,15 @@
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
 #include "usart.h"
-
+#include "mesc.h"
 
 #define  ADC_VALUE_LENGTH 50
 
 #define UP_R 10 //10K
 #define DW_R 1	//1K
 
-__attribute__((section(".dma_buf"))) static  uint16_t  voltage_adc[ADC_VALUE_LENGTH] = {0};
-__attribute__((section(".dma_buf"))) static uint16_t curr_adc[ADC_VALUE_LENGTH] = {0};
+DEFINE_DMA_BUF_STATIC(uint16_t, voltage_adc, ADC_VALUE_LENGTH);
+DEFINE_DMA_BUF_STATIC(uint16_t, curr_adc, ADC_VALUE_LENGTH);
 
 void adc_init(void)
 {

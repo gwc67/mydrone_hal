@@ -1,6 +1,7 @@
 #include "ano_device_anoof.h"
 #include "ano.h"
 #include "mesc.h"
+#include "freq_detector.h"
 #include "event.h"
 
 #define ANOOF_ACC 		0x01
@@ -29,14 +30,7 @@ void anoof1_spd_get(struct anoof1_spd* out)
 
 void anoof_receive_anl(uint8_t* data,uint8_t len8)
 {
-	uint8_t check_sum1 = 0, check_sum2 = 0;
-	if (*(data + 3) != (len8 - 6))
-		return;
-	for (uint8_t i = 0; i < len8 - 2; i++) {
-		check_sum1 += *(data + i);
-		check_sum2 += check_sum1;
-	}
-	if ((check_sum1 != *(data + len8 - 2)) || (check_sum2 != *(data + len8 - 1)))
+	if(ano_check_frame(data,len8) != 0)
 		return;
 	if (*(data + 2) == ANOOF_ACC) {
 		memcpy(&of_acc, data + 4, sizeof(of_acc));
@@ -53,6 +47,7 @@ void anoof_receive_anl(uint8_t* data,uint8_t len8)
 		} else if (*(data + 4) == 1) {
 			memcpy(&of1_spd, data + 5, sizeof(of1_spd));                                     
 			of_state.of_update_cnt++;
+			freq_detector_count(DATA_STREAM_ANOOF);
 		} else if (*(data + 4) == 2) {
 			memcpy(&of2_spd, data + 5, sizeof(of2_spd));
 		}

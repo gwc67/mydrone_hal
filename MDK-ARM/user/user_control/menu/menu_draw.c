@@ -50,10 +50,19 @@ void radar_draw_spd(void)
 {
 	struct radar_speed spd;
 	jesnano_get_spd(&spd);
+	struct anoof1_spd vel;
+	anoof1_spd_get(&vel);
 
-	oled_print_int(0,16, "velx", spd.spd_x_s, NULL, OLED_6X8);
-	oled_print_int(0,24, "vely", spd.spd_y_s, NULL, OLED_6X8);
-	oled_print_int(0,32, "velz", spd.spd_z_s, NULL, OLED_6X8);
+	oled_print_int(0,16, "spdx:", spd.spd_x_s, NULL, OLED_6X8);
+	oled_print_int(0,24, "spdy:", spd.spd_y_s, NULL, OLED_6X8);
+	oled_print_int(0,32, "spdz:", spd.spd_z_s, NULL, OLED_6X8);
 	oled_print_int(0,48, "freq", freq_detector_get_freq(DATA_STREAM_RADAR_SPEED), NULL, OLED_6X8);
+	
+	oled_print_int(64,16, "velx:", vel.of1_dx, NULL, OLED_6X8);
+	oled_print_int(64,24, "vely:", vel.of1_dy, NULL, OLED_6X8);
+	oled_print_int(64,32, "velz:", vel.of1_sta, NULL, OLED_6X8);
+	oled_print_int(64,48, "freq", freq_detector_get_freq(DATA_STREAM_ANOOF), NULL, OLED_6X8);
+
+
 
 }
