@@ -1,6 +1,5 @@
 #include "ano_device_jesnano.h"
 #include "ano.h"
-#include "freq_detector.h"
 #include "mesc.h"
 #include "data_monitor.h"
 
@@ -50,7 +49,7 @@ void jesnano_receive_anl(uint8_t *data, uint8_t len8)
 		memcpy(&radar_spd_data, data + 4, sizeof(struct radar_speed));
 		// freq_detector_count(DATA_STREAM_RADAR_SPEED);
 		data_monitor_feed(DATA_MONITOR_RADAR_SPEED);
-		
+
 	} else if (frame_id == CAM_ERROR_RX) {
 		
 	} else if (frame_id == RADAR_QUA_RX) {

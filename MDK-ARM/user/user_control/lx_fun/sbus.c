@@ -3,8 +3,7 @@
 #include "uarts.h"
 #include "event\event.h"
 #include "mesc.h"
-#include "freq_detector.h"
-
+#include "data_monitor.h"
 
 #define SBUS_FRAME_LEN 25
 #define SBUS_CH_NUM    16
@@ -106,7 +105,7 @@ void sbus_sample(void)
 		else 
 			input_raw.fail_safe = false;
 			
-		freq_detector_count(DATA_STREAM_SBUS);
+		data_monitor_feed(DATA_MONITOR_SBUS);
 	}
 }
 

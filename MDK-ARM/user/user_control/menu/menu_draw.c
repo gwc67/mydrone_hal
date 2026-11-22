@@ -2,7 +2,6 @@
 #include "sbus.h"
 #include "oled/oled_driver.h"
 #include "lx_sensor.h"
-#include "freq_detector.h"
 #include "data_monitor.h"
 #include "ano_device_anoof.h"
 #include "ano_device_jesnano.h"
@@ -21,7 +20,7 @@ void sbus_draw(void)
 	oled_print_int(64, 32, "AUX4:", rc_ch.channel[CH_8_AUX4],NULL,OLED_6X8);
 	oled_print_int(64, 40, "AUX5:", rc_ch.channel[CH_9_AUX5],NULL,OLED_6X8);
 	oled_print_int(64, 48, "AUX6:", rc_ch.channel[CH_10_AUX6],NULL,OLED_6X8);
-	oled_print_int(64, 56, "freq", freq_detector_get_freq(DATA_STREAM_SBUS),NULL,OLED_6X8);
+	oled_print_int(64, 56, "freq", data_monitor_get_freq(DATA_MONITOR_SBUS),NULL,OLED_6X8);
 
 }
 
@@ -45,6 +44,7 @@ void lx_vel_dis_draw(void)
 	oled_print_int(64, 16, "dis:", dis.distance_cm, NULL, OLED_6X8);
 	oled_print_int(64, 24, "dir:", dis.direction, NULL, OLED_6X8);
 	oled_print_int(64, 32, "angle:", dis.angle_100, NULL, OLED_6X8);
+	oled_print_int(64,48, "freq:", data_monitor_get_freq(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
 }
 
 void radar_draw_spd(void)
@@ -65,7 +65,4 @@ void radar_draw_spd(void)
 	oled_print_int(64,32, "velz:", vel.of1_sta, NULL, OLED_6X8);
 	oled_print_int(64,48, "freq:", data_monitor_get_freq(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
 	oled_print_int(64,56, "lost:", (int16_t)data_monitor_is_lost(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
-
-
-
 }

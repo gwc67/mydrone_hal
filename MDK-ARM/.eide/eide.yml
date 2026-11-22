@@ -120,8 +120,7 @@ targets:
         - user/driver/gpio_drv
         - user/driver/key
         - user/user_control/menu
-        - user/user_control/freq
-        - user/user_control/watch_dog
+        - user/user_control/data_monitor
       libList: []
     excludeList: []
     settings:

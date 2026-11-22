@@ -1,7 +1,6 @@
 #include "ano_device_anoof.h"
 #include "ano.h"
 #include "mesc.h"
-#include "freq_detector.h"
 #include "data_monitor.h"
 #include "event.h"
 
@@ -48,7 +47,6 @@ void anoof_receive_anl(uint8_t* data,uint8_t len8)
 		} else if (*(data + 4) == 1) {
 			memcpy(&of1_spd, data + 5, sizeof(of1_spd));                                     
 			of_state.of_update_cnt++;
-			freq_detector_count(DATA_STREAM_ANOOF);
 			data_monitor_feed(DATA_MONITOR_ANOOF);
 
 		} else if (*(data + 4) == 2) {
