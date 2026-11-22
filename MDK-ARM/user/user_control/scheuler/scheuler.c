@@ -159,12 +159,19 @@ void task_10ms(void *argument)
 		jesnano_get_spd(&spd);
 		struct anoof1_spd of1_spd;
 		anoof1_spd_get(&of1_spd);
-
-		mydrone_hal_simulink_step1();			/* matlab控制逻辑 10ms */
+		struct lx_vel fused_vel;
+		lx_fused_vel_get(&fused_vel);
+		struct radar_pos pos;
+		jesnano_get_pos(&pos);
 		
 		char buf[10];
 		float_to_str_fast(buf,10,xTaskGetTickCount()*0.001f,3);
-		printk("%s,%d,%d,%d,%d\r\n",buf,of1_spd.of1_dx,of1_spd.of1_dy,spd.spd_x_s,spd.spd_y_s);
+		printk("%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\r\n",buf, 
+			of1_spd.of1_dx, of1_spd.of1_dy,
+			spd.spd_x_s,spd.spd_y_s,
+			fused_vel.vel_x,fused_vel.vel_y,
+			of1_spd.of_quality,
+			pos.z_s,anoof_get_alt(),mydrone_hal_simulink_Y.fused_distance);
 
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
   	}
