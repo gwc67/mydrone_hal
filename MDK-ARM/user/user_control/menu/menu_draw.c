@@ -66,3 +66,14 @@ void radar_draw_spd(void)
 	oled_print_int(64,48, "freq:", data_monitor_get_freq(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
 	oled_print_int(64,56, "lost:", (int16_t)data_monitor_is_lost(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
 }
+
+void radar_draw_pos(void)
+{
+	struct radar_pos position;
+	jesnano_get_pos(&position);
+
+	oled_print_int(0,16, "x:", position.x_s, NULL, OLED_6X8);
+	oled_print_int(0,24, "y:", position.y_s, NULL, OLED_6X8);
+	oled_print_int(0,32, "z:", position.z_s, NULL, OLED_6X8);
+	oled_print_int(0,48, "freq:", data_monitor_get_freq(DATA_MONITOR_RADAR_POS), NULL, OLED_6X8);
+}

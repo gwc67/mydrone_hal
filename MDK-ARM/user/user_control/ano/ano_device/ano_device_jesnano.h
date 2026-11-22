@@ -16,5 +16,6 @@ struct radar_speed {
 };
 
 void jesnano_get_spd(struct radar_speed *out);
+void jesnano_get_pos(struct radar_pos *out);
 
 #endif /* _ANO_DEVICE_JESNANO__H */

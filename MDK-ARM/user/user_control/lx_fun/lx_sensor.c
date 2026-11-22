@@ -43,7 +43,9 @@ void lx_fusion_task(void)
 	anoof1_spd_get(&of1_spd);
 	struct radar_speed radar_spd;
 	jesnano_get_spd(&radar_spd);
-
+	struct radar_pos radar_pos;
+	jesnano_get_pos(&radar_pos);
+	
 	mydrone_hal_simulink_U.of1_state = of1_spd.of1_sta;
 	mydrone_hal_simulink_U.of_work_status = anoof_get_work_status();
 
@@ -56,23 +58,25 @@ void lx_fusion_task(void)
 	mydrone_hal_simulink_U.vel_lost = data_monitor_is_lost(DATA_MONITOR_RADAR_SPEED);
 	mydrone_hal_simulink_U.radar_velx = radar_spd.spd_x_s;
 	mydrone_hal_simulink_U.radar_vely = radar_spd.spd_y_s;
+	mydrone_hal_simulink_U.radar_posz = radar_pos.z_s;
+	mydrone_hal_simulink_U.of_distance = anoof_get_alt();
 	
 	mydrone_hal_simulink_step1();			/* matlab控制逻辑 10ms */
 
 	s_lx_fused_vel.vel_x = mydrone_hal_simulink_Y.fused_velx;
 	s_lx_fused_vel.vel_y = mydrone_hal_simulink_Y.fused_vely;
+	s_lx_fused_dis.distance_cm = mydrone_hal_simulink_Y.fused_distance;
 	
 	if(of1_spd.of1_sta && anoof_get_work_status()) {
 		s_lx_fused_dis.angle_100 = 270;
-		s_lx_fused_dis.direction = 0;
-		s_lx_fused_dis.distance_cm = anoof_get_alt();
-		
+		s_lx_fused_dis.direction = 0; 	/* 向下装的 */
+		// s_lx_fused_dis.distance_cm = anoof_get_alt();
 	} else {
 		// s_lx_fused_vel.vel_x = 0x8000;
 		// s_lx_fused_vel.vel_y = 0x8000;
 	}
 	s_lx_fused_vel.vel_z = 0x8000;
-
+	
 	
 	ano_put_event(g_lx_ano,LX_GEN_VEL_TX);
 	ano_put_event(g_lx_ano,LX_GEN_DIS_TX);

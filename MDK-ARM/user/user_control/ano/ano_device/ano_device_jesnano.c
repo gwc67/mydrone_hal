@@ -76,3 +76,9 @@ void jesnano_get_spd(struct radar_speed *out)
 	CHECKIF(out)
 		*out = radar_spd_data;
 }
+
+void jesnano_get_pos(struct radar_pos *out)
+{
+	CHECKIF(out)
+		*out = radar_pos_data;
+}
