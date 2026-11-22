@@ -3,6 +3,7 @@
 #include "oled/oled_driver.h"
 #include "lx_sensor.h"
 #include "freq_detector.h"
+#include "data_monitor.h"
 #include "ano_device_anoof.h"
 #include "ano_device_jesnano.h"
 
@@ -56,12 +57,14 @@ void radar_draw_spd(void)
 	oled_print_int(0,16, "spdx:", spd.spd_x_s, NULL, OLED_6X8);
 	oled_print_int(0,24, "spdy:", spd.spd_y_s, NULL, OLED_6X8);
 	oled_print_int(0,32, "spdz:", spd.spd_z_s, NULL, OLED_6X8);
-	oled_print_int(0,48, "freq", freq_detector_get_freq(DATA_STREAM_RADAR_SPEED), NULL, OLED_6X8);
+	oled_print_int(0,48, "freq:", data_monitor_get_freq(DATA_MONITOR_RADAR_SPEED), NULL, OLED_6X8);
+	oled_print_int(0,56, "lost:", (int16_t)data_monitor_is_lost(DATA_MONITOR_RADAR_SPEED), NULL, OLED_6X8);
 	
 	oled_print_int(64,16, "velx:", vel.of1_dx, NULL, OLED_6X8);
 	oled_print_int(64,24, "vely:", vel.of1_dy, NULL, OLED_6X8);
 	oled_print_int(64,32, "velz:", vel.of1_sta, NULL, OLED_6X8);
-	oled_print_int(64,48, "freq", freq_detector_get_freq(DATA_STREAM_ANOOF), NULL, OLED_6X8);
+	oled_print_int(64,48, "freq:", data_monitor_get_freq(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
+	oled_print_int(64,56, "lost:", (int16_t)data_monitor_is_lost(DATA_MONITOR_ANOOF), NULL, OLED_6X8);
 
 
 

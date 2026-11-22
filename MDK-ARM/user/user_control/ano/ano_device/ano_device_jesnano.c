@@ -2,6 +2,7 @@
 #include "ano.h"
 #include "freq_detector.h"
 #include "mesc.h"
+#include "data_monitor.h"
 
 #define RADAR_ACTUAL_POS_RX 		0x01
 #define RADAR_ACTUAL_SPEED_RX 		0x02
@@ -42,11 +43,14 @@ void jesnano_receive_anl(uint8_t *data, uint8_t len8)
 			radar_pos_data.y_s = radar_pos_data.y_s - radar_pos_init_data.y_s;
 			radar_pos_data.z_s = radar_pos_data.z_s - radar_pos_init_data.z_s;
 		}
-		freq_detector_count(DATA_STREAM_RADAR_POS);
+		// freq_detector_count(DATA_STREAM_RADAR_POS);
+		data_monitor_feed(DATA_MONITOR_RADAR_POS);
 		
 	} else if (frame_id == RADAR_ACTUAL_SPEED_RX) {
 		memcpy(&radar_spd_data, data + 4, sizeof(struct radar_speed));
-		freq_detector_count(DATA_STREAM_RADAR_SPEED);
+		// freq_detector_count(DATA_STREAM_RADAR_SPEED);
+		data_monitor_feed(DATA_MONITOR_RADAR_SPEED);
+		
 	} else if (frame_id == CAM_ERROR_RX) {
 		
 	} else if (frame_id == RADAR_QUA_RX) {

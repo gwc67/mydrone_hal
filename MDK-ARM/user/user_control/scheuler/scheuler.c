@@ -24,6 +24,7 @@
 #include "freq_detector.h"
 #include "ano_device_jesnano.h"
 #include "ano_device_anoof.h"
+#include "data_monitor.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -175,6 +176,7 @@ void task_100ms(void *argument)
 	for (;;) {
 		bat_sample();
 		freq_detector_update_all();
+		data_monitor_update_all();
 		
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(100));
 	}
