@@ -24,6 +24,7 @@
 #include "ano_device_jesnano.h"
 #include "ano_device_anoof.h"
 #include "data_monitor.h"
+#include "mydrone_hal_simulink.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -136,10 +137,11 @@ void task_1ms(void *argument)
 
 	driver_init_all();
 	task_start();
-	HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port,Radar_Ctrl_Pin,GPIO_PIN_SET);
+	HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port,Radar_Ctrl_Pin,GPIO_PIN_SET);	/* 雷达初始化 */
+	mydrone_hal_simulink_initialize();					/* matlab simulink 初始化 */
 	for(;;)	{
 		ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
-
+		mydrone_hal_simulink_step0();					/* matlab 逻辑 1ms */
   	}
 
 }
@@ -158,6 +160,8 @@ void task_10ms(void *argument)
 		struct anoof1_spd of1_spd;
 		anoof1_spd_get(&of1_spd);
 
+		mydrone_hal_simulink_step1();			/* matlab控制逻辑 10ms */
+		
 		char buf[10];
 		float_to_str_fast(buf,10,xTaskGetTickCount()*0.001f,3);
 		printk("%s,%d,%d,%d,%d\r\n",buf,of1_spd.of1_dx,of1_spd.of1_dy,spd.spd_x_s,spd.spd_y_s);
