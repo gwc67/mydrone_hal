@@ -21,7 +21,7 @@ void rt_tar_get(struct rt_tar *out)
 void pwm_out_put(void)
 {
     static int16_t ps_pwm[4];
-    struct lx_pwm_t pwm;
+    struct lx_pwm pwm;
     //接受的pwm信号是被放大10倍的
     ps_pwm[0] = pwm.pwm_m1 * 0.2f;
     ps_pwm[1] = pwm.pwm_m2 * 0.2f;

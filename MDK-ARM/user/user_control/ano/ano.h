@@ -58,11 +58,13 @@ extern struct ano_base *g_com_ano;
 extern struct ano_base *g_lx_ano;
 extern struct ano_base *g_of_ano;
 extern struct ano_base *g_jesnano_ano;
+extern struct ano_base *g_ground_ano;
+
 
 int ano_send_cmd(struct ano_base*me, struct ano_cmd* cmd_pst);
 int ano_set_send2check(struct ano_base*me, struct ano_ck* ck_pst);
 int ano_set_par(struct ano_base*me, struct ano_par* par_pst);
-int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t prio);
+int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t sub_prio);
 int ano_send_data(struct ano_base* me, uint8_t frame);
 int ano_data_setWts(struct ano_base* base,uint8_t frame);
 int ano_get_send2check(struct ano_base* base , struct ano_ck* ck_pst);

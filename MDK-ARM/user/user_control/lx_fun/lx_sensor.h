@@ -24,9 +24,9 @@ struct lx_bat
 } __attribute__((__packed__));
 
 
-void lx_fused_vel_get(struct lx_vel *out);
+void lx_get_fused_vel(struct lx_vel *out);
 
-void lx_fused_dis_get(struct lx_dis *out);
+void lx_get_fused_dis(struct lx_dis *out);
 
 void bat_sample(void);
 void lx_fusion_task(void);

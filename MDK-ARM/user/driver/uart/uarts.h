@@ -8,5 +8,6 @@ extern struct uart_base* g_uart_lx;
 extern struct uart_base* g_uart_sbus;
 extern struct uart_base* g_uart_anoof;
 extern struct uart_base* g_uart_jesnano;
+extern struct uart_base* g_uart_ground;
 
 #endif

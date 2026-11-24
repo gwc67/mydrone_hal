@@ -5,6 +5,7 @@
 #include "uarts.h"
 #include "lx_fun.h"
 #include "sbus.h"
+#include "mesc.h"
 #include "gpio_drv.h"
 
 #define LED_NUM 3
@@ -24,11 +25,11 @@
 
 
 
-static struct lx_qua_t   s_lx_qua;
-static struct lx_state_t s_lx_state;
+static struct lx_qua   s_lx_qua;
+static struct lx_state s_lx_state;
 static struct lx_vel   s_lx_vel; 
 static struct lx_led_t   s_led_light;
-static struct lx_pwm_t   s_lx_pwm;
+static struct lx_pwm   s_lx_pwm;
 
 #define ANO_HANDEL  g_lx_ano
 
@@ -53,14 +54,14 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	break;
 	case LX_GEN_VEL_TX: {
 		struct lx_vel snap;
-		lx_fused_vel_get(&snap);
+		lx_get_fused_vel(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}
 	break;
 	case LX_GEN_DIS_TX: {
 		struct lx_dis snap;
-		lx_fused_dis_get(&snap);
+		lx_get_fused_dis(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}
@@ -160,7 +161,7 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
 		struct ano_ck snap = {0};
 		ano_get_send2check(ANO_HANDEL,&snap);
 		if (snap.id_uc == *(data + 4) && snap.sc_uc == *(data + 5) && snap.ac_uc == *(data + 6)) {
-		ano_check_0back(ANO_HANDEL);
+			ano_check_0back(ANO_HANDEL);
 		}
 	}
     
@@ -187,4 +188,24 @@ static void s_ano_device_lx_init(void)
 }
 
 DRIVER_INIT_3(s_ano_device_lx_init);
+
+
+void lx_get_pwm(struct lx_pwm *out)
+{
+	CHECKIF(out)
+		*out = s_lx_pwm;
+}
+
+void lx_get_qua(struct lx_qua *out)
+{
+	CHECKIF(out)
+		*out = s_lx_qua;
+}
+
+void lx_get_state(struct lx_state *out)
+{
+	CHECKIF(out)
+		*out = s_lx_state;
+}
+
 

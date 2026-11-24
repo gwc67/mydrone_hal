@@ -69,9 +69,14 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 		uart_receive_enable(g_uart_anoof);
     	}
     	else if (huart == uart_get_handle(g_uart_jesnano)) {
-		__HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_anoof), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
-		HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_anoof));
-		uart_receive_enable(g_uart_anoof);
+		__HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_jesnano), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
+		HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_jesnano));
+		uart_receive_enable(g_uart_jesnano);
+    	}
+    	else if (huart == uart_get_handle(g_uart_ground)) {
+		__HAL_UART_CLEAR_FLAG(uart_get_handle(g_uart_ground), UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
+		HAL_UART_AbortReceive_IT(uart_get_handle(g_uart_ground));
+		uart_receive_enable(g_uart_ground);
     	}
 }
 
@@ -88,6 +93,8 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 		uart_rx_isr(g_uart_anoof, Size);
 	else if(huart == uart_get_handle(g_uart_jesnano))
 		uart_rx_isr(g_uart_jesnano, Size);
+	else if(huart == uart_get_handle(g_uart_ground))
+		uart_rx_isr(g_uart_ground, Size);
 }
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
@@ -96,6 +103,10 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 		uart_tx_isr(g_uart_lx);
 	else if(huart == uart_get_handle(g_uart_debug))
 		uart_tx_isr(g_uart_debug);
+	else if(huart == uart_get_handle(g_uart_ground))
+		uart_tx_isr(g_uart_ground);
+	else if(huart == uart_get_handle(g_uart_jesnano))
+		uart_tx_isr(g_uart_jesnano);
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)

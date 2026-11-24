@@ -23,11 +23,17 @@ static struct ano_device s_ano_of;
 static uint8_t frame_buf_of[FRAME_BUF_MAX];        
 struct ano_base *g_of_ano;         
 
+/* ============ 雷达 =========== */
 static struct ano_device ano_jesnano;
 static struct ano_frame jesnano_frame;
 static uint8_t frame_buf_jesnano[FRAME_BUF_MAX];        
 struct ano_base *g_jesnano_ano;         
 
+/* ============ 地面站 ========= */
+static struct ano_device ano_ground;
+static struct ano_frame ground_frame;
+static uint8_t frame_buf_ground[FRAME_BUF_MAX];        
+struct ano_base *g_ground_ano;      
 
 void ano_board_init(void)
 {
@@ -53,6 +59,10 @@ void ano_board_init(void)
 		return;
 	g_jesnano_ano = &ano_jesnano.base;
 
+	result = ano_device_init(&ano_ground,&ground_frame, frame_buf_ground,ARRAY_SIZE(frame_buf_ground),g_uart_ground,"ground");
+	if (result != 0) 
+		return;
+	g_ground_ano = &ano_ground.base;
 
 }
 

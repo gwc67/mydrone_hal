@@ -38,12 +38,21 @@ static struct uart_device anoof_uart;
 static  uint8_t anoof_ring_rx[RING_RX_LEN];
 DEFINE_DMA_BUF_STATIC(uint8_t,anoof_rx_dma,RX_LEN);
 
+/* =========== 地面站 ============ */
+static struct uart_device ground_uart;
+static  uint8_t ground_ring_tx[RING_TX_LEN];
+static  uint8_t ground_ring_rx[RING_RX_LEN];
+DEFINE_DMA_BUF_STATIC(uint8_t,ground_tx_dma,TX_LEN);
+static  uint8_t ground_rx_it[RX_LEN];
+
+
 
 struct uart_base* g_uart_debug;
 struct uart_base* g_uart_lx;
 struct uart_base* g_uart_sbus;
 struct uart_base* g_uart_anoof;
 struct uart_base* g_uart_jesnano;
+struct uart_base* g_uart_ground;
 
 void uart_board_init(void)
 {
@@ -115,6 +124,20 @@ void uart_board_init(void)
 
     uart_dma_init(&jesnano_uart, &jesnano_cfg, "uart_sbus");
     g_uart_jesnano = &jesnano_uart.base;
+
+    struct uart_cfg ground_cfg = {
+        .uart_handle = &huart6,
+        .rx_data = ground_rx_it,
+        .rx_ring_data = ground_ring_rx,
+        .rx_len32 = ARRAY_SIZE(ground_rx_it),
+        .rx_ring_len32 = ARRAY_SIZE(ground_ring_rx),
+	.tx_data = ground_tx_dma,
+	.tx_ring_data = ground_ring_tx,
+	.tx_len32 = ARRAY_SIZE(ground_tx_dma),
+	.tx_ring_len32 = ARRAY_SIZE(ground_ring_tx),
+    };
+    uart_dma_it_init(&ground_uart,&ground_cfg,"ground");
+    g_uart_ground = &ground_uart.base;
     
 }
 DRIVER_INIT_1(uart_board_init);
@@ -126,5 +149,6 @@ void uart_receive_all_init(void)
     uart_receive_enable(g_uart_sbus);
     uart_receive_enable(g_uart_anoof);
     uart_receive_enable(g_uart_jesnano);
+    uart_receive_enable(g_uart_ground);
 }
 DRIVER_INIT_4(uart_receive_all_init);

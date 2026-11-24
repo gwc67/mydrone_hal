@@ -3,7 +3,7 @@
 
 #include "main.h"
 
-struct lx_qua_t
+struct lx_qua
 {
 	int16_t w_x10000;
 	int16_t x_x10000;
@@ -14,7 +14,7 @@ struct lx_qua_t
 
 // uint8_t fc_mode_sta;
 // uint8_t unlock_sta;
-struct lx_state_t
+struct lx_state
 {
 	//模式
 	uint8_t fc_mode_cmd;
@@ -36,13 +36,14 @@ struct lx_led_t
 	uint8_t ano;
 };
 
-struct lx_pwm_t {
+struct lx_pwm {
 	uint16_t pwm_m1;
 	uint16_t pwm_m2;
 	uint16_t pwm_m3;
 	uint16_t pwm_m4;
 }__attribute__((__packed__));
 
-void lx_qua_copy(struct lx_qua_t *out);
-
+void lx_get_qua(struct lx_qua *out);
+void lx_get_pwm(struct lx_pwm *out);
+void lx_get_state(struct lx_state *out);
 #endif

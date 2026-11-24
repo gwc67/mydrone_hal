@@ -30,8 +30,8 @@ void lx_vel_dis_draw(void)
 	struct lx_dis dis;
 	struct anoof1_spd of1_spd;
 	
-	lx_fused_vel_get(&vel);
-	lx_fused_dis_get(&dis);
+	lx_get_fused_vel(&vel);
+	lx_get_fused_dis(&dis);
 	anoof1_spd_get(&of1_spd);
 	
 

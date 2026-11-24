@@ -162,7 +162,7 @@ int ano_clear_wait(struct ano_base* base)
     return 0;
 }
 
-int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t prio)
+int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t sub_prio)
 {
 
 	
@@ -181,7 +181,7 @@ int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,u
 
 	
 	if(event_id != EVT_NONE)
-		event_subscribe(event_id, s_ano_event_callback,&me->frame->ano_event_p[me->frame->nr_used],prio);
+		event_subscribe(event_id, s_ano_event_callback,&me->frame->ano_event_p[me->frame->nr_used],sub_prio);
 
 	me->frame->nr_used++;
 
