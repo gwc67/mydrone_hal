@@ -142,19 +142,11 @@ void lx_receive_anl(uint8_t* data,uint8_t len8)
 	}
 	else if (*(data + 2) == 0xe0)
 	{
-		struct ano_ck send2check = {0};
-		send2check.id_uc = *(data + 2);
-		send2check.sc_uc = check_sum1;
-		send2check.ac_uc = check_sum2;
-		ano_set_send2check(ANO_HANDEL,&send2check);
+		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
 	}
 	else if (*(data + 2) == 0xe1)
 	{
-		struct ano_ck send2check = {0};
-		send2check.id_uc = *(data + 2);
-		send2check.sc_uc = check_sum1;
-		send2check.ac_uc = check_sum2;
-		ano_set_send2check(g_com_ano,&send2check);
+		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
 	}
 	if(*(data + 2) == 0x00)
 	{

@@ -160,7 +160,7 @@ void task_10ms(void *argument)
 		struct anoof1_spd of1_spd;
 		anoof1_spd_get(&of1_spd);
 		struct lx_vel fused_vel;
-		lx_fused_vel_get(&fused_vel);
+		lx_get_fused_vel(&fused_vel);
 		struct radar_pos pos;
 		jesnano_get_pos(&pos);
 		

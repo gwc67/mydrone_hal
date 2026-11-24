@@ -29,6 +29,7 @@
 #define PAR_WRITE_RX   		0xe2
 
 /* =========== GOROUND PARMETER ========== */
+#define READ_DATA		0x00
 #define POS_Z_KP 		0x01
 #define POS_Z_KI 		0x02
 #define POS_Z_KD 		0x03
@@ -45,9 +46,9 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	float par_data_f = par_data * 0.001f; 
 	
 	if (par_id == POS_Z_KP) {
-		/* 之后可以利用好匿名本身的print定义帧来进行answer 回应 */
+		ano_printf(ANO_HANDEL, ANO_PRINTF_BLACK, "POS_Z_KP", par_data);
 	} else if (par_id == POS_Z_KI) {
-		
+		ano_printf(ANO_HANDEL, ANO_PRINTF_BLACK, "POS_Z_KI", par_data);
 	} else if (par_id == POS_Z_KD) {
 		
 	} else if (par_id == POS_XY_KP) {
@@ -62,6 +63,17 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 		
 	} else if (par_id == CAM_XY_KD) {
 		
+	} else if (par_id == READ_DATA) {
+		switch (par_data)
+		{
+		case POS_Z_KP: {
+			int32_t test = 10;
+			ano_printf(ANO_HANDEL, ANO_PRINTF_BLACK, "POS_Z_KP", test);
+			break;
+		}		
+		default:
+			break;
+		}
 	} else {
 		
 	}
@@ -78,13 +90,12 @@ void ground_receive_anl(uint8_t *data, uint8_t len8)
 		uint16_t par_id = *(data + 4) + *(data + 5) * 256;
         	uint32_t par_data = *((int32_t*)(data + 6));
 		par_set_param(par_id,par_data);
+
+		ano_set_send2check(ANO_HANDEL, *(data + 2), *(data + len8 - 2), *(data + len8 - 1));
+		
 	} else if (frame_id == 0xe0) {
 
-		struct ano_ck send2check = {0};
-		send2check.id_uc = *(data + 2);
-		send2check.sc_uc = *(data + len8 - 2);
-		send2check.ac_uc = *(data + len8 - 1);
-		ano_set_send2check(ANO_HANDEL,&send2check);
+		ano_set_send2check(ANO_HANDEL, *(data + 2), *(data + len8 - 2), *(data + len8 - 1));
 	}
 }
 

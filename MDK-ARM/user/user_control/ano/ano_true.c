@@ -95,12 +95,13 @@ int ano_send_cmd(struct ano_base* base ,struct ano_cmd* cmd_pst)
     return 0;
 }
 
-int ano_set_send2check(struct ano_base* base, struct ano_ck* ck_pst)
+int ano_set_send2check(struct ano_base* base, uint8_t id, uint8_t sc, uint8_t ac)
 {
     struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
-    me->frame->send2check = *ck_pst;
-
-
+    me->frame->send2check.id_uc = id;
+    me->frame->send2check.sc_uc = sc;
+    me->frame->send2check.ac_uc = ac;
+    
     struct ano_event event = {.frame = 0x00,.me = base};
     xQueueSend(ano_tx_queue, &event,0);
     return 0;
@@ -199,7 +200,7 @@ int ano_check_0back(struct ano_base* base)
 }
 
 
-static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
+static int ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 {
 	struct ano_base* base =  (struct ano_base* )user_data;
 	struct ano_device* me = CONTAINER_OF(base, struct ano_device, base);
@@ -266,6 +267,44 @@ static int s_ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 }
 
 
+int ano_printf(struct ano_base* base, uint8_t color, const char *str, int32_t value)
+{
+	struct ano_device *me = CONTAINER_OF(base, struct ano_device, base);
+	uint8_t cnt = 0;
+
+	uint8_t tx_buffer[FRAME_BUF_MAX] = {0};
+	
+	tx_buffer[cnt++] = 0xAA;
+	tx_buffer[cnt++] = 0xFF;
+	tx_buffer[cnt++] = 0xA1;
+	tx_buffer[cnt++] = 0;
+	tx_buffer[cnt++] = BYTE0(value);
+	tx_buffer[cnt++] = BYTE1(value);
+	tx_buffer[cnt++] = BYTE2(value);
+	tx_buffer[cnt++] = BYTE3(value);
+
+	for (int i = 0; str[i] != '\0'; i++)
+	{
+		tx_buffer[cnt++] = str[i];
+		if (cnt > FRAME_BUF_MAX - 5) 
+			break;
+	}
+	tx_buffer[3] = cnt - 4;
+
+	uint8_t check_sum1 = 0, check_sum2 = 0;
+	for (int i = 0; i < cnt; i++)
+	{
+		check_sum1 += tx_buffer[i];
+		check_sum2 += check_sum1;
+	}
+	tx_buffer[cnt++] = check_sum1;
+	tx_buffer[cnt++] = check_sum2;
+
+	CHECKIF(me->send_buffer)
+		me->send_buffer(tx_buffer,cnt);
+	return 0;
+}
+
 
 int ano_check_frame(uint8_t *data, uint8_t len8)
 {
@@ -304,7 +343,7 @@ int ano_device_init(struct ano_device* me,struct ano_frame* frame,uint8_t* frame
 
 	me->base.name = name;
 	//注册解析函数到串口
-	uart_callback_set(uart_base,s_ano_rx_callback,&me->base);
+	uart_callback_set(uart_base,ano_rx_callback,&me->base);
     return 0;
 }
 

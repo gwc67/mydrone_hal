@@ -6,6 +6,12 @@
 #define DEFINE_DMA_BUF_STATIC(_type, _name, _size) \
     __attribute__((section(".dma_buf"), aligned(32))) static _type _name[_size]
 
+    
+#define BYTE0(dwTemp) (*((char *)(&dwTemp)))
+#define BYTE1(dwTemp) (*((char *)(&dwTemp) + 1))
+#define BYTE2(dwTemp) (*((char *)(&dwTemp) + 2))
+#define BYTE3(dwTemp) (*((char *)(&dwTemp) + 3))
+
 
 #define unlikely(x) (__builtin_expect((bool)!!(x), false) != 0L)
 #define ARG_UNUSED(x) (void)(x)

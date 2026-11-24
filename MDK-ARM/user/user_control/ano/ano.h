@@ -7,6 +7,15 @@
 
 extern QueueHandle_t      ano_tx_queue;
 
+
+enum {
+	ANO_PRINTF_BLACK,
+	ANO_PRINTF_RED,
+	ANO_PRINTF_GREEN,
+};
+
+
+
 struct ano_base
 {
     const char* name;
@@ -62,7 +71,7 @@ extern struct ano_base *g_ground_ano;
 
 
 int ano_send_cmd(struct ano_base*me, struct ano_cmd* cmd_pst);
-int ano_set_send2check(struct ano_base*me, struct ano_ck* ck_pst);
+int ano_set_send2check(struct ano_base* base, uint8_t id, uint8_t sc, uint8_t ac);
 int ano_set_par(struct ano_base*me, struct ano_par* par_pst);
 int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t sub_prio);
 int ano_send_data(struct ano_base* me, uint8_t frame);
@@ -74,5 +83,6 @@ int ano_clear_wait(struct ano_base* me);
 int ano_register_callback(ano_base* me,ano_receive_anl_t receive_anl,ano_add_send_data_t add_send_data,ano_send_buffer_t send_buffer);
 int ano_check_0back(struct ano_base*me);
 int ano_check_frame(uint8_t *data, uint8_t len8);
+int ano_printf(struct ano_base* base, uint8_t color, const char *str, int32_t value);
 
 #endif
