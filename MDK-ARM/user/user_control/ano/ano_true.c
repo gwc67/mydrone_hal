@@ -101,7 +101,7 @@ int ano_set_send2check(struct ano_base* base, uint8_t id, uint8_t sc, uint8_t ac
     me->frame->send2check.id_uc = id;
     me->frame->send2check.sc_uc = sc;
     me->frame->send2check.ac_uc = ac;
-    
+
     struct ano_event event = {.frame = 0x00,.me = base};
     xQueueSend(ano_tx_queue, &event,0);
     return 0;
@@ -267,7 +267,7 @@ static int ano_rx_callback(uint8_t* data,uint32_t len32,void* user_data)
 }
 
 
-int ano_printf(struct ano_base* base, uint8_t color, const char *str, int32_t value)
+int ano_printf(struct ano_base* base, const char *str, int32_t value)
 {
 	struct ano_device *me = CONTAINER_OF(base, struct ano_device, base);
 	uint8_t cnt = 0;

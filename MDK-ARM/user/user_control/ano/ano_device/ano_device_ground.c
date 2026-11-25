@@ -26,8 +26,6 @@
 #define USER_DATA1_TX      	0xF1
 #define USER_DATA2_TX      	0xF4
 
-#define PAR_WRITE_RX   		0xe2
-
 /* =========== GOROUND PARMETER ========== */
 #define READ_DATA		0x00
 #define POS_Z_KP 		0x01
@@ -46,9 +44,9 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	float par_data_f = par_data * 0.001f; 
 	
 	if (par_id == POS_Z_KP) {
-		ano_printf(ANO_HANDEL, ANO_PRINTF_BLACK, "POS_Z_KP", par_data);
+		ano_printf(ANO_HANDEL, "POS_Z_KP", par_data);
 	} else if (par_id == POS_Z_KI) {
-		ano_printf(ANO_HANDEL, ANO_PRINTF_BLACK, "POS_Z_KI", par_data);
+		ano_printf(ANO_HANDEL, "POS_Z_KI", par_data);
 	} else if (par_id == POS_Z_KD) {
 		
 	} else if (par_id == POS_XY_KP) {
@@ -64,11 +62,10 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	} else if (par_id == CAM_XY_KD) {
 		
 	} else if (par_id == READ_DATA) {
-		switch (par_data)
-		{
+		switch (par_data) {
 		case POS_Z_KP: {
 			int32_t test = 10;
-			ano_printf(ANO_HANDEL, ANO_PRINTF_BLACK, "POS_Z_KP", test);
+			ano_printf(ANO_HANDEL, "POS_Z_KP", test);
 			break;
 		}		
 		default:
@@ -86,7 +83,7 @@ void ground_receive_anl(uint8_t *data, uint8_t len8)
 	
 	uint8_t frame_id = *(data + 2);
 	
-	if (frame_id == PAR_WRITE_RX) {
+	if (frame_id == 0xe2) {
 		uint16_t par_id = *(data + 4) + *(data + 5) * 256;
         	uint32_t par_data = *((int32_t*)(data + 6));
 		par_set_param(par_id,par_data);
@@ -101,8 +98,7 @@ void ground_receive_anl(uint8_t *data, uint8_t len8)
 
 void ground_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 {
-	switch (frame)
-	{
+	switch (frame)	{
 	case 0x00: {
 		struct ano_ck send2check = {0};
 		ano_get_send2check(ANO_HANDEL, &send2check);
