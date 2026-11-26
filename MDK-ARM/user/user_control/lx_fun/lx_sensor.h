@@ -44,4 +44,6 @@ void lx_get_fused_vel(struct lx_vel *out);
 void lx_get_fused_dis(struct lx_dis *out);
 void bat_sample(void);
 void lx_fusion_task(void);
+void rt_tar_task(void);
+
 #endif

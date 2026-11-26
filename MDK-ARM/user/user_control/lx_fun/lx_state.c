@@ -175,7 +175,6 @@ void rc_data_task(struct event* e, void *sub_user)
 				sticks_state_data.fail_safe_change_mod = fc_change_mode(3);
 			else if (sticks_state_data.fail_safe_return_home == false)
 				sticks_state_data.fail_safe_return_home = one_key_return_home();
-			
 		}
 		struct rt_tar rt_tar_data = {0};
 		rt_tar_data.thr = 350;
@@ -187,6 +186,7 @@ void rc_data_task(struct event* e, void *sub_user)
 EVENT_SUBSCRIBE(EVT_TIMER_100MS, rc_data_task, NULL, SUB_PRIO_HIGH2); 
 
 
-
-
-
+bool lx_state_get_pre_locking(void)
+{
+	return sticks_state_data.pre_locking;
+}   

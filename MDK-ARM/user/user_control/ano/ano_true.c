@@ -25,6 +25,7 @@ static void s_ano_event_callback(struct event *e,void* sub_user)
     xQueueSend(ano_tx_queue,event,0);
 }
 
+/* 这个是给ano线程使用的 */
 int ano_send_data(struct ano_base* base,uint8_t frame)
 {
     struct ano_device* me = CONTAINER_OF(base, struct ano_device, base);
@@ -137,14 +138,6 @@ int ano_get_par(struct ano_base* base , struct ano_par* par_pst)
 {
     struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
     *par_pst = me->frame->par_data;
-    return 0;
-}
-
-int ano_data_setWts(struct ano_base* base,uint8_t frame)
-{
-    struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
-    struct ano_event event = {.frame = frame,.me = base};
-    xQueueSend(ano_tx_queue, &event,10);
     return 0;
 }
 
