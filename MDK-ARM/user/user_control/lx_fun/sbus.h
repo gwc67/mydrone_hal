@@ -5,8 +5,7 @@
 
 #include "main.h"
 
-enum
-{
+enum {
 	CH_1_ROL = 0,
 	CH_2_PIT,
 	CH_3_THR,
@@ -20,14 +19,22 @@ enum
 	CH_NUM,
 };
 
-struct rc_channel
-{
+enum rc_state {
+	RC_STATE_IDLE,
+	RC_STATE_TOE_OUT, 	/* 外八 */
+	RC_STATE_TOE_IN, 	/* 内八 */
+	RC_STATE_LD_LD, 	/* 左下和左下 Left Down and Left Down*/
+	RC_STATE_RD_RD, 	/* 右下和右下 Right Down and Right Down */
+};
+
+struct rc_channel {
 	int16_t channel[CH_NUM]; 
 }__attribute__((__packed__)) ;
 
 
-
-
-void sbus_ch_get(struct rc_channel *out);
+void sbus_get_channel(struct rc_channel *out);
 void sbus_sample(void);
+enum rc_state sbus_get_state(void);
+bool sbus_get_fail_safe(void);
+
 #endif

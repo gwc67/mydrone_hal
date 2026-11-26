@@ -25,8 +25,8 @@ struct ano_ck {
 
 
 struct ano_cmd{
-    uint8_t cid_uc;
-    uint8_t cmd_puc[10];
+    uint8_t cid;
+    uint8_t cmds[10];   	
 };
 
 struct ano_par{
@@ -71,6 +71,7 @@ int ano_get_send2check(struct ano_base* base , struct ano_ck* ck_pst);
 int ano_get_cmd(struct ano_base *me,struct ano_cmd* cmd_pst);
 int ano_get_par(struct ano_base *me,struct ano_par* par_pst);
 int ano_clear_wait(struct ano_base* me);
+uint8_t ano_get_wait_ck(struct ano_base* base);
 int ano_register_callback(ano_base* me,ano_receive_anl_t receive_anl,ano_add_send_data_t add_send_data,ano_send_buffer_t send_buffer);
 int ano_check_0back(struct ano_base*me);
 int ano_check_frame(uint8_t *data, uint8_t len8);

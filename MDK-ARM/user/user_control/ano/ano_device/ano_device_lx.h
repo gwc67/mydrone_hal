@@ -46,4 +46,6 @@ struct lx_pwm {
 void lx_get_qua(struct lx_qua *out);
 void lx_get_pwm(struct lx_pwm *out);
 void lx_get_state(struct lx_state *out);
+uint8_t lx_get_unlock_state(void);
+
 #endif

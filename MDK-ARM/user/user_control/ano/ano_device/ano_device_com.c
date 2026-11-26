@@ -29,7 +29,7 @@ void com_receive_anl(uint8_t* data,uint8_t len8)
 	else if (*(data + 2) == 0xe0) {
 
 		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
-		struct ano_cmd temp = {.cid_uc = 1};
+		struct ano_cmd temp = {.cid = 1};
 		ano_send_cmd(ANO_HANDEL, &temp);
 	}
 	else if (*(data + 2) == 0xe1) {

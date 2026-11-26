@@ -39,3 +39,29 @@ void handware_timer_init(void)
     HAL_TIM_Base_Start_IT(&htim16);
 }
 DRIVER_INIT_1(handware_timer_init);
+
+
+void soft_timer_start(struct soft_timer *timer, uint32_t timeout_ms)
+{
+	// 如果定时器已经在运行，直接返回，绝不覆盖！
+	if (timer->is_active)
+		return; 
+
+	timer->start_tick = xTaskGetTickCount();
+	timer->timeout_ms = timeout_ms;
+	timer->is_active = true;
+}
+
+bool soft_timer_is_expired(struct soft_timer *timer)
+{
+    	if (!timer->is_active) 
+    		return false;
+
+	if ((xTaskGetTickCount() - timer->start_tick) >= timer->timeout_ms) {
+		timer->is_active = false;
+		return true;
+	}
+	return false;
+}
+
+

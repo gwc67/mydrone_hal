@@ -109,8 +109,30 @@ void sbus_sample(void)
 	}
 }
 
-void sbus_ch_get(struct rc_channel *out)
+void sbus_get_channel(struct rc_channel *out)
 {
-    *out = input_raw.rc_ch;
+	CHECKIF(out)
+    		*out = input_raw.rc_ch;
 }
+
+enum rc_state sbus_get_state(void)
+{
+	struct rc_channel *tmp = &input_raw.rc_ch;
+	if(tmp->channel[CH_1_ROL] > 1900 && tmp->channel[CH_2_PIT] < 1100 && tmp->channel[CH_3_THR] < 1100 && tmp->channel[CH_4_YAW] < 1100)
+		return RC_STATE_TOE_OUT;
+	else if (tmp->channel[CH_4_YAW] > 1900 && tmp->channel[CH_2_PIT] < 1100 && tmp->channel[CH_3_THR] < 1100 && tmp->channel[CH_1_ROL] < 1100)
+		return RC_STATE_TOE_IN;
+	else if (tmp->channel[CH_4_YAW] < 1100 && tmp->channel[CH_2_PIT] < 1100 && tmp->channel[CH_3_THR] < 1100 && tmp->channel[CH_1_ROL] < 1100)
+		return RC_STATE_LD_LD;
+	else if (tmp->channel[CH_4_YAW] > 1900 && tmp->channel[CH_2_PIT] < 1100 && tmp->channel[CH_3_THR] < 1100 && tmp->channel[CH_1_ROL] > 1900)
+		return RC_STATE_RD_RD;	
+	else 
+		return RC_STATE_IDLE;
+}
+
+bool sbus_get_fail_safe(void)
+{
+	return input_raw.fail_safe;
+}
+
 

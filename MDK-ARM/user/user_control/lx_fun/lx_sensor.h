@@ -23,11 +23,24 @@ struct lx_bat
 	uint16_t current_100;
 } __attribute__((__packed__));
 
+struct rt_tar
+{
+	int16_t rol;
+	int16_t pit;
+	int16_t thr;
+	int16_t yaw_dps;
+	int16_t vel_x;
+	int16_t vel_y;
+	int16_t vel_z;
+} __attribute__((__packed__));
 
+
+void battery_get(struct lx_bat *out);
+void pwm_out_put(void);
+void rt_tar_get(struct rt_tar *out);
+void bat_sample(void);
 void lx_get_fused_vel(struct lx_vel *out);
-
 void lx_get_fused_dis(struct lx_dis *out);
-
 void bat_sample(void);
 void lx_fusion_task(void);
 #endif

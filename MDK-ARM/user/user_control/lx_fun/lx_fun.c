@@ -1,38 +1,152 @@
 #include "lx_fun.h"
-#include "adc_drv.h"
-#include "pwm/pwm_drv.h"
-#include "ano_math.h"
-#include "ano_device_lx.h"
-//传感器采样，本就应该是定时轮询
+#include "ano.h"
 
+/* fly_control unlock 飞控解锁 */
 
-static struct rt_tar s_rt_tar; 
-
-void rt_tar_get(struct rt_tar *out)
+/// @brief 
+/// @param  
+/// @return true: 执行成功 flase: 执行失败 
+bool fc_unlock(void)
 {
-    *out = s_rt_tar;
+
+	uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
+
+	if(wait_ck == 0) {
+		struct ano_cmd cmd = {
+			.cid = 0x10,
+			.cmds[0] = 0x00,
+			.cmds[1] = 0x01, 
+		};
+		ano_send_cmd(g_lx_ano,&cmd);
+		return true;
+
+	} else {
+		return false;
+	}
+}
+
+bool fc_lock(void)
+{
+	
+	uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
+
+	if (wait_ck == 0) {
+		struct ano_cmd cmd = {
+			.cid = 0x10,
+			.cmds[0] = 0x00,
+			.cmds[1] = 0x02, 
+		};
+		ano_send_cmd(g_lx_ano,&cmd);
+		return true;
+
+	} else {
+		return false;
+	}
+}
+
+
+bool fc_change_mode(uint8_t new_mode)
+{
+	static uint8_t old_mode;
+	if (old_mode != new_mode) {
+
+		uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
+		if (wait_ck == 0) {
+
+			old_mode = new_mode;
+
+			struct ano_cmd cmd = {
+				.cid = 0x01,
+				.cmds[0] = 0x01,
+				.cmds[1] = 0x01, 
+				.cmds[2] = new_mode,
+			};
+			ano_send_cmd(g_lx_ano,&cmd);
+			return true;
+
+		} else {
+			return false;
+		}
+
+	} else {
+		return true;
+	}
 }
 
 
 
-
-// ####################################################################
-
-void pwm_out_put(void)
+/* ==========  水平校准 ============= */
+bool horizontal_calibrate(void)
 {
-    static int16_t ps_pwm[4];
-    struct lx_pwm pwm;
-    //接受的pwm信号是被放大10倍的
-    ps_pwm[0] = pwm.pwm_m1 * 0.2f;
-    ps_pwm[1] = pwm.pwm_m2 * 0.2f;
-    ps_pwm[2] = pwm.pwm_m3 * 0.2f;
-    ps_pwm[3] = pwm.pwm_m4 * 0.2f;
+	uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
 
-    for (uint8_t i = 0; i < 4; i++)
-    {
-        ps_pwm[i] = LIMIT(ps_pwm[i],0,2000);
-    }
-    pwm_set_motor(ps_pwm);
+	if (wait_ck == 0) {
+		struct ano_cmd cmd = {
+			.cid = 0x01,
+			.cmds[0] = 0x00,
+			.cmds[1] = 0x03,
+		};
+		ano_send_cmd(g_lx_ano,&cmd);
+		return true;
+
+	} else {
+		return false;
+	}
+}
+
+bool mag_calibrate(void)
+{
+	uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
+	if (wait_ck == 0) {
+		struct ano_cmd cmd = {
+			.cid = 0x01,
+			.cmds[0] = 0x00,
+			.cmds[1] = 0x04,
+		};
+		ano_send_cmd(g_lx_ano,&cmd);
+		return true;
+
+	} else {
+		return false;
+	}
+}
+
+
+bool one_key_return_home(void)
+{
+
+	uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
+	if (wait_ck == 0) {
+		struct ano_cmd cmd = {
+			.cid = 0x10,
+			.cmds[0] = 0x00,
+			.cmds[1] = 0x07,
+		};
+		ano_send_cmd(g_lx_ano,&cmd);
+		return true;
+
+	} else {
+		return false;
+	}
+}
+
+bool one_key_land(void)
+{
+
+	uint8_t wait_ck = ano_get_wait_ck(g_lx_ano);
+	if (wait_ck == 0) {
+		struct ano_cmd cmd = {
+			.cid = 0x10,
+			.cmds[0] = 0x00,
+			.cmds[1] = 0x06,
+		};
+		ano_send_cmd(g_lx_ano,&cmd);
+		return true;
+
+	} else {
+		return false;
+	}
+	
 }
 
 

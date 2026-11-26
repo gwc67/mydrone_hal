@@ -3,6 +3,7 @@
 
 #include "main.h"
 #include "driver_registry.h"
+#include "mesc.h"
 #define  HIGH_PRIO_QUEUE_SIZE 16
 #define  NORMAL_PRIO_QUEUE_SIZE 32
 

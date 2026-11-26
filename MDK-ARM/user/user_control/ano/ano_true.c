@@ -85,6 +85,7 @@ int ano_send_data(struct ano_base* base,uint8_t frame)
 }
 
 
+/* 由于只有一个cmd示例，因此在同一个上下文中如果调用了两次ano_send_cmd最终会造成覆盖，而且会发送重复的两次（最后的代码），不然的话得引入缓冲区 */
 int ano_send_cmd(struct ano_base* base ,struct ano_cmd* cmd_pst)
 {
     struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
@@ -158,10 +159,17 @@ int ano_register_callback(struct ano_base* base,ano_receive_anl_t receive_anl,an
 
 int ano_clear_wait(struct ano_base* base)
 {
-    struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
-    me->frame->check_repeat.wait_ck = 0;
-    return 0;
+	struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
+    	me->frame->check_repeat.wait_ck = 0;
+	return 0;
 }
+
+uint8_t ano_get_wait_ck(struct ano_base* base)
+{
+	struct ano_device *me = CONTAINER_OF(base,struct ano_device,base);
+    	return me->frame->check_repeat.wait_ck;
+}
+
 
 int ano_set_send_id(struct ano_base* base,uint8_t frame,enum event_id event_id,uint8_t sub_prio)
 {

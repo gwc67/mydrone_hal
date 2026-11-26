@@ -68,7 +68,7 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	break;
 	case LX_RC_CH_TX: {
 		struct rc_channel snap;
-		sbus_ch_get(&snap);
+		sbus_get_channel(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}
@@ -200,4 +200,8 @@ void lx_get_state(struct lx_state *out)
 		*out = s_lx_state;
 }
 
+uint8_t lx_get_unlock_state(void)
+{
+	return s_lx_state.unlock_cmd;
+}
 
