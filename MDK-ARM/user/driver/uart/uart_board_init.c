@@ -45,6 +45,13 @@ static  uint8_t ground_ring_rx[RING_RX_LEN];
 DEFINE_DMA_BUF_STATIC(uint8_t,ground_tx_dma,TX_LEN);
 static  uint8_t ground_rx_it[RX_LEN];
 
+// /* ===========  ============ */
+// static struct uart_device ground_uart;
+// static  uint8_t ground_ring_tx[RING_TX_LEN];
+// static  uint8_t ground_ring_rx[RING_RX_LEN];
+// DEFINE_DMA_BUF_STATIC(uint8_t,ground_tx_dma,TX_LEN);
+// static  uint8_t ground_rx_it[RX_LEN];
+
 
 
 struct uart_base* g_uart_debug;
@@ -57,7 +64,7 @@ struct uart_base* g_uart_ground;
 void uart_board_init(void)
 {
     struct uart_cfg debug_cfg = {
-        .uart_handle = &huart1,
+        .uart_handle = &huart5,
         .rx_data = com_rx_it,
         .tx_data = com_tx_it,
         .rx_ring_data = com_ring_rx,

@@ -1,211 +1,89 @@
 #include "ano_device_ground.h"
 #include "ano.h"
-#include "config.h"
 #include "uarts.h"
-#include "event.h"
-#include "ano_device_lx.h"
-#include "sbus.h"
-#include "lx_sensor.h"
-#include "ano_device_anoof.h"
-#include "ano_device_jesnano.h"
-#include "lx_fun.h"
+#include "driver_registry.h"
 
-#define ANO_HANDEL		g_ground_ano
+#define ANO_HANDEL  g_ground_ano
 
 
-#if CONFIG_GROUND_STATION_DEBUG
 
-/* =========== GOUNRD TX DATA =========== */
-#define PWM_ESC_TX     		0x20
-#define ANO_QUA_TX         	0x04
-#define LX_STATE_TX    		0x06
-#define SBUS_DATA_TX   		0x40
-#define RT_DATA_TX     		0x41
-#define FUSION_VEL_TX 		0x33
-#define FUSION_ALT_TX 		0x34
-#define ANOOF_VEL_TX 		0x51
-#define USER_DATA1_TX      	0xF1
-#define USER_DATA2_TX      	0xF4
-
-/* =========== GOROUND PARMETER ========== */
-#define READ_DATA		0x00
-#define POS_Z_KP 		0x01
-#define POS_Z_KI 		0x02
-#define POS_Z_KD 		0x03
-#define POS_XY_KP 		0x04
-#define POS_XY_KI 		0x05
-#define POS_XY_KD 		0x06
-#define CAM_XY_KP 		0x07
-#define CAM_XY_KI 		0x08
-#define CAM_XY_KD 		0x09
-
-
-static void par_set_param(uint8_t par_id, uint32_t par_data)
+void ground_receive_anl(uint8_t* data,uint8_t len8)
 {
-	float par_data_f = par_data * 0.001f; 
-	
-	if (par_id == POS_Z_KP) {
-		ano_printf(ANO_HANDEL, "POS_Z_KP", par_data);
-		fc_unlock();
-	} else if (par_id == POS_Z_KI) {
-		ano_printf(ANO_HANDEL, "POS_Z_KI", par_data);
-		fc_lock();
-	} else if (par_id == POS_Z_KD) {
-		fc_change_mode(1);
-	} else if (par_id == POS_XY_KP) {
-		fc_change_mode(2);
-	} else if (par_id == POS_XY_KI) {
-		fc_change_mode(3);
-	} else if (par_id == POS_XY_KD) {
-		
-	} else if (par_id == CAM_XY_KP) {
-		
-	} else if (par_id == CAM_XY_KI) {
-		
-	} else if (par_id == CAM_XY_KD) {
-		
-	} else if (par_id == READ_DATA) {
-		switch (par_data) {
-		case POS_Z_KP: {
-			int32_t test = 10;
-			ano_printf(ANO_HANDEL, "POS_Z_KP", test);
-			break;
-		}		
-		default:
-			break;
-		}
-	} else {
-		
-	}
-}
-
-void ground_receive_anl(uint8_t *data, uint8_t len8)
-{
-	if(ano_check_frame(data,len8) != 0)
+   	uint8_t check_sum1 = 0, check_sum2 = 0;
+	if (*(data + 3) != (len8 - 6))
 		return;
-	
-	uint8_t frame_id = *(data + 2);
-	
-	if (frame_id == 0xe2) {
-		uint16_t par_id = *(data + 4) + *(data + 5) * 256;
-        	uint32_t par_data = *((int32_t*)(data + 6));
-		par_set_param(par_id,par_data);
-
-		ano_set_send2check(ANO_HANDEL, *(data + 2), *(data + len8 - 2), *(data + len8 - 1));
-		
-	} else if (frame_id == 0xe0) {
-
-		ano_set_send2check(ANO_HANDEL, *(data + 2), *(data + len8 - 2), *(data + len8 - 1));
+	for (uint8_t i = 0; i < len8 - 2; i++) {
+		check_sum1 += *(data + i);
+		check_sum2 += check_sum1;
 	}
+	if ((check_sum1 != *(data + len8 - 2)) || (check_sum2 != *(data + len8 - 1)))
+		return;
+    
+	if(*(data + 2) == 0x00)	{
+		struct ano_ck snap = {0};
+		ano_get_send2check(ANO_HANDEL,&snap);
+		if (snap.id_uc == *(data + 4) && snap.sc_uc == *(data + 5) && snap.ac_uc == *(data + 6)) {
+			ano_check_0back(ANO_HANDEL);
+		}
+	}
+	else if (*(data + 2) == 0xe0) {
+
+		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
+		struct ano_cmd temp = {.cid = 1};
+		ano_send_cmd(ANO_HANDEL, &temp);
+	}
+	else if (*(data + 2) == 0xe1) {
+		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
+	}
+
 }
 
 void ground_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 {
-	switch (frame)	{
-	case 0x00: {
-		struct ano_ck send2check = {0};
-		ano_get_send2check(ANO_HANDEL, &send2check);
-		data[(*cnt_ptr)++] = send2check.id_uc;
-		data[(*cnt_ptr)++] = send2check.sc_uc;
-		data[(*cnt_ptr)++] = send2check.ac_uc;
-	}
-	break;
-	case PWM_ESC_TX: {
-		struct lx_pwm snap;
-		lx_get_pwm(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case ANO_QUA_TX: {
-		struct lx_qua snap;
-		lx_get_qua(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case LX_STATE_TX: {
-		struct lx_state snap;
-		lx_get_state(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case SBUS_DATA_TX: {
-		struct rc_channel snap;
-		sbus_get_channel(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case RT_DATA_TX: {
-		struct rt_tar snap;
-		rt_tar_get(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case FUSION_VEL_TX: {
-		struct lx_vel snap;
-		lx_get_fused_vel(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case FUSION_ALT_TX: {
-		struct lx_dis snap;
-		lx_get_fused_dis(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case ANOOF_VEL_TX: {
-		struct anoof1_spd snap;
-		anoof1_spd_get(&snap);
-		data[(*cnt_ptr)++] = 1;                             /* mode1 */
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
-	}
-	break;
-	case USER_DATA1_TX: {
-		struct radar_pos pos;
-		jesnano_get_pos(&pos);
-		memcpy(data + *cnt_ptr,&pos,sizeof(pos));
-		*cnt_ptr += sizeof(pos);
-
-		uint32_t current_tick = xTaskGetTickCount();
-		memcpy(data +*cnt_ptr,&current_tick,4);
-		*cnt_ptr += 4;	
-	}
-	break;
-	default:
-		break;
-	}
+    switch (frame) {
+        case 0x00:
+        {
+            struct ano_ck send2check = {0};
+            ano_get_send2check(ANO_HANDEL,&send2check);
+            data[(*cnt_ptr)++] = send2check.id_uc;
+            data[(*cnt_ptr)++] = send2check.sc_uc;
+            data[(*cnt_ptr)++] = send2check.ac_uc;
+        }
+        break;
+        case 0x01:
+        {
+            data[(*cnt_ptr)++] = 0x01;
+        }
+        break;
+        case 0xe0:
+        {
+            struct ano_cmd snap;
+            ano_get_cmd(ANO_HANDEL, &snap);
+            memcpy(data + *cnt_ptr, &snap,sizeof(snap));
+            *cnt_ptr += sizeof(snap);
+        }
+        break;
+        default:
+            break;
+    }
 }
 
 void ground_send_buffer(uint8_t *data, uint8_t len8)
 {
-    	uart_transmit(g_uart_ground, data, len8);
+    uart_transmit(g_uart_ground, data, len8);
 }
+//prio 可能没有明显效果，比如定时事件中，EVT_TIMER_1000MS 一产生就被取走，导致即使EVT_TIMER_500MS 优先级更高，却是1000MS的事件先执行
+//因为1000MS的事件先产生，想要解决的话，就只能够通过约束soft_timer中 1000MS的回调注册在500ms之后 syster_timer_init 中约束
 
-static void ground_ano_init(void)
+
+static void ano_device_ground_init(void)
 {
-	ano_register_callback(ANO_HANDEL, ground_receive_anl, ground_add_send_data, ground_send_buffer);
-	ano_set_send_id(ANO_HANDEL, PWM_ESC_TX, EVT_TIMER_20MS, SUB_PRIO_NORMAL1);
-	ano_set_send_id(ANO_HANDEL, ANO_QUA_TX, EVT_TIMER_20MS, SUB_PRIO_NORMAL1);
-	ano_set_send_id(ANO_HANDEL, LX_STATE_TX, EVT_TIMER_500MS, SUB_PRIO_NORMAL3);
-	ano_set_send_id(ANO_HANDEL, SBUS_DATA_TX, EVT_TIMER_20MS, SUB_PRIO_NORMAL3);
-	ano_set_send_id(ANO_HANDEL, RT_DATA_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH);
-	ano_set_send_id(ANO_HANDEL, FUSION_VEL_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
-	ano_set_send_id(ANO_HANDEL, FUSION_ALT_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
-	ano_set_send_id(ANO_HANDEL, ANOOF_VEL_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
-	ano_set_send_id(ANO_HANDEL, USER_DATA1_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
-	ano_set_send_id(ANO_HANDEL, USER_DATA2_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
+    //默认都可以事件触发
+    ano_register_callback(ANO_HANDEL, ground_receive_anl, ground_add_send_data, ground_send_buffer);
+
+    ano_set_send_id(ANO_HANDEL, 0xe0,EVT_NONE,2);
+    
+    ano_set_send_id(ANO_HANDEL, 0x01,EVT_TIMER_10MS,1);
 }
 
-DRIVER_INIT_3(ground_ano_init);
-
-#else
-
-
-#endif
+DRIVER_INIT_3(ano_device_ground_init);
