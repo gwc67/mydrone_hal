@@ -2,6 +2,28 @@
 #define __MESC_H
 
 #include "stddef.h"
+#include "stdint.h"
+
+
+
+struct edge_detector {
+	uint8_t last_state;   // 记忆上一次的状态
+	uint8_t changed_flag; // 状态发生变化标志
+} ;
+
+// 2. 初始化函数
+static inline void edge_init(struct edge_detector *e, uint8_t init_state) {
+    	e->last_state = init_state;
+	e->changed_flag = 0;
+}
+
+// 3. 核心更新函数（每次循环调用，传入当前状态）
+static inline void edge_update(struct edge_detector *e, uint8_t current_state) {
+
+    	e->changed_flag = (current_state ^ e->last_state) != 0;
+    	e->last_state = current_state;
+}
+
 
 #define DEFINE_DMA_BUF_STATIC(_type, _name, _size) \
     __attribute__((section(".dma_buf"), aligned(32))) static _type _name[_size]
@@ -172,5 +194,8 @@
 #define EWOULDBLOCK EAGAIN	/* Operation would block */
 
 #define __ELASTERROR 2000       /* */
+
+
+
 
 #endif

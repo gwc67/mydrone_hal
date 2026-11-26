@@ -38,6 +38,7 @@ struct rt_tar
 void battery_get(struct lx_bat *out);
 void pwm_out_put(void);
 void rt_tar_get(struct rt_tar *out);
+void lx_set_rt_tar(struct rt_tar *tar);
 void bat_sample(void);
 void lx_get_fused_vel(struct lx_vel *out);
 void lx_get_fused_dis(struct lx_dis *out);

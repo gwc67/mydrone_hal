@@ -4,12 +4,16 @@
 #include "event.h"
 #include "timer_drv\timer_drv.h"
 #include "ano_device_lx.h"
-
+#include "mesc.h"
+#include "lx_sensor.h"
 
 struct sticks_state {
 	bool stick_mit_pos;  // 摇杆中位标志
     	bool pre_locking;    // 预备上锁标志
 	bool unlock_lock_flag;   /* 开启上锁标志位 */
+	uint8_t mode_detector;
+	bool fail_safe_change_mod;
+	bool fail_safe_return_home;
 };
 
 
@@ -18,10 +22,16 @@ struct sticks_state {
 // 上锁持续时间,毫秒
 #define LOCK_HOLD_TIME_MS (300)
 
+#define RETURN_HOWM_HOLD_TIME_MS (2000)
+
 
 static struct sticks_state sticks_state_data;
 
 static struct soft_timer stick_timer;
+
+static struct soft_timer return_home_timer;
+
+static struct edge_detector rc_mode_edge;
 
 static void lx_unlock_lock_check(void)
 {
@@ -115,3 +125,68 @@ void lx_fc_state_task(struct event* e, void *sub_user)
 }
 
 EVENT_SUBSCRIBE(EVT_TIMER_100MS, lx_fc_state_task, NULL, SUB_PRIO_HIGH2); 
+
+
+/* 需要解决这样的一个问题，就是一直轮询发送 CMD 命令帧的问题 */
+void rc_data_task(struct event* e, void *sub_user)
+{
+	bool rc_fail_safe = sbus_get_fail_safe();
+
+	if(rc_fail_safe == false) {
+		uint8_t target_mode = 0;
+		struct rc_channel rc_ch;
+		sbus_get_channel(&rc_ch);
+
+		if (rc_ch.channel[CH_5_AUX1] < 1200) {
+			target_mode = 1;
+		} else if (rc_ch.channel[CH_5_AUX1] < 1700) {
+			target_mode = 2;
+		} else {
+			target_mode = 3;
+		}
+
+		edge_update(&rc_mode_edge, target_mode);
+
+		if(rc_mode_edge.changed_flag) {
+			fc_change_mode(target_mode);
+
+			/* 程控模式超过三次触发返航 */
+			if(target_mode == 3)
+				sticks_state_data.mode_detector++;
+		}
+
+		//此段程序功能时2000ms内检测切换程控模式的次数,达到3次则执行返航
+		if (sticks_state_data.mode_detector != 0)
+		{
+			soft_timer_start(&return_home_timer, RETURN_HOWM_HOLD_TIME_MS);			
+			if(soft_timer_is_expired(&return_home_timer)) {
+				if (sticks_state_data.mode_detector >= 3)
+					one_key_return_home();
+				sticks_state_data.mode_detector = 0;
+			}
+		}
+		sticks_state_data.fail_safe_change_mod = false;
+		
+	} else {
+		//解锁后，丢失信号失控需要触发返航（不可返航时会自动触发降落）
+		if (lx_get_unlock_state() == 1)
+		{
+			if (sticks_state_data.fail_safe_change_mod == false)
+				sticks_state_data.fail_safe_change_mod = fc_change_mode(3);
+			else if (sticks_state_data.fail_safe_return_home == false)
+				sticks_state_data.fail_safe_return_home = one_key_return_home();
+			
+		}
+		struct rt_tar rt_tar_data = {0};
+		rt_tar_data.thr = 350;
+		lx_set_rt_tar(&rt_tar_data);
+	}
+
+} 
+
+EVENT_SUBSCRIBE(EVT_TIMER_100MS, rc_data_task, NULL, SUB_PRIO_HIGH2); 
+
+
+
+
+
