@@ -65,8 +65,9 @@ void lx_fusion_task(void)
 
 	s_lx_fused_vel.vel_x = mydrone_hal_simulink_Y.fused_velx;
 	s_lx_fused_vel.vel_y = mydrone_hal_simulink_Y.fused_vely;
-	s_lx_fused_dis.distance_cm = mydrone_hal_simulink_Y.fused_distance;
 	
+
+	/* 传感器的融合高度（其实并没有融合） */
 	if(of1_spd.of1_sta && anoof_get_work_status()) {
 		s_lx_fused_dis.angle_100 = 270;
 		s_lx_fused_dis.direction = 0; 	/* 向下装的 */
@@ -88,7 +89,10 @@ void lx_fusion_task(void)
 void pwm_out_put(void)
 {
 	static int16_t ps_pwm[4];
-	struct lx_pwm pwm;
+	struct lx_pwm pwm = {0};
+
+	lx_get_pwm(&pwm);
+	
 	//接受的pwm信号是被放大10倍的
 	ps_pwm[0] = pwm.pwm_m1 * 0.2f;
 	ps_pwm[1] = pwm.pwm_m2 * 0.2f;

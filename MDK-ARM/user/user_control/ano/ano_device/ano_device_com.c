@@ -14,7 +14,8 @@
 
 #if CONFIG_GROUND_STATION_DEBUG
 
-/* =========== GOUNRD TX DATA =========== */
+/* =========== DEBUG TX DATA =========== */
+#define LX_BAT_TX      		0x0d
 #define PWM_ESC_TX     		0x20
 #define ANO_QUA_TX         	0x04
 #define LX_STATE_TX    		0x06
@@ -26,7 +27,7 @@
 #define USER_DATA1_TX      	0xF1
 #define USER_DATA2_TX      	0xF4
 
-/* =========== GOROUND PARMETER ========== */
+/* =========== DEBUG PARMETER ========== */
 #define READ_DATA		0x00
 #define POS_Z_KP 		0x01
 #define POS_Z_KI 		0x02
@@ -182,6 +183,13 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		*cnt_ptr += 4;	
 	}
 	break;
+	case LX_BAT_TX: {
+		struct lx_bat snap;
+		battery_get(&snap);
+		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
+		*cnt_ptr += sizeof(snap);
+	}
+	break;
 	default:
 		break;
 	}
@@ -205,6 +213,8 @@ static void debug_ano_init(void)
 	ano_set_send_id(ANO_HANDEL, ANOOF_VEL_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
 	ano_set_send_id(ANO_HANDEL, USER_DATA1_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
 	ano_set_send_id(ANO_HANDEL, USER_DATA2_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
+	ano_set_send_id(ANO_HANDEL, LX_BAT_TX, EVT_TIMER_500MS, SUB_PRIO_NORMAL);
+	
 }
 
 DRIVER_INIT_3(debug_ano_init);
