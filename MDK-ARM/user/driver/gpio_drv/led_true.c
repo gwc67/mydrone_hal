@@ -6,7 +6,7 @@
 /* 0低电平 1高电平 */
 static int led_gpio_set_raw(struct led_base* base, int32_t value) {
 	struct led_gpio *me = CONTAINER_OF(base, struct led_gpio, base);
-	HAL_GPIO_WritePin(me->gpio_port, me->gpio_pin, (GPIO_PinState)((value != 0)? me->gpio_active : !me->gpio_active));
+	HAL_GPIO_WritePin(me->gpio_port, me->gpio_pin, ((value != 0)? GPIO_PIN_SET : GPIO_PIN_RESET));
 	return 0;
 }	
 /* 翻转逻辑 */
@@ -81,6 +81,20 @@ static int led_pwm_toggle(struct led_base* base) {
 	return 0;
 }
 
+static inline void ws2815_fill_off_buffer(uint16_t *buf, uint8_t led_num, uint16_t buf_len)
+{
+    	uint16_t data_len = 24 * led_num;
+    
+    	// 使用 for 循环安全地按 16位 宽度赋值
+	for (uint16_t i = 0; i < data_len && i < buf_len; i++)
+		buf[i] = WS2812_BIT_0;
+    
+    	// 追加复位脉冲
+	if (data_len < buf_len)
+		buf[data_len] = 0;
+}
+
+
 static const led_ops_t led_gpio_ops = {
 	.led_set_active = led_gpio_set_active,
 	.led_set_raw = 	led_gpio_set_raw,
@@ -117,6 +131,7 @@ int led_pwm_ws2815_init(struct led_pwm_ws2815 *me, TIM_HandleTypeDef *tim_handle
 {
 	if(!me || !dma_buf || !tim_handle)
 		return -EINVAL;
+	
 	me->tim_handle = tim_handle;
 	me->dma_buf = dma_buf;
 	me->buf_len = buf_len;
@@ -124,5 +139,8 @@ int led_pwm_ws2815_init(struct led_pwm_ws2815 *me, TIM_HandleTypeDef *tim_handle
 	me->channel_num = channel_num;
 	me->base.name = name;
 	me->base.ops = &led_pwm_ws2815_ops;
+
+	ws2815_fill_off_buffer(dma_buf_off, WS2812_NUM_LEDS, ARRAY_SIZE(dma_buf_off));
+	
 	return 0;
 }

@@ -7,58 +7,53 @@
 #include "timers.h"
 #include "semphr.h"
 
-struct gpio_output{
-    struct gpio_base base ;
-    
-    GPIO_TypeDef* gpio_port;
-    uint16_t      gpio_pin;
-    GPIO_PinState gpio_active;
-    
-    TimerHandle_t blink_timer;
-    
-    uint8_t blink_remainings;
-    uint16_t blink_interval_ms;     /* 翻转间隔*/
-    enum gpio_blink_prio blink_priority;    
+struct blinky_task {
+	struct led_base* base ;
+	TimerHandle_t blink_timer;
+	enum gpio_blink_prio blink_priority;    
+	uint16_t blink_interval_ms;     /* 翻转间隔*/
+	uint8_t blink_remainings;
+	bool is_used;
 };
 
+#define MAX_BLINKY_TASKS 4
+/* 分配任务池 */
+static struct blinky_task blinky_pool[MAX_BLINKY_TASKS];
 
-static struct gpio_output s_led_blue;
-static struct gpio_output s_led_green;
-static struct gpio_output s_led_red;
-
-struct gpio_base* g_led_blue;
-struct gpio_base* g_led_green;
-struct gpio_base* g_led_red;
-
-
-int gpio_drv_set(struct gpio_base* base,int value)
+/* 根据 led_base 指针 ， 查找或者分配一共blinky_task */
+static struct blinky_task *get_blinky_task(struct led_base *led)
 {
+	struct blinky_task *free_slot = NULL;
 
-	if (!base) 
-		return -EINVAL;
-	struct gpio_output* me = CONTAINER_OF(base, struct gpio_output, base);    
-	
-	HAL_GPIO_WritePin(me->gpio_port, me->gpio_pin,(GPIO_PinState)((value != 0)? me->gpio_active : !me->gpio_active));
-	return 0;
+	for(int i = 0; i < MAX_BLINKY_TASKS; i++) {
+		/* 1.返回同一个类型的led 闪烁任务 */
+		if(blinky_pool[i].is_used && blinky_pool[i].base == led)
+			return &blinky_pool[i];
+		
+		/* 2.记录录第一个空闲的槽位 */
+		if(!blinky_pool[i].is_used && free_slot == NULL)
+			free_slot = &blinky_pool[i];
+	}
+
+	CHECKIF(free_slot) {
+		memset(free_slot, 0, sizeof(struct blinky_task));
+		free_slot->base = led;
+		free_slot->is_used = true;
+	}
+
+	return free_slot;
 }
 
-int gpio_drv_toggle(struct gpio_base* base)
-{
-	struct gpio_output *me = CONTAINER_OF(base, struct gpio_output, base);
 
-	HAL_GPIO_TogglePin(me->gpio_port, me->gpio_pin);
-
-	return 0;
-}
 
 static void gpio_blink_work_handler(TimerHandle_t xTimer)
 {
-    	struct gpio_output* me = (struct gpio_output*)pvTimerGetTimerID(xTimer);
+    	struct blinky_task* me = (struct blinky_task*)pvTimerGetTimerID(xTimer);
 
 	if (me == NULL) {
 		return;
 	}
-	HAL_GPIO_TogglePin(me->gpio_port, me->gpio_pin);
+	led_toggle(me->base);
 	me->blink_remainings--;
 
 	if (me->blink_remainings > 0) {
@@ -66,22 +61,24 @@ static void gpio_blink_work_handler(TimerHandle_t xTimer)
 		xTimerReset(xTimer,0);
 	}
 
-	/* 闪完了就自然结束，不再调度，工作停止 */
 }
 
 //
-int gpio_drv_blink(struct gpio_base* base,uint8_t times,uint16_t interval_ms,enum gpio_blink_prio priority)
+int gpio_drv_blink(struct led_base *base, uint8_t times,
+		uint16_t interval_ms, enum gpio_blink_prio priority)
 {
-    	struct gpio_output* me = CONTAINER_OF(base, struct gpio_output, base);
 
-	if (times == 0 || interval_ms == 0) {
+	if (!base || times == 0 || interval_ms == 0)
 		return -EINVAL;
-	}
 
+	struct blinky_task *me = get_blinky_task(base);
 
-	if (me->blink_remainings > 0 && priority >= me->blink_priority) {
+	CHECKIF(!me)
+		return -ENOMEM;
+	
+	/* 由于memset 导致 初始优先级必定为0，为了保持一致性，所有数值越大优先级越高 */
+	if (me->blink_remainings > 0 && priority <= me->blink_priority)
 		return -EBUSY;
-	}
 	
 	if (me->blink_timer != NULL) {
 
@@ -102,7 +99,7 @@ int gpio_drv_blink(struct gpio_base* base,uint8_t times,uint16_t interval_ms,enu
 	me->blink_interval_ms = interval_ms;
 	me->blink_priority = priority;
 	
-    	HAL_GPIO_TogglePin(me->gpio_port, me->gpio_pin);
+	led_toggle(me->base);
 
     	me->blink_remainings--;
 
@@ -112,65 +109,49 @@ int gpio_drv_blink(struct gpio_base* base,uint8_t times,uint16_t interval_ms,enu
 
 }
 
-int gpio_drv_blink_stop(struct gpio_base* base)
+int gpio_drv_blink_stop(struct led_base* base)
 {
-    struct gpio_output* me = CONTAINER_OF(base, struct gpio_output, base);
+    	struct blinky_task *me = get_blinky_task(base);
 
-    if (me->blink_timer != NULL) {
-        xTimerStop(me->blink_timer,0);
-    }
-    me->blink_remainings = 0;
-    return 0;
+	CHECKIF(me->blink_timer) 
+		xTimerStop(me->blink_timer,0);
+	me->blink_remainings = 0;
+
+	return 0;
 }
 
 
 ///
-static int s_gpio_init(struct gpio_output* me,GPIO_TypeDef* port,uint16_t pin,GPIO_PinState active,const char* name)
-{    
-	if (!port)
-        	return -ENODEV;
+/**
+ * led_blink_bind - 为 LED 绑定闪烁控制器
+ * @led: LED 基类指针
+ * 
+ * 返回值: 0 成功, 负值失败
+ * 说明: 必须在系统初始化阶段调用，提前创建好软件定时器
+ */
+int led_blink_bind(struct led_base *led, const char* name)
+{
+	if (!led) 
+		return -EINVAL;
 
-	me->base.name = name;
-	me->gpio_port = port;
-	me->gpio_pin = pin;
-	me->blink_remainings = 0;
-	me->blink_timer = NULL;
-	me->gpio_active = active;
+	struct blinky_task *me = get_blinky_task(led); 
+	if (!me) 
+		return -ENOMEM;
 
+	me->blink_timer = xTimerCreate(name, pdMS_TO_TICKS(1000),  // 默认周期，后续可改
+				pdFALSE,(void*)me, gpio_blink_work_handler);
 
-	HAL_GPIO_WritePin(me->gpio_port, me->gpio_pin,me->gpio_active );
-	
-	me->blink_timer = xTimerCreate(name, pdMS_TO_TICKS(1000),pdFALSE, (void*)me, gpio_blink_work_handler);
+	if (!me->blink_timer) {
+		me->is_used = false; // 创建失败，释放槽位
+		return -ENOMEM;
+	}
 
-    return 0;
+    	return 0;
 }
-
 
 void gpio_board_init(void)
 {
-
-    //蓝灯初始化
-    int ret = s_gpio_init(&s_led_blue,LED_B_GPIO_Port,LED_B_Pin,GPIO_PIN_SET,"led_blue");
-    g_led_blue = &s_led_blue.base;
-    if(ret != 0)
-    {
-        return;
-    }
-
-    //白灯初始化
-    ret = s_gpio_init(&s_led_green,LED_G_GPIO_Port,LED_G_Pin,GPIO_PIN_SET,"led_white");
-    g_led_green = &s_led_green.base;
-    if(ret != 0)
-    {
-        return;
-    }
-
-    ret = s_gpio_init(&s_led_red,LED_R_GPIO_Port,LED_R_Pin,GPIO_PIN_SET,"led_red");
-    g_led_red = &s_led_red.base;
-    if(ret != 0)
-    {
-        return;
-    }
+	led_blink_bind(g_led_ws2812, "ws2812_blinky");
 }
 
-DRIVER_INIT_1(gpio_board_init);
+DRIVER_INIT_2(gpio_board_init);
