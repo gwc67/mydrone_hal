@@ -125,6 +125,9 @@ void sbus_get_channel(struct rc_channel *out)
     		*out = input_raw.rc_ch;
 }
 
+
+/* =====================================  操作摇杆的动作识别 ============================== */
+
 enum rc_state sbus_get_state(void)
 {
 	struct rc_channel *tmp = &input_raw.rc_ch;
@@ -162,16 +165,18 @@ static inline enum sbus_switch_pos parse_2pos_switch(int16_t channel)
 static inline enum sbus_switch_pos parse_3pos_switch(int16_t channel)
 {
 	return (channel < 1200) ? SBUS_SW_POS_HIGH : 
-       (channel > 1800) ? SBUS_SW_POS_LOW : 
-                              SBUS_SW_POS_MID;
+       (channel > 1800) ? SBUS_SW_POS_LOW : SBUS_SW_POS_MID;
 }
 
 
 /* 摇杆上下拨动时 触发边沿所执行的任务 */
 void fc_state_switch_task(void) {
 
+	if (input_raw.no_signal)
+		return;
+
 	struct rc_channel *rc_ch = &input_raw.rc_ch;
-	
+		
 	sbus_state_data[SBUS_CH_SWA].ch = parse_3pos_switch(rc_ch->channel[CH_6_AUX2]);
 	sbus_state_data[SBUS_CH_SWB].ch = parse_2pos_switch(rc_ch->channel[CH_7_AUX3]);
 	sbus_state_data[SBUS_CH_SWC].ch = parse_3pos_switch(rc_ch->channel[CH_5_AUX1]);
