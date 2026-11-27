@@ -13,9 +13,6 @@ struct rc_input_raw
 {
 	int16_t sbus_raw_ch[16];    //原始通道信号
 	struct rc_channel rc_ch;          //经过解析后的数据信号
-	uint16_t signal_free;    //1s 内的信号频率
-	bool sbus_flag;
-	bool no_signal;      //1： 没信号， 0 ：有信号
 	bool fail_safe;       
 };
 
@@ -32,7 +29,7 @@ static sbus_channel_callback_t sbus_state_callback;
 
 /* =======================================  遥控器 原始数据解析的逻辑 ============================================= */
 
-static inline int16_t sbus_channel(const uint8_t *data,uint8_t channel)
+static inline int16_t sbus_channel(const uint8_t *data, uint8_t channel)
 {
     uint16_t bit_pos = channel * 11; 
     uint8_t byte = bit_pos / 8; //第几个字节前面
@@ -47,57 +44,45 @@ static void sbus_frame_decode(const uint8_t *frame)
     	{
         	input_raw.sbus_raw_ch[i] = sbus_channel(frame + 1,i); // +1?
     	}
-    	input_raw.sbus_flag = frame[23];
-    	if (!(input_raw.sbus_flag & 0x08)) // 不是失控态 每解析一次 说明解析计数加1
-        	input_raw.signal_free ++;
+    	uint8_t sbus_flag = frame[23];
+    	if (!(sbus_flag & 0x08)) // 不是失控态 每解析一次 说明解析计数加1
+        	data_monitor_feed(DATA_MONITOR_SBUS_RAW);
 }
 
 
 int sbus_analyze(uint8_t* data,uint32_t len,void* user_data)
 {
-    static uint8_t s_sbus_frame[SBUS_FRAME_LEN];
-    static uint8_t s_frame_cnt;
+	static uint8_t s_sbus_frame[SBUS_FRAME_LEN];
+	static uint8_t s_frame_cnt;
     
-    for (int i = 0; i < len; i ++) {
-        if (s_frame_cnt == 0 && data[i] != 0x0F)
-            	continue;
-        s_sbus_frame[s_frame_cnt++] = data[i];
-        if (s_frame_cnt == SBUS_FRAME_LEN) {
-            s_frame_cnt = 0;
-            if (s_sbus_frame[24] == 0x00)
-                sbus_frame_decode(s_sbus_frame);
-        }
-    }
-    return 0;
+	for (int i = 0; i < len; i ++) {
+		if (s_frame_cnt == 0 && data[i] != 0x0F)
+			continue;
+
+		s_sbus_frame[s_frame_cnt++] = data[i];
+
+		if (s_frame_cnt == SBUS_FRAME_LEN) {
+			s_frame_cnt = 0;
+			if (s_sbus_frame[24] == 0x00)
+				sbus_frame_decode(s_sbus_frame);
+		}
+	}
+	return 0;
 }
 
 
 void subs_init(void)
 {
     	uart_callback_set(g_uart_sbus,sbus_analyze, NULL);
-    	input_raw.fail_safe = true;// no_signal：是飞控自己统计出来的（1 秒内成功帧数 ≤ 5），属于“软件层面的失联判断”。
-    	input_raw.no_signal = true;// fail_safe：是接收机硬件层面告知飞控的（通过 SBUS 帧内的标志位），属于“硬件层面的失控通知”。
-    
+    	input_raw.fail_safe = true;   
 }
 DRIVER_INIT_3(subs_init);
-
-//1s执行一次的函数
-/* 检测信号是否失去 遥控器是否断连 */
-static void sbus_signal_check(struct event* e, void *sub_user)
-{
-	if (input_raw.signal_free <= 5)
-		input_raw.no_signal = true;                       
-	else
-		input_raw.no_signal = false;                       
-	input_raw.signal_free = 0;                                
-}
-EVENT_SUBSCRIBE(EVT_TIMER_1000MS,sbus_signal_check,NULL,SUB_PRIO_HIGH);
 
 
 void sbus_sample(void)
 {
 	
-	if (input_raw.no_signal == true) {
+	if (data_monitor_is_lost(DATA_MONITOR_SBUS_RAW) == true) {
 		input_raw.fail_safe = true; /* 不安全 */
 		for (uint8_t i = 0; i < ARRAY_SIZE(input_raw.rc_ch.channel); i++)
 		{
@@ -172,7 +157,7 @@ static inline enum sbus_switch_pos parse_3pos_switch(int16_t channel)
 /* 摇杆上下拨动时 触发边沿所执行的任务 */
 void fc_state_switch_task(void) {
 
-	if (input_raw.no_signal)
+	if (data_monitor_is_lost(DATA_MONITOR_SBUS_RAW) == true)
 		return;
 
 	struct rc_channel *rc_ch = &input_raw.rc_ch;

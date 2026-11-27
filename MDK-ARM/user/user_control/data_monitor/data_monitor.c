@@ -41,6 +41,7 @@ void data_monitor_init(void) {
     monitor_init_one(DATA_MONITOR_RADAR_SPEED, 100); 
     monitor_init_one(DATA_MONITOR_RADAR_QUA, 100); 
     monitor_init_one(DATA_MONITOR_SBUS, 100); 
+    monitor_init_one(DATA_MONITOR_SBUS_RAW, 300); 
     monitor_init_one(DATA_MONITOR_BAT_CUR, 100); 
     monitor_init_one(DATA_MONITOR_ANOOF, 100); 
 

@@ -6,6 +6,7 @@
 #include "ano_device_lx.h"
 #include "mesc.h"
 #include "lx_sensor.h"
+#include "ano.h"
 
 struct sticks_state {
 	bool stick_mit_pos;  // 摇杆中位标志
@@ -191,3 +192,47 @@ bool lx_state_get_pre_locking(void)
 {
 	return sticks_state_data.pre_locking;
 }   
+
+
+
+
+int sbus_channel_callback_test(enum sbus_channel_id ch, enum sbus_switch_pos pos)
+{
+	if (ch == SBUS_CH_SWA) {
+		if (pos == SBUS_SW_POS_HIGH) {
+			ano_printf(g_com_ano, "SWA_STATE_IS_HIGH", pos);
+		} else if (pos == SBUS_SW_POS_MID) {
+			ano_printf(g_com_ano, "SWA_STATE_IS_MID", pos);
+		} else if (pos == SBUS_SW_POS_LOW) {
+			ano_printf(g_com_ano, "SWA_STATE_IS_LOW", pos);
+		}
+	} else if (ch == SBUS_CH_SWB) {
+		if (pos == SBUS_SW_POS_HIGH) {
+			ano_printf(g_com_ano, "SWB_STATE_IS_HIGH", pos);
+		} else if (pos == SBUS_SW_POS_MID) {
+			ano_printf(g_com_ano, "SWB_STATE_IS_MID", pos);
+		} else if (pos == SBUS_SW_POS_LOW) {
+			ano_printf(g_com_ano, "SWB_STATE_IS_LOW", pos);
+		}
+	} else if (ch == SBUS_CH_SWC) {
+		if (pos == SBUS_SW_POS_HIGH) {
+			ano_printf(g_com_ano, "SWC_STATE_IS_HIGH", pos);
+		} else if (pos == SBUS_SW_POS_MID) {
+			ano_printf(g_com_ano, "SWC_STATE_IS_MID", pos);
+		} else if (pos == SBUS_SW_POS_LOW) {
+			ano_printf(g_com_ano, "SWC_STATE_IS_LOW", pos);
+		}
+	}  else if (ch == SBUS_CH_SWD) {
+		if (pos == SBUS_SW_POS_HIGH) {
+			ano_printf(g_com_ano, "SWD_STATE_IS_HIGH", pos);
+		} else if (pos == SBUS_SW_POS_MID) {
+			ano_printf(g_com_ano, "SWD_STATE_IS_MID", pos);
+		} else if (pos == SBUS_SW_POS_LOW) {
+			ano_printf(g_com_ano, "SWD_STATE_IS_LOW", pos);
+		}
+	} 
+
+	return 0;
+}
+SBUS_STATE_REGISTER_DEFINE(test, sbus_channel_callback_test);
+
