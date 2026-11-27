@@ -65,6 +65,19 @@ static int led_pwm_set_color(struct led_base* base, uint32_t color)
 	
 }
 
+static int led_pwm_set_active(struct led_base* base, bool active ) {
+
+	struct led_pwm_ws2815 *me = CONTAINER_OF(base, struct led_pwm_ws2815, base);
+	uint16_t *current_dma_ptr = active ? me->dma_buf : dma_buf_off; 
+
+	
+	
+	for(int i = 0; i < me->channel_num; i++)
+		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t *)current_dma_ptr, me->buf_len);	
+
+	return 0;
+}	
+
 static int led_pwm_toggle(struct led_base* base) {
 
 	struct led_pwm_ws2815 *me = CONTAINER_OF(base, struct led_pwm_ws2815, base);
@@ -75,8 +88,6 @@ static int led_pwm_toggle(struct led_base* base) {
 	
 	for(int i = 0; i < me->channel_num; i++)
 		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t *)current_dma_ptr, me->buf_len);	
-
-	
 
 	return 0;
 }
@@ -103,7 +114,7 @@ static const led_ops_t led_gpio_ops = {
 };
 
 static const led_ops_t led_pwm_ws2815_ops = {
-	.led_set_active = NULL,
+	.led_set_active = led_pwm_set_active,
 	.led_set_raw = 	NULL,
 	.led_toggle = led_pwm_toggle,
 	.led_set_color = led_pwm_set_color,

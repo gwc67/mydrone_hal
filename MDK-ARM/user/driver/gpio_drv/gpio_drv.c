@@ -6,6 +6,7 @@
 #include "FreeRTOS.h"
 #include "timers.h"
 #include "semphr.h"
+#include "ano.h"
 
 struct blinky_task {
 	struct led_base* base ;
@@ -50,16 +51,20 @@ static void gpio_blink_work_handler(TimerHandle_t xTimer)
 {
     	struct blinky_task* me = (struct blinky_task*)pvTimerGetTimerID(xTimer);
 
-	if (me == NULL) {
+	CHECKIF(me == NULL)
 		return;
-	}
+	
 	led_toggle(me->base);
 	me->blink_remainings--;
 
 	if (me->blink_remainings > 0) {
-		/* 还没有闪完，重置定时器以触发下一次的翻转 */
 		xTimerReset(xTimer,0);
+	} else if (me->blink_remainings == 0 ){
+
+		ano_printf(g_com_ano, "remaining0!!!", 0);
+		led_set_active(g_led_ws2812, false);
 	}
+	ano_printf(g_com_ano, "remainings", me->blink_remainings);
 
 }
 
@@ -99,12 +104,13 @@ int gpio_drv_blink(struct led_base *base, uint8_t times,
 	me->blink_interval_ms = interval_ms;
 	me->blink_priority = priority;
 	
-	led_toggle(me->base);
+	xTimerStart(me->blink_timer,0);
 
-    	me->blink_remainings--;
+	// led_toggle(me->base);
 
-     	if (me->blink_remainings>0) 
-        	xTimerStart(me->blink_timer,0);
+    	// me->blink_remainings--;
+
+     	// if (me->blink_remainings>0) 
      	return 0;
 
 }

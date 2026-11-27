@@ -8,6 +8,7 @@
 #include "ano_device_anoof.h"
 #include "ano_device_jesnano.h"
 #include "lx_fun.h"
+#include "gpio_drv.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -46,16 +47,16 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	
 	if (par_id == POS_Z_KP) {
 		ano_printf(ANO_HANDEL, "POS_Z_KP", par_data);
-		fc_unlock();
+		gpio_drv_blink(g_led_ws2812, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == POS_Z_KI) {
 		ano_printf(ANO_HANDEL, "POS_Z_KI", par_data);
-		fc_lock();
+		gpio_drv_blink(g_led_ws2812, 4, 500, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == POS_Z_KD) {
-		fc_change_mode(1);
+		gpio_drv_blink(g_led_ws2812, 4, 1000, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == POS_XY_KP) {
-		fc_change_mode(2);
+
 	} else if (par_id == POS_XY_KI) {
-		fc_change_mode(3);
+
 	} else if (par_id == POS_XY_KD) {
 		
 	} else if (par_id == CAM_XY_KP) {
