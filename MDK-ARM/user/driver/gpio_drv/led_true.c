@@ -30,7 +30,7 @@ static int led_gpio_set_active(struct led_base* base, bool active ) {
 #define WS2812_BIT_0       75      // 0码占空比
 #define WS2812_BIT_1       185     // 1码占空比
 
-DEFINE_DMA_BUF_STATIC(uint8_t, dma_buf_off, WS2812_NUM_LEDS * 24 + 2);
+DEFINE_DMA_BUF_STATIC(uint16_t, dma_buf_off, WS2812_NUM_LEDS * 24 + 2);
 
 static int led_pwm_set_color(struct led_base* base, uint32_t color)
 {
@@ -59,8 +59,8 @@ static int led_pwm_set_color(struct led_base* base, uint32_t color)
 
 	me->is_active = true;
 	
-	HAL_TIM_PWM_Start_DMA(me->tim_handle,(uint32_t)me->channel, 
-				(uint32_t*)me->dma_buf,me->buf_len);
+	for(int i = 0; i < me->channel_num; i++)
+		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t*)me->dma_buf, me->buf_len);	
 	return 0;
 	
 }
@@ -71,10 +71,13 @@ static int led_pwm_toggle(struct led_base* base) {
 	
 	me->is_active = !me->is_active;
 
-	uint8_t *current_dma_ptr = me->is_active ? me->dma_buf : dma_buf_off;
+	uint16_t *current_dma_ptr = me->is_active ? me->dma_buf : dma_buf_off;
 	
-	HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channel, (uint32_t *)current_dma_ptr, me->buf_len);
+	for(int i = 0; i < me->channel_num; i++)
+		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t *)current_dma_ptr, me->buf_len);	
+
 	
+
 	return 0;
 }
 
@@ -107,18 +110,18 @@ int led_gpio_init(struct led_gpio *me, GPIO_TypeDef* gpio_port,
 	return 0;
 }
 
-
-
 int led_pwm_ws2815_init(struct led_pwm_ws2815 *me, TIM_HandleTypeDef *tim_handle,
-			uint16_t channel, uint8_t *dma_buf,
-			uint16_t buf_len, const char* name)
+			const uint16_t* channels, uint8_t channel_num,
+			uint16_t *dma_buf,uint16_t buf_len,
+			const char* name)
 {
 	if(!me || !dma_buf || !tim_handle)
 		return -EINVAL;
 	me->tim_handle = tim_handle;
 	me->dma_buf = dma_buf;
 	me->buf_len = buf_len;
-	me->channel = channel;
+	me->channels = channels;
+	me->channel_num = channel_num;
 	me->base.name = name;
 	me->base.ops = &led_pwm_ws2815_ops;
 	return 0;
