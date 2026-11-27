@@ -23,8 +23,6 @@ void key_event_subscribe(struct key_subscribe *sub);
 
 void key_event_unsubscribe(struct key_subscribe *sub);
 
-void key_emit_event(uint8_t key_id, uint8_t key_evt);
-
 /* 
  * 一键定义并注册按键订阅者 (FreeRTOS 版)
  * _name: 订阅者的唯一名称，用于生成变量名和函数名

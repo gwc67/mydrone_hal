@@ -24,6 +24,10 @@ static inline void edge_update(struct edge_detector *e, uint8_t current_state) {
     	e->last_state = current_state;
 }
 
+static inline uint8_t edge_has_changed(struct edge_detector *e) {
+	return e->changed_flag;
+}
+
 
 #define DEFINE_DMA_BUF_STATIC(_type, _name, _size) \
     __attribute__((section(".dma_buf"), aligned(32))) static _type _name[_size]

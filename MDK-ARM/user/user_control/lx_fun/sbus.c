@@ -4,9 +4,10 @@
 #include "event\event.h"
 #include "mesc.h"
 #include "data_monitor.h"
+#include "mesc.h"
 
 #define SBUS_FRAME_LEN 25
-#define SBUS_CH_NUM    16
+#define SBUS_RAW_CH_NUM    16
 
 struct rc_input_raw
 {
@@ -18,7 +19,18 @@ struct rc_input_raw
 	bool fail_safe;       
 };
 
+struct sbus_state {
+	enum sbus_switch_pos ch;
+	struct edge_detector edge;
+};
+
+
 static struct rc_input_raw input_raw;
+
+static struct sbus_state sbus_state_data[SBUS_CH_NUM];
+static sbus_channel_callback_t sbus_state_callback;
+
+/* =======================================  遥控器 原始数据解析的逻辑 ============================================= */
 
 static inline int16_t sbus_channel(const uint8_t *data,uint8_t channel)
 {
@@ -29,11 +41,9 @@ static inline int16_t sbus_channel(const uint8_t *data,uint8_t channel)
     return  (int16_t)((val >> bit) & 0x7FF);                                      //先偏移bit 再取第11位 0x7FF即11位 
 }
 
-// 不过说实话，这种写法并不是 SBUS 协议的标准做法，更像是匿名为了兼容自家不同版本接收机而做的“土办法”。标准 Futaba SBUS 就是固定 0x00 帧尾，不需要 frame_cnt。
-
 static void sbus_frame_decode(const uint8_t *frame)
 {
-    	for (int i = 0; i < SBUS_CH_NUM; i++)
+    	for (int i = 0; i < SBUS_RAW_CH_NUM; i++)
     	{
         	input_raw.sbus_raw_ch[i] = sbus_channel(frame + 1,i); // +1?
     	}
@@ -72,6 +82,7 @@ void subs_init(void)
 DRIVER_INIT_3(subs_init);
 
 //1s执行一次的函数
+/* 检测信号是否失去 遥控器是否断连 */
 static void sbus_signal_check(struct event* e, void *sub_user)
 {
 	if (input_raw.signal_free <= 5)
@@ -81,7 +92,6 @@ static void sbus_signal_check(struct event* e, void *sub_user)
 	input_raw.signal_free = 0;                                
 }
 EVENT_SUBSCRIBE(EVT_TIMER_1000MS,sbus_signal_check,NULL,SUB_PRIO_HIGH);
-
 
 
 void sbus_sample(void)
@@ -134,5 +144,56 @@ bool sbus_get_fail_safe(void)
 {
 	return input_raw.fail_safe;
 }
+
+
+
+
+
+/* ====================================    遥控器 按键边沿检测的逻辑 ====================================== */
+
+/* 只有2档的状态解析 */
+static inline enum sbus_switch_pos parse_2pos_switch(int16_t channel)
+{
+	return channel < 1500 ? SBUS_SW_POS_HIGH : SBUS_SW_POS_LOW;
+}
+
+/* 只有2档的状态解析 */
+
+static inline enum sbus_switch_pos parse_3pos_switch(int16_t channel)
+{
+	return (channel < 1200) ? SBUS_SW_POS_HIGH : 
+       (channel > 1800) ? SBUS_SW_POS_LOW : 
+                              SBUS_SW_POS_MID;
+}
+
+
+/* 摇杆上下拨动时 触发边沿所执行的任务 */
+void fc_state_switch_task(void) {
+
+	struct rc_channel *rc_ch = &input_raw.rc_ch;
+	
+	sbus_state_data[SBUS_CH_SWA].ch = parse_3pos_switch(rc_ch->channel[CH_6_AUX2]);
+	sbus_state_data[SBUS_CH_SWB].ch = parse_2pos_switch(rc_ch->channel[CH_7_AUX3]);
+	sbus_state_data[SBUS_CH_SWC].ch = parse_3pos_switch(rc_ch->channel[CH_5_AUX1]);
+	sbus_state_data[SBUS_CH_SWD].ch = parse_2pos_switch(rc_ch->channel[CH_10_AUX6]);
+	sbus_state_data[SBUS_CH_VRA].ch = parse_3pos_switch(rc_ch->channel[CH_9_AUX5]);
+	sbus_state_data[SBUS_CH_VRB].ch = parse_3pos_switch(rc_ch->channel[CH_8_AUX4]);
+
+	for(int i = 0; i < SBUS_CH_NUM; i++) {
+		edge_update(&sbus_state_data[i].edge, (uint8_t)sbus_state_data[i].ch);
+		if(edge_has_changed(&sbus_state_data[i].edge)) {
+			CHECKIF(sbus_state_callback)
+				sbus_state_callback((enum sbus_channel_id)i, sbus_state_data[i].ch);
+		}		
+	}
+	
+}
+
+void sbus_state_register_cb(sbus_channel_callback_t cb)
+{
+	sbus_state_callback = cb;
+}
+
+
 
 
