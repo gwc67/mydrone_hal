@@ -75,7 +75,7 @@ static void lx_unlock_lock_check(void)
 				soft_timer_start(&stick_timer, LOCK_HOLD_TIME_MS);
 
 				if (soft_timer_is_expired(&stick_timer)) {
-					fc_unlock();
+					fc_lock();
 					sticks_state_data.unlock_lock_flag = false;
 				}
 

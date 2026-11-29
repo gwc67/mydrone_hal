@@ -6,7 +6,7 @@
 #include "lx_fun.h"
 #include "sbus.h"
 #include "mesc.h"
-#include "gpio_drv.h"
+#include "led_blinky.h"
 #include "leds.h"
 
 #define LED_NUM 3

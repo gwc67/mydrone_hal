@@ -15,7 +15,7 @@
 #define LED_COLOR_BLUE      0x0000FFUL          /* 蓝色 */
 #define LED_COLOR_YELLOW    0xFFFF00UL          /* 黄色 (原RGB: 0xFFFF00) */
 #define LED_COLOR_CYAN      0xFF00FFUL          /* 青色 (原RGB: 0x00FFFF) */
-#define LED_COLOR_MAGENTA   0xFF00FFUL          /* 紫色 (原RGB: 0xFF00FF) */
+#define LED_COLOR_MAGENTA   0x00FFFFUL          /* 紫色 (原RGB: 0xFF00FF) */
 #define LED_COLOR_ORANGE    0x80FF00UL          /* 橙色 (原RGB: 0xFF8000) */
 
 #define WS2812_NUM_LEDS 4 			/* 一个WS2812的灯带上面共有4个灯珠，共有4个灯带 */

@@ -1,4 +1,4 @@
-#include "gpio_drv.h"
+#include "led_blinky.h"
 #include "event.h"
 #include "driver_registry.h"
 #include <stdint.h>
@@ -47,29 +47,25 @@ static struct blinky_task *get_blinky_task(struct led_base *led)
 
 
 
-static void gpio_blink_work_handler(TimerHandle_t xTimer)
+static void blinky_work_handler(TimerHandle_t xTimer)
 {
     	struct blinky_task* me = (struct blinky_task*)pvTimerGetTimerID(xTimer);
 
 	CHECKIF(me == NULL)
 		return;
 	
-	led_toggle(me->base);
 	me->blink_remainings--;
 
 	if (me->blink_remainings > 0) {
+		led_toggle(me->base);
 		xTimerReset(xTimer,0);
 	} else if (me->blink_remainings == 0 ){
-
-		ano_printf(g_com_ano, "remaining0!!!", 0);
 		led_set_active(g_led_ws2812, false);
 	}
-	ano_printf(g_com_ano, "remainings", me->blink_remainings);
-
 }
 
 //
-int gpio_drv_blink(struct led_base *base, uint8_t times,
+int led_blinky_start(struct led_base *base, uint8_t times,
 		uint16_t interval_ms, enum gpio_blink_prio priority)
 {
 
@@ -106,16 +102,11 @@ int gpio_drv_blink(struct led_base *base, uint8_t times,
 	
 	xTimerStart(me->blink_timer,0);
 
-	// led_toggle(me->base);
-
-    	// me->blink_remainings--;
-
-     	// if (me->blink_remainings>0) 
      	return 0;
 
 }
 
-int gpio_drv_blink_stop(struct led_base* base)
+int led_blinky_stop(struct led_base* base)
 {
     	struct blinky_task *me = get_blinky_task(base);
 
@@ -145,7 +136,7 @@ int led_blink_bind(struct led_base *led, const char* name)
 		return -ENOMEM;
 
 	me->blink_timer = xTimerCreate(name, pdMS_TO_TICKS(1000),  // 默认周期，后续可改
-				pdFALSE,(void*)me, gpio_blink_work_handler);
+				pdFALSE,(void*)me, blinky_work_handler);
 
 	if (!me->blink_timer) {
 		me->is_used = false; // 创建失败，释放槽位
@@ -155,9 +146,9 @@ int led_blink_bind(struct led_base *led, const char* name)
     	return 0;
 }
 
-void gpio_board_init(void)
+void led_blinky_init(void)
 {
 	led_blink_bind(g_led_ws2812, "ws2812_blinky");
 }
 
-DRIVER_INIT_2(gpio_board_init);
+DRIVER_INIT_2(led_blinky_init);

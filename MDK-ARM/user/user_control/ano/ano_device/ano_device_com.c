@@ -8,7 +8,7 @@
 #include "ano_device_anoof.h"
 #include "ano_device_jesnano.h"
 #include "lx_fun.h"
-#include "gpio_drv.h"
+#include "led_blinky.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -47,22 +47,23 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	
 	if (par_id == POS_Z_KP) {
 		ano_printf(ANO_HANDEL, "POS_Z_KP", par_data);
-		gpio_drv_blink(g_led_ws2812, 4, 100, GPIO_BLINK_PRIO_HIGH);
+		led_blinky_start(g_led_ws2812, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == POS_Z_KI) {
 		ano_printf(ANO_HANDEL, "POS_Z_KI", par_data);
-		gpio_drv_blink(g_led_ws2812, 4, 500, GPIO_BLINK_PRIO_LOW);
+		led_blinky_start(g_led_ws2812, 4, 500, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == POS_Z_KD) {
-		gpio_drv_blink(g_led_ws2812, 4, 1000, GPIO_BLINK_PRIO_LOW);
+		led_blinky_start(g_led_ws2812, 4, 1000, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == POS_XY_KP) {
-
+		led_set_active(g_led_ws2812, par_data);
+		ano_printf(ANO_HANDEL, "active", par_data);
 	} else if (par_id == POS_XY_KI) {
-
+		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_MAGENTA, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == POS_XY_KD) {
-		
+		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_RED, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == CAM_XY_KP) {
-		
+		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_GREEN, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == CAM_XY_KI) {
-		
+		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_BLUE, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == CAM_XY_KD) {
 		
 	} else if (par_id == READ_DATA) {

@@ -1,5 +1,6 @@
 #include "lx_fun.h"
 #include "ano.h"
+#include "led_blinky.h"
 
 /* fly_control unlock 飞控解锁 */
 
@@ -18,6 +19,7 @@ bool fc_unlock(void)
 			.cmds[1] = 0x01, 
 		};
 		ano_send_cmd(g_lx_ano,&cmd);
+		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_GREEN, 4, 100, GPIO_BLINK_PRIO_CRIT);
 		return true;
 
 	} else {
@@ -37,6 +39,7 @@ bool fc_lock(void)
 			.cmds[1] = 0x02, 
 		};
 		ano_send_cmd(g_lx_ano,&cmd);
+		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_RED, 4, 100, GPIO_BLINK_PRIO_CRIT);
 		return true;
 
 	} else {

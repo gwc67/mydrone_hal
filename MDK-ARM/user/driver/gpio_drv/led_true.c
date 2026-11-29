@@ -1,6 +1,6 @@
 #include "led_true.h"
 #include "mesc.h"
-
+#include "ano.h"
 /* ==================  普通 gpio 的 驱动函数 ============== */
 
 /* 0低电平 1高电平 */
@@ -70,8 +70,6 @@ static int led_pwm_set_active(struct led_base* base, bool active ) {
 	struct led_pwm_ws2815 *me = CONTAINER_OF(base, struct led_pwm_ws2815, base);
 	uint16_t *current_dma_ptr = active ? me->dma_buf : dma_buf_off; 
 
-	
-	
 	for(int i = 0; i < me->channel_num; i++)
 		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t *)current_dma_ptr, me->buf_len);	
 
@@ -86,7 +84,7 @@ static int led_pwm_toggle(struct led_base* base) {
 
 	uint16_t *current_dma_ptr = me->is_active ? me->dma_buf : dma_buf_off;
 	
-	for(int i = 0; i < me->channel_num; i++)
+	for(int i = 0; i < me->channel_num; i++) 
 		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t *)current_dma_ptr, me->buf_len);	
 
 	return 0;
