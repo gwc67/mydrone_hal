@@ -58,10 +58,13 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 		ano_printf(ANO_HANDEL, "active", par_data);
 	} else if (par_id == POS_XY_KI) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_MAGENTA, 4, 100, GPIO_BLINK_PRIO_HIGH);
+		led_blinky_start(g_buzzer, 2, 300, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == POS_XY_KD) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_RED, 4, 100, GPIO_BLINK_PRIO_HIGH);
+		led_blinky_start(g_buzzer, 2, 100, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == CAM_XY_KP) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_GREEN, 4, 100, GPIO_BLINK_PRIO_HIGH);
+		led_blinky_start(g_buzzer, 4, 200, GPIO_BLINK_PRIO_LOW);
 	} else if (par_id == CAM_XY_KI) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_BLUE, 4, 100, GPIO_BLINK_PRIO_HIGH);
 	} else if (par_id == CAM_XY_KD) {

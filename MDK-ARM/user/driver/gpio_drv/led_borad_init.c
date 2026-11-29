@@ -17,10 +17,12 @@ static const uint16_t channels[4] = {
 static struct led_gpio s_led_blue;
 static struct led_gpio s_led_green;
 static struct led_gpio s_led_red;
+static struct led_gpio buzzer;
 
-struct led_base *g_led_blue_test;
-struct led_base *g_led_green_test;
-struct led_base *g_led_red_test;
+struct led_base *g_led_blue;
+struct led_base *g_led_green;
+struct led_base *g_led_red;
+struct led_base *g_buzzer;
 
 
 
@@ -35,17 +37,21 @@ void led_board_init(void)
 	if(ret != 0)
 		return;	
 
-	ret = led_gpio_init(&s_led_blue,LED_B_GPIO_Port,LED_B_Pin,GPIO_PIN_SET,"led_blue");
-    	g_led_blue_test = &s_led_blue.base;
+	ret = led_gpio_init(&s_led_blue, LED_B_GPIO_Port, LED_B_Pin, GPIO_PIN_SET, "led_blue");
+    	g_led_blue = &s_led_blue.base;
 	if(ret != 0)
 		return;
-	ret = led_gpio_init(&s_led_green,LED_G_GPIO_Port,LED_G_Pin,GPIO_PIN_SET,"led_white");
-	g_led_green_test = &s_led_green.base;
+	ret = led_gpio_init(&s_led_green, LED_G_GPIO_Port, LED_G_Pin, GPIO_PIN_SET, "led_white");
+	g_led_green = &s_led_green.base;
 	if(ret != 0)
 		return;
 
-	ret = led_gpio_init(&s_led_red,LED_R_GPIO_Port,LED_R_Pin,GPIO_PIN_SET,"led_red");
-	g_led_red_test = &s_led_red.base;
+	ret = led_gpio_init(&s_led_red, LED_R_GPIO_Port, LED_R_Pin, GPIO_PIN_SET, "led_red");
+	g_led_red = &s_led_red.base;
+	if(ret != 0)
+		return;
+	ret = led_gpio_init(&buzzer, GPIOB, GPIO_PIN_9, GPIO_PIN_SET, "buzzer");
+	g_buzzer = &buzzer.base;
 	if(ret != 0)
 		return;
 		

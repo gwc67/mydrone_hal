@@ -11,7 +11,7 @@
 struct blinky_task {
 	struct led_base* base ;
 	TimerHandle_t blink_timer;
-	enum gpio_blink_prio blink_priority;    
+	enum led_blinky_prio blink_priority;    
 	uint16_t blink_interval_ms;     /* 翻转间隔*/
 	uint8_t blink_remainings;
 	bool is_used;
@@ -60,13 +60,13 @@ static void blinky_work_handler(TimerHandle_t xTimer)
 		led_toggle(me->base);
 		xTimerReset(xTimer,0);
 	} else if (me->blink_remainings == 0 ){
-		led_set_active(g_led_ws2812, false);
+		led_set_active(me->base, false);
 	}
 }
 
 //
 int led_blinky_start(struct led_base *base, uint8_t times,
-		uint16_t interval_ms, enum gpio_blink_prio priority)
+		uint16_t interval_ms, enum led_blinky_prio priority)
 {
 
 	if (!base || times == 0 || interval_ms == 0)
@@ -149,6 +149,7 @@ int led_blink_bind(struct led_base *led, const char* name)
 void led_blinky_init(void)
 {
 	led_blink_bind(g_led_ws2812, "ws2812_blinky");
+	led_blink_bind(g_buzzer, "buzzer_blinky");
 }
 
 DRIVER_INIT_2(led_blinky_init);

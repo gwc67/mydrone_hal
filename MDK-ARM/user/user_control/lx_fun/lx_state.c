@@ -7,6 +7,7 @@
 #include "mesc.h"
 #include "lx_sensor.h"
 #include "ano.h"
+#include "led_blinky.h"
 
 struct sticks_state {
 	bool stick_mit_pos;  // 摇杆中位标志
@@ -229,6 +230,14 @@ int sbus_channel_callback_test(enum sbus_channel_id ch, enum sbus_switch_pos pos
 			ano_printf(g_com_ano, "SWD_STATE_IS_MID", pos);
 		} else if (pos == SBUS_SW_POS_LOW) {
 			ano_printf(g_com_ano, "SWD_STATE_IS_LOW", pos);
+		}
+	}  else if (ch == SBUS_CH_VRA) {
+		if (pos == SBUS_SW_POS_HIGH) {
+			led_blinky_start(g_buzzer, 2, 100, GPIO_BLINK_PRIO_LOW);
+		} else if (pos == SBUS_SW_POS_MID) {
+			led_set_active(g_buzzer, true);
+		} else if (pos == SBUS_SW_POS_LOW) {
+			led_set_active(g_buzzer, false);
 		}
 	} 
 
