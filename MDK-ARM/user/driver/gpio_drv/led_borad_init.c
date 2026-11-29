@@ -18,11 +18,13 @@ static struct led_gpio s_led_blue;
 static struct led_gpio s_led_green;
 static struct led_gpio s_led_red;
 static struct led_gpio buzzer;
+static struct led_gpio lazzer;
 
 struct led_base *g_led_blue;
 struct led_base *g_led_green;
 struct led_base *g_led_red;
 struct led_base *g_buzzer;
+struct led_base *g_lazzer;
 
 
 
@@ -52,6 +54,11 @@ void led_board_init(void)
 		return;
 	ret = led_gpio_init(&buzzer, GPIOB, GPIO_PIN_9, GPIO_PIN_SET, "buzzer");
 	g_buzzer = &buzzer.base;
+	if(ret != 0)
+		return;
+
+	ret = led_gpio_init(&lazzer, Lazer_GPIO_Port, Lazer_Pin, GPIO_PIN_SET, "lazzer");
+	g_lazzer = &lazzer.base;
 	if(ret != 0)
 		return;
 		
