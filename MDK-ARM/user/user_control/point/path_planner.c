@@ -59,11 +59,6 @@ static inline bool is_nofly_zone_horizontal(void)
 
 
 /* 0 : 是正常航点 1：是禁飞区 */
-
-
-
-
-
 void path_planner_set_nofly_zone(uint8_t x1, uint8_t y1,
 				uint8_t x2, uint8_t y2,
 				uint8_t x3, uint8_t y3 )
@@ -106,8 +101,13 @@ static void bfs_get_route(uint8_t start_row_grid, uint8_t start_col_grid,
 	len++;
 
 	// 正序写入飞行路径队列  /* 改这里就可以进行是否需要start点 */
-	for (int i = len - 2; i >= 0; i--)
-		flight_path_point_add(path_buf[i][0], path_buf[i][1]);  // (x,y) 逻辑坐标
+	for (int i = len - 2; i >= 0; i--) {
+		struct flight_path tmp = {
+			.x = path_buf[i][0],
+			.y = path_buf[i][1],
+		};
+		flight_put(&tmp);
+	}
 }
 
 
@@ -201,9 +201,9 @@ void test_bfc(void)
 
 	uint16_t count = 0;
 	
-	while (!flight_path_point_empty()) {
+	while (!flight_empty()) {
 		struct flight_path path;
-		flight_path_point_get(&path);
+		flight_get(&path);
 
 		count++;
 		ano_printf(g_com_ano, "count:", count);
@@ -214,10 +214,3 @@ void test_bfc(void)
 	
 
 }
-
-
-
-
-
-
-
