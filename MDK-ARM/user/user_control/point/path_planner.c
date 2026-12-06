@@ -30,7 +30,7 @@ static uint8_t path_buf[ROW_MAX * COL_MAX][2];
 
 
 DEFINE_RINGQ(queue, struct flight_path, 32);
-
+DEFINE_RINGQ(flight, struct flight_path, 100);
 
 static inline bool is_nofly_zone_horizontal(void)
 {
@@ -57,30 +57,6 @@ static inline bool is_nofly_zone_horizontal(void)
 	return width >= height;
 }
 
-
-void bfs(const uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][COL_MAX], uint8_t x, uint8_t y)
-{
-	
-	flight_path_point_add(x, y);
-	visited[x][y] = true;
-	while(!flight_path_point_empty()) {
-		struct flight_path cur_point;
-		flight_path_point_get(&cur_point);
-
-		for (int i = 0; i < 4; i++) {
-			int next_x = cur_point.x + dir[i][0];
-			int next_y = cur_point.y + dir[i][1];
-			if (next_x < 0 || next_x >= ROW_MAX || next_y < 0 || next_y >= COL_MAX) 
-				continue;
-			
-			if(!visited[next_x][next_y] && grid[next_x][next_y] == 1) {
-				flight_path_point_add(next_x, next_y);
-				visited[next_x][next_y] = true;
-			}
-		}
-		
-	}
-}
 
 /* 0 : 是正常航点 1：是禁飞区 */
 
@@ -156,50 +132,37 @@ static bool bfs_shortest_path(const uint8_t grid[ROW_MAX][COL_MAX], bool visited
 	/* 广度优先算法 这里需要对原始grid列进行探索 */
 	queue_reset();
 
-	struct flight_path path_grid = {
+	struct flight_path cur = {
 		.x = start_col_grid,
 		.y = start_row_grid,
 	};
 
-	queue_put(&path_grid);
-	// flight_path_point_add(start_col_grid, start_row_grid); /* 列是x，行是y */
+	queue_put(&cur);
 	visited[start_row_grid][start_col_grid] = true;
-
 	parent[start_row_grid][start_col_grid] = -2;
-	bool found = false;
 
-	while (!flight_path_point_empty()) {
-		struct flight_path cur;
-		flight_path_point_get(&cur);
-
-		if (cur.x == exit_col_grid && cur.y == exit_row_grid) {
-			found = true;
+	while (!queue_empty()) {
+		queue_get(&cur);
+		if (cur.x == exit_col_grid && cur.y == exit_row_grid)
 			break;
-		}
-
 		for (int i = 0; i < 4; i++) {
 			int8_t next_x = cur.x + dir[i][0];
 			int8_t next_y = cur.y + dir[i][1];
-
 			if (next_x < 0 || next_x >= COL_MAX || next_y < 0 || next_y >= ROW_MAX)
 				continue;
 			if (parent[next_y][next_x] == -1 && grid[next_y][next_x] == 1 && visited[next_y][next_x] == false)  {
 				parent[next_y][next_x] = cur.y * COL_MAX + cur.x;   // 对这个进行 % COL则获取y 坐标， 进行/ COL 获取x 坐标
-				flight_path_point_add(next_x, next_y);
+				struct flight_path next = {
+					.x = next_x,
+					.y = next_y,
+				};
+				queue_put(&next);
 				visited[next_y][next_x] = true;
 			}
-			
-			
 		}
-	}
+	} 
 
-	if (!found) 
-		return false;
-	
-	
-	flight_path_point_reset();
 	bfs_get_route(start_row_grid, start_col_grid, exit_row_grid, exit_col_grid);
-
 	return true;
 
 }	
