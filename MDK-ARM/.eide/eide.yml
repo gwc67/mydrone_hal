@@ -122,6 +122,7 @@ targets:
         - user/user_control/menu
         - user/user_control/data_monitor
         - user/user_control/mydrone_hal_simulink/mydrone_hal_simulink_ert_rtw
+        - user/user_control/point
       libList: []
     excludeList: []
     settings:

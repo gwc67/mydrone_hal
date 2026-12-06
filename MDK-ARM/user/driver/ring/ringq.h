@@ -3,6 +3,7 @@
 
 #include "ring_buffer.h"
 #include "mesc.h"
+#include "driver_registry.h"
 struct sys_ringq {
 	/** @cond INTERNAL_HIDDEN */
 	struct ring_buf rb;
@@ -79,5 +80,35 @@ static inline int sys_ringq_peek(struct sys_ringq *ringq, void *data)
 {
 	return ring_buf_peek(&ringq->rb, (uint8_t *)data, ringq->item_size) == 0 ? -ENODATA : 0;
 }
+
+
+
+#include <stdbool.h>
+#include <stdint.h>
+#include "ringq.h"
+#include "driver_registry.h"
+
+#define DEFINE_RINGQ(name, type, capacity)                                  \
+    static uint8_t name##_buffer[sizeof(type) * (capacity)];                \
+    static struct sys_ringq name##_queue;                                   \
+                                                                            \
+    static void name##_init(void) {                                         \
+        sys_ringq_init(&name##_queue, name##_buffer,                        \
+                       ARRAY_SIZE(name##_buffer), sizeof(type));            \
+    }                                                                       \
+    DRIVER_INIT_1(name##_init);                                             \
+                                                                            \
+    static inline int name##_put(const type *item) {                        \
+        return sys_ringq_put(&name##_queue, item);                          \
+    }                                                                       \
+    static inline int name##_get(type *item) {                              \
+        return sys_ringq_get(&name##_queue, item);                          \
+    }                                                                       \
+    static inline bool name##_empty(void) {                                 \
+        return sys_ringq_empty(&name##_queue);                              \
+    }                                                                       \
+    static inline void name##_reset(void) {                                 \
+        sys_ringq_reset(&name##_queue);                                     \
+    }
 
 #endif

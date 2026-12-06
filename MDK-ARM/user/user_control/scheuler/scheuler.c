@@ -12,7 +12,7 @@
 #include "event.h"
 #include "double_tree.h"
 #include "ano.h"
-#include "gpio_drv.h"
+#include "led_blinky.h"
 #include "timer_drv/timer_drv.h"
 #include "ano_device_lx.h"
 #include "oled\oled_driver.h"
@@ -147,7 +147,6 @@ void task_1ms(void *argument)
 
 }
 
-
 void task_10ms(void *argument)
 {
 	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
@@ -157,12 +156,12 @@ void task_10ms(void *argument)
 		lx_fusion_task();
 		rt_tar_task();
 		sbus_sample();
-		
 
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
   	}
 }
 
+void test_bfc(void);
 
 void task_100ms(void *argument)
 {

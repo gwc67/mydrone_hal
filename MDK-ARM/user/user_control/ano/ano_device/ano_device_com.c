@@ -9,6 +9,8 @@
 #include "ano_device_jesnano.h"
 #include "lx_fun.h"
 #include "led_blinky.h"
+#include "point.h"
+#include "path_planner.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -40,7 +42,6 @@
 #define CAM_XY_KI 		0x08
 #define CAM_XY_KD 		0x09
 
-
 static void par_set_param(uint8_t par_id, uint32_t par_data)
 {
 	float par_data_f = par_data * 0.001f; 
@@ -59,16 +60,24 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	} else if (par_id == POS_XY_KI) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_MAGENTA, 4, 100, GPIO_BLINK_PRIO_HIGH);
 		led_blinky_start(g_lazzer, 2, 300, GPIO_BLINK_PRIO_LOW);
+		add_point(par_data, par_data, par_data);
 	} else if (par_id == POS_XY_KD) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_RED, 4, 100, GPIO_BLINK_PRIO_HIGH);
 		led_blinky_start(g_lazzer, 2, 100, GPIO_BLINK_PRIO_LOW);
+		add_point(par_data, par_data, par_data);
 	} else if (par_id == CAM_XY_KP) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_GREEN, 4, 100, GPIO_BLINK_PRIO_HIGH);
 		led_blinky_start(g_lazzer, 4, 200, GPIO_BLINK_PRIO_LOW);
+		add_point(par_data, par_data, par_data);
 	} else if (par_id == CAM_XY_KI) {
 		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_BLUE, 4, 100, GPIO_BLINK_PRIO_HIGH);
+		struct point point_test;
+		get_point(&point_test);
+		ano_printf(ANO_HANDEL, "x", point_test.x);
+		ano_printf(ANO_HANDEL, "y", point_test.y);
+		ano_printf(ANO_HANDEL, "z", point_test.z);
 	} else if (par_id == CAM_XY_KD) {
-		
+		test_bfc();
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {
