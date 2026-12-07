@@ -163,6 +163,9 @@ void task_10ms(void *argument)
 
 void test_bfc(void);
 
+extern bool test_point;
+
+
 void task_100ms(void *argument)
 {
 	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
@@ -171,6 +174,12 @@ void task_100ms(void *argument)
 
 	for (;;) {
 		bat_sample();
+
+		if (test_point == true) {
+			test_point = false;
+			test_bfc();
+		}
+		
 		fc_state_switch_task();
 		data_monitor_update_all();
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(100));

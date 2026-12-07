@@ -10,7 +10,7 @@
 /* ============= 电脑串口 ============== */
 static struct uart_device debug_uart;
 static uint8_t com_ring_rx[RING_RX_LEN];
-static uint8_t com_ring_tx[RING_TX_LEN];
+static uint8_t com_ring_tx[4096];
 static uint8_t com_tx_it[TX_LEN];
 static uint8_t com_rx_it[RX_LEN];
 

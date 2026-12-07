@@ -30,31 +30,13 @@ static uint8_t path_buf[ROW_MAX * COL_MAX][2];
 
 
 DEFINE_RINGQ(queue, struct flight_path, 32);
-DEFINE_RINGQ(flight, struct flight_path, 100);
+DEFINE_RINGQ(flight, struct flight_path, 200);
 
 static inline bool is_nofly_zone_horizontal(void)
 {
-
-	uint8_t col_min = nofly_zone[0][1];
-	uint8_t col_max = nofly_zone[0][1];
-	uint8_t row_min = nofly_zone[0][0];
-	uint8_t row_max = nofly_zone[0][0];
-
-	for (int i = 1; i < 3; i++) { // 从1开始，0已用于初始化
-		if (nofly_zone[i][1] > col_max) 
-			col_max = nofly_zone[i][1];
-		if (nofly_zone[i][1] < col_min) 
-			col_min = nofly_zone[i][1];
-		if (nofly_zone[i][0] > row_max) 
-			row_max = nofly_zone[i][0];
-		if (nofly_zone[i][0] < row_min) 
-			row_min = nofly_zone[i][0];
-	}
-
-	uint8_t width  = col_max - col_min + 1;
-	uint8_t height = row_max - row_min + 1; 
-
-	return width >= height;
+	uint8_t width = SAME(nofly_zone[0][0], nofly_zone[1][0], nofly_zone[2][0]);
+	uint8_t height = SAME(nofly_zone[0][1], nofly_zone[1][1], nofly_zone[2][1]);
+	return (width > height);
 }
 
 
@@ -112,7 +94,7 @@ static void bfs_get_route(uint8_t start_row_grid, uint8_t start_col_grid,
 
 
 
-static bool bfs_shortest_path(const uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][COL_MAX], 
+static bool bfs_shortest_path(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][COL_MAX], 
 				uint8_t start_row, uint8_t start_col, 
 				uint8_t exit_row, uint8_t exit_col)
 {
@@ -170,6 +152,104 @@ static bool bfs_shortest_path(const uint8_t grid[ROW_MAX][COL_MAX], bool visited
 
 /* 数组的起点在右上角，我认为的起点在左下角 */
 
+static bool visited_tmp[ROW_MAX][COL_MAX];
+
+void full_coverage_scan(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][COL_MAX]) {
+    bool horizon = is_nofly_zone_horizontal();
+    struct flight_path point_path;
+
+    if (horizon) {
+		for (int i = ROW_MAX - 1; i >= 0; i--) {
+		
+			bool left_to_right = ((ROW_MAX - 1 - i) % 2 == 0);
+			
+			int j_start = left_to_right ? 0 : COL_MAX - 1;
+			int j_end   = left_to_right ? COL_MAX : -1;
+			int j_step  = left_to_right ? 1 : -1;
+
+			for (int j = j_start; j != j_end; j += j_step) {
+				
+				// 1. 如果是可飞点(1)且未访问，直接加入路径
+				if (grid[i][j] == 1 && !visited[i][j]) {
+					point_path.x = COL_TO_LOGIC_X(j);
+					point_path.y = ROW_TO_LOGIC_Y(i);
+					flight_put(&point_path);
+					visited[i][j] = true;
+					
+				} else if (grid[i][j] == 0) {
+					bool find = false;
+					memset(visited_tmp, 0, sizeof(visited_tmp)); // 重置临时访问表
+				
+					// 向当前行进方向寻找下一个 1
+					for (int k = j + j_step; k != j_end; k += j_step) {
+						if (grid[i][k] == 1 && !visited[i][k]) {
+							bfs_shortest_path(grid, visited_tmp, 
+									ROW_TO_LOGIC_Y(i), COL_TO_LOGIC_X(j - j_step), 
+									ROW_TO_LOGIC_Y(i), COL_TO_LOGIC_X(k));
+							visited[i][k] = true;
+							j = k; // 关键：外层 j 直接跳到 k，避免重复扫描
+							find = true;
+							break;
+						}
+					}
+					if (!find && (i - 1 >= 0)) { // 防止越界！
+						int next_j = left_to_right ? (COL_MAX - 1) : 0;
+						bfs_shortest_path(grid, visited_tmp, 
+								ROW_TO_LOGIC_Y(i), COL_TO_LOGIC_X(j - j_step), 
+								ROW_TO_LOGIC_Y(i - 1), COL_TO_LOGIC_X(next_j));
+						visited[i-1][next_j] = true;
+					}
+				}
+			}
+		}
+	} else {
+		for (int j = 0; j < COL_MAX ; j++) {
+
+			bool bottom_to_top = ((COL_MAX - 1 - j) % 2 == 0);
+			
+			int i_start = bottom_to_top ? ROW_MAX - 1 : 0;
+			int i_end   = bottom_to_top ? -1 : ROW_MAX;
+			int i_step  = bottom_to_top ? -1 : 1;
+
+			for (int i = i_start; i != i_end; i += i_step) {
+				
+				// 1. 如果是可飞点(1)且未访问，直接加入路径
+				if (grid[i][j] == 1 && !visited[i][j]) {
+					point_path.x = COL_TO_LOGIC_X(j);
+					point_path.y = ROW_TO_LOGIC_Y(i);
+					flight_put(&point_path);
+					visited[i][j] = true;
+				
+				} else if (grid[i][j] == 0) {
+					bool find = false;
+					memset(visited_tmp, 0, sizeof(visited_tmp)); // 重置临时访问表
+					
+					// 向当前列行进方向寻找下一个 1
+					for (int k = i + i_step; k != i_end; k += i_step) {
+						if (grid[k][j] == 1 && !visited[k][j]) {
+							bfs_shortest_path(grid, visited_tmp, 
+								ROW_TO_LOGIC_Y(i - i_step), COL_TO_LOGIC_X(j), 
+								ROW_TO_LOGIC_Y(k), COL_TO_LOGIC_X(j));
+							visited[k][j] = true;
+							i = k; // 关键：外层 i 直接跳到 k，避免重复扫描
+							find = true;
+							break;
+						}
+					}
+
+					if (!find && (j - 1 >= 0)) { // 防止越界！
+						int next_i = bottom_to_top ? (ROW_MAX - 1) : 0;
+						bfs_shortest_path(grid, visited_tmp, 
+							ROW_TO_LOGIC_Y(i - i_step), COL_TO_LOGIC_X(j), 
+							ROW_TO_LOGIC_Y(next_i), COL_TO_LOGIC_X(j - 1));
+						visited[next_i][j - 1] = true;
+					}
+				}
+			}
+		}
+	}
+}
+
 void test_bfc(void) 
 {
 	
@@ -180,24 +260,32 @@ void test_bfc(void)
 
     	memset(visited, 0, sizeof(visited));
 
-	grid[7][1] = 0;
-	grid[7][2] = 0;
-	grid[7][3] = 0;
+	grid[5][0] = 0;
+	grid[6][0] = 0;
+	grid[7][0] = 0;
 		
+	nofly_zone[0][0] = 5;
+	nofly_zone[1][0] = 6;
+	nofly_zone[2][0] = 7;
+	nofly_zone[0][1] = 0;
+	nofly_zone[1][1] = 0;
+	nofly_zone[2][1] = 0;
+
 
 	/* 
+		1 1 1 1 1 1 1			
 		1 1 1 1 1 1 1
 		1 1 1 1 1 1 1
 		1 1 1 1 1 1 1
 		1 1 1 1 1 1 1
-		1 1 1 1 1 1 1
-		1 1 1 1 1 1 1
-		1 1 1 e 1 1 1
-		1 0 0 0 1 1 1
+		1 0 1 1 1 1 1
+		1 0 1 1 1 1 1
+		1 0 1 1 1 1 1
 		s 1 1 1 1 1 1
-	*/
-	
-	bfs_shortest_path(grid, visited, 0, 0, 2, 3);
+	*/	
+	// bfs_shortest_path(grid, visited, 0, 0, 2, 3);
+
+	full_coverage_scan(grid, visited);
 
 	uint16_t count = 0;
 	

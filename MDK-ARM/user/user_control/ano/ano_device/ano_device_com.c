@@ -42,6 +42,9 @@
 #define CAM_XY_KI 		0x08
 #define CAM_XY_KD 		0x09
 
+bool test_point = false;
+
+
 static void par_set_param(uint8_t par_id, uint32_t par_data)
 {
 	float par_data_f = par_data * 0.001f; 
@@ -77,7 +80,8 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 		ano_printf(ANO_HANDEL, "y", point_test.y);
 		ano_printf(ANO_HANDEL, "z", point_test.z);
 	} else if (par_id == CAM_XY_KD) {
-		test_bfc();
+		// test_bfc();
+		test_point = true;
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {

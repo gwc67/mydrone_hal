@@ -60,6 +60,12 @@ static inline uint8_t edge_has_changed(struct edge_detector *e) {
 })
 
 
+/* 正确版本：统计相等值的个数 */
+#define SAME(a, b, c) \
+    ((a) == (b) && (b) == (c)) ? 3 : \
+    ((a) == (b) || (b) == (c) || (a) == (c)) ? 2 : 0
+
+
 #define ZERO_OR_COMPILE_ERROR(cond) ((int)sizeof(char[1 - (2 * !(cond))]) - 1)
 
 #define IS_ARRAY(array)                                                                            \
