@@ -147,6 +147,21 @@ void task_1ms(void *argument)
 
 }
 
+
+void simulink_sample(void)
+{
+	struct radar_qua qua;
+	jesnano_get_qua(&qua);
+	mydrone_hal_simulink_U.qw = qua.qw_x10000 * 0.0001f;
+	mydrone_hal_simulink_U.qx = qua.qx_x10000 * 0.0001f;
+	mydrone_hal_simulink_U.qy = qua.qy_x10000 * 0.0001f;
+	mydrone_hal_simulink_U.qz = qua.qz_x10000 * 0.0001f;
+
+
+	
+	
+}
+
 void task_10ms(void *argument)
 {
 	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
@@ -161,10 +176,6 @@ void task_10ms(void *argument)
   	}
 }
 
-void test_bfc(void);
-
-extern bool test_point;
-
 
 void task_100ms(void *argument)
 {
@@ -174,11 +185,6 @@ void task_100ms(void *argument)
 
 	for (;;) {
 		bat_sample();
-
-		if (test_point == true) {
-			test_point = false;
-			test_bfc();
-		}
 		
 		fc_state_switch_task();
 		data_monitor_update_all();

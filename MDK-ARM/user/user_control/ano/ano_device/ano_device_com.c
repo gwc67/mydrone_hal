@@ -11,6 +11,7 @@
 #include "led_blinky.h"
 #include "point.h"
 #include "path_planner.h"
+#include "mydrone_hal_simulink.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -41,6 +42,10 @@
 #define CAM_XY_KP 		0x07
 #define CAM_XY_KI 		0x08
 #define CAM_XY_KD 		0x09
+
+#define TARGET_POS1		0x10
+#define TARGET_POS2		0x11
+#define TARGET_POS3		0x12
 
 bool test_point = false;
 
@@ -81,7 +86,9 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 		ano_printf(ANO_HANDEL, "z", point_test.z);
 	} else if (par_id == CAM_XY_KD) {
 		// test_bfc();
-		test_point = true;
+		
+	} else if (par_id == TARGET_POS1) {
+		
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {
