@@ -5,7 +5,7 @@
  *
  * Model version                  : 1.44
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 11 17:42:22 2026
+ * C/C++ source code generated on : Fri Dec 11 17:57:17 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -147,7 +147,7 @@ typedef struct {
   real32_T fused_velx;                 /* '<Root>/fused_velx' */
   real32_T fused_vely;                 /* '<Root>/fused_vely' */
   real32_T b;                          /* '<Root>/b' */
-  real32_T body_vel[2];                /* '<Root>/body_vel' */
+  int16_T body_vel[2];                 /* '<Root>/body_vel' */
   real32_T world_vel_z;                /* '<Root>/world_vel_z' */
 } ExtY_mydrone_hal_simulink_T;
 

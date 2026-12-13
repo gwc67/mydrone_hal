@@ -5,6 +5,7 @@
 #include "data_monitor.h"
 #include "ano_device_anoof.h"
 #include "ano_device_jesnano.h"
+#include "mydrone_hal_simulink.h"
 
 void sbus_draw(void)
 {
@@ -78,4 +79,33 @@ void radar_draw_pos(void)
 	oled_print_int(0,24, "y:", position.y_s, NULL, OLED_6X8);
 	oled_print_int(0,32, "z:", position.z_s, NULL, OLED_6X8);
 	oled_print_int(0,48, "freq:", data_monitor_get_freq(DATA_MONITOR_RADAR_POS), NULL, OLED_6X8);
+}
+
+void radar_draw_qua(void)
+{
+	struct radar_qua qua;
+	jesnano_get_qua(&qua);
+
+	float q0 = qua.qw_x10000 * 0.0001f;
+	float q1 = qua.qx_x10000 * 0.0001f;
+	float q2 = qua.qy_x10000 * 0.0001f;
+	float q3 = qua.qz_x10000 * 0.0001f;
+
+	float yaw = atan2f(2*(q0*q3 + q1 * q2), 1 - 2*(q2*q2 + q3*q3));
+	
+	oled_print_int(0, 16, "q0:", qua.qw_x10000, NULL, OLED_6X8);
+	oled_print_int(0, 24, "q1:", qua.qx_x10000, NULL, OLED_6X8);
+	oled_print_int(0, 32, "q2:", qua.qy_x10000, NULL, OLED_6X8);
+	oled_print_int(0, 40, "q3:", qua.qz_x10000, NULL, OLED_6X8);
+	oled_print_float(0, 48, "yaw:", yaw, 2, NULL, OLED_6X8);
+	oled_print_float(0, 56, "v_v:", vel[0], 3, NULL, OLED_6X8);
+
+	oled_print_float(64, 16, "w_vx:", world_vel[0], 3, NULL, OLED_6X8);
+	oled_print_float(64, 24, "w_vy:", world_vel[1], 3, NULL, OLED_6X8);
+	oled_print_int(64, 32, "b_vx", mydrone_hal_simulink_Y.body_vel[0], NULL, OLED_6X8);
+	oled_print_int(64, 40, "b_vy", mydrone_hal_simulink_Y.body_vel[1], NULL, OLED_6X8);
+	oled_print_float(64, 48, "theta:", theta_1, 3, NULL, OLED_6X8);
+	oled_print_float(64, 56, "v_p:", vel[1], 3, NULL, OLED_6X8);
+
+	
 }

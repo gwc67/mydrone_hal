@@ -43,9 +43,9 @@
 #define CAM_XY_KI 		0x08
 #define CAM_XY_KD 		0x09
 
-#define TARGET_POS1		0x10
-#define TARGET_POS2		0x11
-#define TARGET_POS3		0x12
+#define TARGET_POS1		0x0A
+#define TARGET_POS2		0x0B
+#define TARGET_POS3		0x0C
 
 bool test_point = false;
 
@@ -88,7 +88,14 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 		// test_bfc();
 		
 	} else if (par_id == TARGET_POS1) {
-		
+		mydrone_hal_simulink_U.target_x = 30;
+		mydrone_hal_simulink_U.target_y = 52;
+	} else if (par_id == TARGET_POS2) {
+		mydrone_hal_simulink_U.target_x = 30;
+		mydrone_hal_simulink_U.target_y = 30;
+	} else if (par_id == TARGET_POS3) {
+		mydrone_hal_simulink_U.target_x = 52;
+		mydrone_hal_simulink_U.target_y = 30;
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {
@@ -148,8 +155,8 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case ANO_QUA_TX: {
-		struct lx_qua snap;
-		lx_get_qua(&snap);
+		struct radar_qua snap;
+		jesnano_get_qua(&snap);
 		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
 		*cnt_ptr += sizeof(snap);
 	}
@@ -203,6 +210,19 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		memcpy(data + *cnt_ptr,&pos,sizeof(pos));
 		*cnt_ptr += sizeof(pos);
 
+		memcpy(data + *cnt_ptr, &mydrone_hal_simulink_U.target_x, 4);
+		*cnt_ptr += 4;
+		memcpy(data + *cnt_ptr, &mydrone_hal_simulink_U.target_y, 4);
+		*cnt_ptr += 4;
+		memcpy(data + *cnt_ptr, &mydrone_hal_simulink_U.target_z, 4);
+		*cnt_ptr += 4;
+
+		memcpy(data + *cnt_ptr, mydrone_hal_simulink_Y.body_vel, 4);
+		*cnt_ptr += 4;
+
+		memcpy(data + *cnt_ptr, mydrone_hal_simulink_Y.body_vel, 2);
+		*cnt_ptr += 2;
+		
 		uint32_t current_tick = xTaskGetTickCount();
 		memcpy(data +*cnt_ptr,&current_tick,4);
 		*cnt_ptr += 4;	

@@ -99,6 +99,8 @@ int led_blinky_start(struct led_base *base, uint8_t times,
 	me->blink_remainings = times * 2;
 	me->blink_interval_ms = interval_ms;
 	me->blink_priority = priority;
+
+	led_toggle(me->base);
 	
 	xTimerStart(me->blink_timer,0);
 

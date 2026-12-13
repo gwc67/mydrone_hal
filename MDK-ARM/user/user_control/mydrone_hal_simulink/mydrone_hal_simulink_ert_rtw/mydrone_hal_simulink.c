@@ -5,7 +5,7 @@
  *
  * Model version                  : 1.44
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 11 17:42:22 2026
+ * C/C++ source code generated on : Fri Dec 11 17:57:17 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -1433,17 +1433,46 @@ void mydrone_hal_simulink_step1(void)  /* Sample time: [0.01s, 0.0s] */
   Product3_idx_0 = 2.0F * mydrone_hal_simulink_U.qx * mydrone_hal_simulink_U.qy;
   Product3_idx_1 = 2.0F * mydrone_hal_simulink_U.qw * mydrone_hal_simulink_U.qz;
 
-  /* Outport: '<Root>/body_vel' incorporates:
-   *  Inport: '<Root>/In18'
+  /* DataTypeConversion: '<S1>/Data Type Conversion2' incorporates:
    *  Inport: '<Root>/In19'
    *  MATLAB Function: '<S1>/MATLAB Function2'
    */
-  mydrone_hal_simulink_Y.body_vel[0] = ((1.0F - mydrone_hal_simulink_U.qy *
-    mydrone_hal_simulink_U.qy * 2.0F) - error_idx_0) * world_vel[0] +
-    (Product3_idx_0 + Product3_idx_1) * world_vel[1];
-  mydrone_hal_simulink_Y.body_vel[1] = ((1.0F - mydrone_hal_simulink_U.qx *
+  scale = floorf(((1.0F - mydrone_hal_simulink_U.qy * mydrone_hal_simulink_U.qy *
+                   2.0F) - error_idx_0) * world_vel[0] + (Product3_idx_0 +
+    Product3_idx_1) * world_vel[1]);
+  if (rtIsNaNF(scale) || rtIsInfF(scale)) {
+    scale = 0.0F;
+  } else {
+    scale = fmodf(scale, 65536.0F);
+  }
+
+  /* Outport: '<Root>/body_vel' incorporates:
+   *  DataTypeConversion: '<S1>/Data Type Conversion2'
+   *  MATLAB Function: '<S1>/MATLAB Function2'
+   */
+  mydrone_hal_simulink_Y.body_vel[0] = (int16_T)(scale < 0.0F ? (int32_T)
+    (int16_T)-(int16_T)(uint16_T)-scale : (int32_T)(int16_T)(uint16_T)scale);
+
+  /* DataTypeConversion: '<S1>/Data Type Conversion2' incorporates:
+   *  Inport: '<Root>/In18'
+   *  MATLAB Function: '<S1>/MATLAB Function2'
+   */
+  error_idx_0 = floorf(((1.0F - mydrone_hal_simulink_U.qx *
     mydrone_hal_simulink_U.qx * 2.0F) - error_idx_0) * world_vel[1] +
-    (Product3_idx_0 - Product3_idx_1) * world_vel[0];
+                       (Product3_idx_0 - Product3_idx_1) * world_vel[0]);
+  if (rtIsNaNF(error_idx_0) || rtIsInfF(error_idx_0)) {
+    error_idx_0 = 0.0F;
+  } else {
+    error_idx_0 = fmodf(error_idx_0, 65536.0F);
+  }
+
+  /* Outport: '<Root>/body_vel' incorporates:
+   *  DataTypeConversion: '<S1>/Data Type Conversion2'
+   *  MATLAB Function: '<S1>/MATLAB Function2'
+   */
+  mydrone_hal_simulink_Y.body_vel[1] = (int16_T)(error_idx_0 < 0.0F ? (int32_T)
+    (int16_T)-(int16_T)(uint16_T)-error_idx_0 : (int32_T)(int16_T)(uint16_T)
+    error_idx_0);
 
   /* End of Outputs for SubSystem: '<Root>/10ms_task' */
 }
