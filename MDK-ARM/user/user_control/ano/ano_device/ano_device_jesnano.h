@@ -30,4 +30,8 @@ void jesnano_get_spd(struct radar_speed *out);
 void jesnano_get_pos(struct radar_pos *out);
 void jesnano_get_qua(struct radar_qua *out);
 
+const struct radar_pos *jesnano_get_pos_ptr(void);
+const struct radar_speed *jesnano_get_spd_ptr(void);
+const struct radar_qua *jesnano_get_qua_ptr(void);
+
 #endif /* _ANO_DEVICE_JESNANO__H */

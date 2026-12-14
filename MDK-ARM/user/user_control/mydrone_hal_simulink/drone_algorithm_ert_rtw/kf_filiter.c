@@ -1,0 +1,866 @@
+/*
+ * File: kf_filiter.c
+ *
+ * Code generated for Simulink model 'drone_algorithm'.
+ *
+ * Model version                  : 1.60
+ * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
+ * C/C++ source code generated on : Mon Dec 14 19:34:14 2026
+ *
+ * Target selection: ert.tlc
+ * Embedded hardware selection: ARM Compatible->ARM Cortex-M
+ * Code generation objectives: Unspecified
+ * Validation result: Not run
+ */
+
+#include "kf_filiter.h"
+#include "drone_algorithm_types.h"
+#include "rtwtypes.h"
+#include <string.h>
+#include <math.h>
+#include "rt_nonfinite.h"
+#include "drone_algorithm.h"
+
+/* Named constants for Chart: '<S2>/vel_sensor_task' */
+#define drone_IN_trust_both_radar_anoof ((uint8_T)4U)
+#define drone_algori_IN_only_anoof_task ((uint8_T)2U)
+#define drone_algori_IN_only_radar_task ((uint8_T)3U)
+#define drone_algorith_IN_both_no_trust ((uint8_T)1U)
+
+/* Forward declaration for local functions */
+static void drone_algorithm_mrdiv_h(real32_T A[8], const real32_T B[16]);
+
+/* Function for MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' */
+static void drone_algorithm_mrdiv_h(real32_T A[8], const real32_T B[16])
+{
+  int32_T d_j;
+  int32_T jAcol;
+  int32_T jBcol;
+  int32_T jj;
+  int32_T kBcol;
+  real32_T b_A[16];
+  real32_T smax;
+  int8_T ipiv[4];
+  memcpy(&b_A[0], &B[0], sizeof(real32_T) << 4U);
+  ipiv[0] = 1;
+  ipiv[1] = 2;
+  ipiv[2] = 3;
+  ipiv[3] = 4;
+  for (d_j = 0; d_j < 3; d_j++) {
+    int32_T jA;
+    jj = d_j * 5;
+    jAcol = 5 - d_j;
+    kBcol = 0;
+    smax = fabsf(b_A[jj]);
+    for (jBcol = 2; jBcol < jAcol; jBcol++) {
+      real32_T s;
+      s = fabsf(b_A[(jj + jBcol) - 1]);
+      if (s > smax) {
+        kBcol = jBcol - 1;
+        smax = s;
+      }
+    }
+
+    if (b_A[jj + kBcol] != 0.0F) {
+      if (kBcol != 0) {
+        jBcol = d_j + kBcol;
+        ipiv[d_j] = (int8_T)(jBcol + 1);
+        smax = b_A[d_j];
+        b_A[d_j] = b_A[jBcol];
+        b_A[jBcol] = smax;
+        smax = b_A[d_j + 4];
+        b_A[d_j + 4] = b_A[jBcol + 4];
+        b_A[jBcol + 4] = smax;
+        smax = b_A[d_j + 8];
+        b_A[d_j + 8] = b_A[jBcol + 8];
+        b_A[jBcol + 8] = smax;
+        smax = b_A[d_j + 12];
+        b_A[d_j + 12] = b_A[jBcol + 12];
+        b_A[jBcol + 12] = smax;
+      }
+
+      jAcol = (jj - d_j) + 4;
+      for (jBcol = jj + 2; jBcol <= jAcol; jBcol++) {
+        b_A[jBcol - 1] /= b_A[jj];
+      }
+    }
+
+    kBcol = 2 - d_j;
+    jA = jj + 6;
+    for (jBcol = 0; jBcol <= kBcol; jBcol++) {
+      smax = b_A[((jBcol << 2) + jj) + 4];
+      if (smax != 0.0F) {
+        int32_T c;
+        c = (jA - d_j) + 2;
+        for (jAcol = jA; jAcol <= c; jAcol++) {
+          b_A[jAcol - 1] += b_A[((jj + jAcol) - jA) + 1] * -smax;
+        }
+      }
+
+      jA += 4;
+    }
+  }
+
+  for (d_j = 0; d_j < 4; d_j++) {
+    jBcol = d_j << 1;
+    jAcol = d_j << 2;
+    for (jj = 0; jj < d_j; jj++) {
+      kBcol = jj << 1;
+      smax = b_A[jj + jAcol];
+      if (smax != 0.0F) {
+        A[jBcol] -= smax * A[kBcol];
+        A[jBcol + 1] -= A[kBcol + 1] * smax;
+      }
+    }
+
+    smax = 1.0F / b_A[d_j + jAcol];
+    A[jBcol] *= smax;
+    A[jBcol + 1] *= smax;
+  }
+
+  for (d_j = 3; d_j >= 0; d_j--) {
+    jBcol = d_j << 1;
+    jAcol = (d_j << 2) - 1;
+    for (jj = d_j + 2; jj < 5; jj++) {
+      kBcol = (jj - 1) << 1;
+      smax = b_A[jj + jAcol];
+      if (smax != 0.0F) {
+        A[jBcol] -= smax * A[kBcol];
+        A[jBcol + 1] -= A[kBcol + 1] * smax;
+      }
+    }
+  }
+
+  for (jj = 2; jj >= 0; jj--) {
+    int8_T ipiv_0;
+    ipiv_0 = ipiv[jj];
+    if (jj + 1 != ipiv_0) {
+      jBcol = jj << 1;
+      smax = A[jBcol];
+      d_j = (ipiv_0 - 1) << 1;
+      A[jBcol] = A[d_j];
+      A[d_j] = smax;
+      smax = A[jBcol + 1];
+      A[jBcol + 1] = A[d_j + 1];
+      A[d_j + 1] = smax;
+    }
+  }
+}
+
+/* System initialize for atomic system: '<Root>/kf_filiter' */
+void vel_fusion_task_Init(DW_vel_fusion_task_T *localDW)
+{
+  /* InitializeConditions for Delay: '<S27>/MemoryP' */
+  localDW->icLoad = true;
+
+  /* InitializeConditions for Delay: '<S27>/MemoryX' */
+  localDW->icLoad_a = true;
+}
+
+/* Output and update for atomic system: '<Root>/kf_filiter' */
+void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
+                     int16_T rty_fused_velx[2], B_vel_fusion_task_T *localB,
+                     DW_vel_fusion_task_T *localDW)
+{
+  int32_T i;
+  int32_T rtb_Add1_tmp;
+  int32_T rtb_Add_l_tmp;
+  int32_T rtb_Product3_tmp;
+  int32_T rtb_Product_n_tmp;
+  real32_T rtb_Add1[16];
+  real32_T rtb_MultiportSwitch[16];
+  real32_T rtb_Product3[16];
+  real32_T NRinv[8];
+  real32_T rtb_Add_a[8];
+  real32_T rtb_M[8];
+  real32_T rtb_Product2[8];
+  real32_T Abar[4];
+  real32_T Abar_0[4];
+  real32_T Abar_1[4];
+  real32_T rtb_M_0[4];
+  real32_T rtb_Product_h[4];
+  real32_T rtb_Z[4];
+  real32_T MemoryP_DSTATE;
+  real32_T MemoryX_DSTATE;
+  real32_T Product2_idx_0;
+  real32_T Product2_idx_1;
+  real32_T Product3_idx_0;
+  real32_T Product3_idx_1;
+  real32_T Q_Value;
+  real32_T rtb_Product3_0;
+  int8_T b_I[4];
+  boolean_T rtb_AND;
+  boolean_T rtb_NOT;
+  boolean_T tmp;
+  boolean_T tmp_0;
+
+  /* Logic: '<S2>/AND' */
+  rtb_AND = (rtu_anoof->of1_state && rtu_anoof->of_work_status);
+
+  /* Logic: '<S2>/NOT' */
+  rtb_NOT = !rtu_radar->vel_lost;
+
+  /* Chart: '<S2>/vel_sensor_task' */
+  if (localDW->is_active_c6_drone_algorithm == 0) {
+    localDW->is_active_c6_drone_algorithm = 1U;
+    localDW->is_c6_drone_algorithm = drone_IN_trust_both_radar_anoof;
+    localB->R_state = 1U;
+  } else {
+    switch (localDW->is_c6_drone_algorithm) {
+     case drone_algorith_IN_both_no_trust:
+      if (rtb_NOT && (!rtb_AND)) {
+        localDW->is_c6_drone_algorithm = drone_algori_IN_only_radar_task;
+      } else if (rtb_NOT && rtb_AND) {
+        localDW->is_c6_drone_algorithm = drone_IN_trust_both_radar_anoof;
+        localB->R_state = 1U;
+      } else if ((!rtb_NOT) && rtb_AND) {
+        localDW->is_c6_drone_algorithm = drone_algori_IN_only_anoof_task;
+      } else {
+        localB->R_state = 1U;
+      }
+      break;
+
+     case drone_algori_IN_only_anoof_task:
+      tmp = !rtb_AND;
+      if ((!rtb_NOT) && tmp) {
+        localDW->is_c6_drone_algorithm = drone_algorith_IN_both_no_trust;
+      } else if (rtb_NOT && tmp) {
+        localDW->is_c6_drone_algorithm = drone_algori_IN_only_radar_task;
+      } else if (rtb_NOT && rtb_AND) {
+        localDW->is_c6_drone_algorithm = drone_IN_trust_both_radar_anoof;
+        localB->R_state = 1U;
+      } else {
+        localB->R_state = 2U;
+      }
+      break;
+
+     case drone_algori_IN_only_radar_task:
+      tmp = !rtb_NOT;
+      if (tmp && (!rtb_AND)) {
+        localDW->is_c6_drone_algorithm = drone_algorith_IN_both_no_trust;
+      } else if (tmp && rtb_AND) {
+        localDW->is_c6_drone_algorithm = drone_algori_IN_only_anoof_task;
+      } else if (rtb_NOT && rtb_AND) {
+        localDW->is_c6_drone_algorithm = drone_IN_trust_both_radar_anoof;
+        localB->R_state = 1U;
+      } else {
+        localB->R_state = 0U;
+      }
+      break;
+
+     default:
+      /* case IN_trust_both_radar_anoof: */
+      tmp = !rtb_AND;
+      tmp_0 = !rtb_NOT;
+      if (tmp_0 && tmp) {
+        localDW->is_c6_drone_algorithm = drone_algorith_IN_both_no_trust;
+      } else if (rtb_NOT && tmp) {
+        localDW->is_c6_drone_algorithm = drone_algori_IN_only_radar_task;
+      } else if (tmp_0 && rtb_AND) {
+        localDW->is_c6_drone_algorithm = drone_algori_IN_only_anoof_task;
+      }
+      break;
+    }
+  }
+
+  /* End of Chart: '<S2>/vel_sensor_task' */
+
+  /* MultiPortSwitch: '<S2>/Multiport Switch' incorporates:
+   *  Constant: '<S2>/Constant3'
+   *  Constant: '<S2>/Constant4'
+   *  Constant: '<S2>/Constant5'
+   */
+  switch (localB->R_state) {
+   case 0:
+    memcpy(&rtb_MultiportSwitch[0], &drone_algorithm_ConstP.Constant4_Value[0],
+           sizeof(real32_T) << 4U);
+    break;
+
+   case 1:
+    memcpy(&rtb_MultiportSwitch[0], &drone_algorithm_ConstP.Constant3_Value[0],
+           sizeof(real32_T) << 4U);
+    break;
+
+   default:
+    memcpy(&rtb_MultiportSwitch[0], &drone_algorithm_ConstP.Constant5_Value[0],
+           sizeof(real32_T) << 4U);
+    break;
+  }
+
+  /* End of MultiPortSwitch: '<S2>/Multiport Switch' */
+
+  /* Outputs for Atomic SubSystem: '<S27>/ReducedQRN' */
+  /* Math: '<S49>/Transpose2' incorporates:
+   *  Constant: '<S27>/H'
+   *  Product: '<S49>/Product1'
+   */
+  for (i = 0; i < 4; i++) {
+    rtb_Product_n_tmp = i << 1;
+    NRinv[rtb_Product_n_tmp] = 0.0F;
+    NRinv[rtb_Product_n_tmp + 1] = 0.0F;
+  }
+
+  for (i = 0; i < 8; i++) {
+    rtb_Product3_0 = NRinv[i];
+    rtb_Product3[i] = rtb_Product3_0;
+    rtb_M[i] = rtb_Product3_0;
+  }
+
+  /* End of Math: '<S49>/Transpose2' */
+
+  /* Sum: '<S49>/Add' incorporates:
+   *  Constant: '<S27>/Q'
+   *  Product: '<S49>/Product1'
+   */
+  for (i = 0; i < 2; i++) {
+    /* Product: '<S49>/Product1' incorporates:
+     *  Constant: '<S27>/Q'
+     */
+    rtb_Product3_0 = drone_algorithm_ConstP.Q_Value[i + 2];
+    Q_Value = drone_algorithm_ConstP.Q_Value[i];
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 4; rtb_Product_n_tmp++) {
+      /* Product: '<S49>/Product1' */
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 1;
+      rtb_Add_a[i + rtb_Add_l_tmp] = rtb_M[rtb_Add_l_tmp + 1] * rtb_Product3_0 +
+        rtb_M[rtb_Add_l_tmp] * Q_Value;
+    }
+  }
+
+  /* End of Sum: '<S49>/Add' */
+  /* End of Outputs for SubSystem: '<S27>/ReducedQRN' */
+  for (i = 0; i < 8; i++) {
+    /* Outputs for Atomic SubSystem: '<S27>/ReducedQRN' */
+    /* Product: '<S49>/Product4' */
+    rtb_M[i] = rtb_Product3[i];
+
+    /* End of Outputs for SubSystem: '<S27>/ReducedQRN' */
+  }
+
+  /* Outputs for Atomic SubSystem: '<S27>/ReducedQRN' */
+  for (i = 0; i < 4; i++) {
+    /* Product: '<S49>/Product3' incorporates:
+     *  Sum: '<S49>/Add'
+     *  Sum: '<S49>/Add1'
+     */
+    rtb_Product3_0 = 0.0F;
+    Q_Value = 0.0F;
+    Product3_idx_0 = 0.0F;
+    Product3_idx_1 = 0.0F;
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 2; rtb_Product_n_tmp++) {
+      rtb_Product3_0 += rtb_Add_a[(i << 1) + rtb_Product_n_tmp] * 0.0F;
+      Q_Value = rtb_Product3_0;
+      Product3_idx_0 = rtb_Product3_0;
+      Product3_idx_1 = rtb_Product3_0;
+    }
+
+    rtb_Product_n_tmp = i << 2;
+    rtb_Product3[rtb_Product_n_tmp + 3] = Product3_idx_1;
+    rtb_Product3[rtb_Product_n_tmp + 2] = Product3_idx_0;
+    rtb_Product3[rtb_Product_n_tmp + 1] = Q_Value;
+    rtb_Product3[rtb_Product_n_tmp] = rtb_Product3_0;
+
+    /* End of Product: '<S49>/Product3' */
+
+    /* Product: '<S49>/Product4' incorporates:
+     *  Product: '<S49>/Product2'
+     */
+    rtb_Product3_tmp = i << 1;
+    rtb_Product3_0 = rtb_M[rtb_Product3_tmp + 1];
+    Q_Value = rtb_M[rtb_Product3_tmp];
+    for (rtb_Add_l_tmp = 0; rtb_Add_l_tmp < 4; rtb_Add_l_tmp++) {
+      /* Outputs for Atomic SubSystem: '<S27>/ScalarExpansionR' */
+      /* Sum: '<S49>/Add1' incorporates:
+       *  MATLAB Function: '<S54>/ScalarExpansion'
+       *  MultiPortSwitch: '<S2>/Multiport Switch'
+       */
+      rtb_Add1_tmp = rtb_Product_n_tmp + rtb_Add_l_tmp;
+      rtb_Add1[rtb_Add1_tmp] = (rtb_MultiportSwitch[(rtb_Add_l_tmp << 2) + i] +
+        rtb_MultiportSwitch[rtb_Add1_tmp]) / 2.0F + ((rtb_Product3_0 * 0.0F +
+        Q_Value * 0.0F) + rtb_Product3[rtb_Add1_tmp]);
+
+      /* End of Outputs for SubSystem: '<S27>/ScalarExpansionR' */
+    }
+
+    /* Product: '<S49>/Product2' incorporates:
+     *  Constant: '<S27>/G'
+     *  Product: '<S49>/Product4'
+     *  Sum: '<S49>/Add'
+     */
+    rtb_Product3_0 = rtb_Add_a[rtb_Product3_tmp];
+    Q_Value = rtb_Product3_0;
+    Product3_idx_0 = 0.0F * rtb_Product3_0;
+    rtb_Product3_0 = rtb_Add_a[rtb_Product3_tmp + 1];
+    rtb_Product2[rtb_Product3_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
+    rtb_Product2[rtb_Product3_tmp + 1] = Product3_idx_0 + rtb_Product3_0;
+  }
+
+  /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+  for (i = 0; i < 2; i++) {
+    /* Math: '<S49>/Transpose1' incorporates:
+     *  Constant: '<S27>/G'
+     *  MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ'
+     */
+    Product3_idx_0 = drone_algorithm_ConstP.pooled8[i];
+    Product3_idx_1 = drone_algorithm_ConstP.pooled8[i + 2];
+
+    /* Product: '<S49>/Product' incorporates:
+     *  Constant: '<S27>/G'
+     *  Constant: '<S27>/Q'
+     *  Math: '<S49>/Transpose1'
+     */
+    Q_Value = 0.1F * Product3_idx_0 + 0.0F * Product3_idx_1;
+    rtb_Product3_0 = 0.0F * Product3_idx_0 + 0.1F * Product3_idx_1;
+    rtb_Product_n_tmp = i << 1;
+    rtb_Product_h[rtb_Product_n_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
+    rtb_Product_h[rtb_Product_n_tmp + 1] = 0.0F * Q_Value + rtb_Product3_0;
+  }
+
+  /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+  /* End of Outputs for SubSystem: '<S27>/ReducedQRN' */
+
+  /* Delay: '<S27>/MemoryP' incorporates:
+   *  Constant: '<S27>/P0'
+   */
+  if (localDW->icLoad) {
+    localDW->MemoryP_DSTATE[0] = 10.0F;
+    localDW->MemoryP_DSTATE[1] = 0.0F;
+    localDW->MemoryP_DSTATE[2] = 0.0F;
+    localDW->MemoryP_DSTATE[3] = 10.0F;
+  }
+
+  /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+  /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' incorporates:
+   *  Constant: '<S27>/A'
+   *  Constant: '<S27>/C'
+   *  Delay: '<S27>/MemoryP'
+   *  Sum: '<S49>/Add1'
+   */
+  for (i = 0; i < 4; i++) {
+    rtb_Add_l_tmp = i << 1;
+    rtb_M[rtb_Add_l_tmp] = drone_algorithm_ConstP.C_Value[i];
+    rtb_M[rtb_Add_l_tmp + 1] = drone_algorithm_ConstP.C_Value[i + 4];
+  }
+
+  for (i = 0; i < 2; i++) {
+    rtb_Product3_0 = 0.0F;
+    Q_Value = 0.0F;
+    Product3_idx_0 = 0.0F;
+    Product3_idx_1 = 0.0F;
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 2; rtb_Product_n_tmp++) {
+      Product2_idx_0 = localDW->MemoryP_DSTATE[(i << 1) + rtb_Product_n_tmp];
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 2;
+      rtb_Product3_0 += drone_algorithm_ConstP.C_Value[rtb_Add_l_tmp] *
+        Product2_idx_0;
+      Q_Value += drone_algorithm_ConstP.C_Value[rtb_Add_l_tmp + 1] *
+        Product2_idx_0;
+      Product3_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Add_l_tmp + 2] *
+        Product2_idx_0;
+      Product3_idx_1 += drone_algorithm_ConstP.C_Value[rtb_Add_l_tmp + 3] *
+        Product2_idx_0;
+    }
+
+    rtb_Product_n_tmp = i << 2;
+    NRinv[rtb_Product_n_tmp + 3] = Product3_idx_1;
+    NRinv[rtb_Product_n_tmp + 2] = Product3_idx_0;
+    NRinv[rtb_Product_n_tmp + 1] = Q_Value;
+    NRinv[rtb_Product_n_tmp] = rtb_Product3_0;
+  }
+
+  for (i = 0; i < 4; i++) {
+    rtb_Product3_0 = NRinv[i + 4];
+    Q_Value = NRinv[i];
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 4; rtb_Product_n_tmp++) {
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 1;
+      rtb_Product3_tmp = (rtb_Product_n_tmp << 2) + i;
+      rtb_MultiportSwitch[rtb_Product3_tmp] = (rtb_M[rtb_Add_l_tmp + 1] *
+        rtb_Product3_0 + rtb_M[rtb_Add_l_tmp] * Q_Value) +
+        rtb_Add1[rtb_Product3_tmp];
+    }
+  }
+
+  for (i = 0; i < 2; i++) {
+    rtb_Product_n_tmp = i << 1;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_n_tmp];
+    Q_Value = rtb_Product3_0;
+    Product3_idx_0 = 0.0F * rtb_Product3_0;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_n_tmp + 1];
+    Abar[rtb_Product_n_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
+    Abar[rtb_Product_n_tmp + 1] = Product3_idx_0 + rtb_Product3_0;
+  }
+
+  /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+  for (i = 0; i < 2; i++) {
+    /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+    /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' */
+    rtb_Product3_0 = Abar[i + 2];
+    Q_Value = Abar[i];
+
+    /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 4; rtb_Product_n_tmp++) {
+      /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+      /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' incorporates:
+       *  Product: '<S49>/Product2'
+       */
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 1;
+      rtb_Product3_tmp = rtb_Add_l_tmp + i;
+      rtb_Add_a[rtb_Product3_tmp] = (rtb_M[rtb_Add_l_tmp + 1] * rtb_Product3_0 +
+        rtb_M[rtb_Add_l_tmp] * Q_Value) + rtb_Product2[rtb_Product3_tmp];
+
+      /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+    }
+  }
+
+  /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+  /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' incorporates:
+   *  Delay: '<S27>/MemoryP'
+   */
+  drone_algorithm_mrdiv_h(rtb_Add_a, rtb_MultiportSwitch);
+  Product3_idx_1 = localDW->MemoryP_DSTATE[0];
+  Product2_idx_0 = localDW->MemoryP_DSTATE[1];
+  Product2_idx_1 = localDW->MemoryP_DSTATE[2];
+  MemoryP_DSTATE = localDW->MemoryP_DSTATE[3];
+  for (i = 0; i < 4; i++) {
+    rtb_Product_n_tmp = i << 1;
+    rtb_Product3_0 = rtb_M[rtb_Product_n_tmp];
+    Q_Value = Product3_idx_1 * rtb_Product3_0;
+    Product3_idx_0 = Product2_idx_0 * rtb_Product3_0;
+    rtb_Product3_0 = rtb_M[rtb_Product_n_tmp + 1];
+    NRinv[rtb_Product_n_tmp] = Product2_idx_1 * rtb_Product3_0 + Q_Value;
+    NRinv[rtb_Product_n_tmp + 1] = MemoryP_DSTATE * rtb_Product3_0 +
+      Product3_idx_0;
+  }
+
+  /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+  for (i = 0; i < 8; i++) {
+    /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+    /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' */
+    rtb_M[i] = NRinv[i];
+
+    /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+  }
+
+  /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+  /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' incorporates:
+   *  Constant: '<S27>/C'
+   *  Delay: '<S27>/MemoryP'
+   *  Sum: '<S49>/Add1'
+   */
+  drone_algorithm_mrdiv_h(rtb_M, rtb_MultiportSwitch);
+  b_I[1] = 0;
+  b_I[2] = 0;
+  b_I[0] = 1;
+  b_I[3] = 1;
+  for (i = 0; i < 2; i++) {
+    Q_Value = rtb_M[i + 2];
+    Product3_idx_0 = rtb_M[i];
+    rtb_Product3_0 = rtb_M[i + 4];
+    Product3_idx_1 = rtb_M[i + 6];
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 2; rtb_Product_n_tmp++) {
+      rtb_Product3_tmp = rtb_Product_n_tmp << 2;
+      rtb_Add_l_tmp = (rtb_Product_n_tmp << 1) + i;
+      Abar[rtb_Add_l_tmp] = (real32_T)b_I[rtb_Add_l_tmp] -
+        (((drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 1] * Q_Value +
+           drone_algorithm_ConstP.C_Value[rtb_Product3_tmp] * Product3_idx_0) +
+          drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 2] * rtb_Product3_0)
+         + drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 3] * Product3_idx_1);
+      Abar_0[rtb_Product_n_tmp + (i << 1)] = 0.0F;
+    }
+  }
+
+  Product3_idx_0 = Abar[0];
+  Product3_idx_1 = Abar[1];
+  Q_Value = Abar[2];
+  Product2_idx_0 = Abar[3];
+  for (i = 0; i < 2; i++) {
+    rtb_Product_n_tmp = i << 1;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_n_tmp];
+    Product2_idx_1 = Product3_idx_0 * rtb_Product3_0 + Abar_0[rtb_Product_n_tmp];
+    MemoryP_DSTATE = Abar_0[rtb_Product_n_tmp + 1] + Product3_idx_1 *
+      rtb_Product3_0;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_n_tmp + 1];
+    Abar_0[rtb_Product_n_tmp] = Q_Value * rtb_Product3_0 + Product2_idx_1;
+    Abar_0[rtb_Product_n_tmp + 1] = Product2_idx_0 * rtb_Product3_0 +
+      MemoryP_DSTATE;
+  }
+
+  for (i = 0; i < 4; i++) {
+    Q_Value = 0.0F;
+    Product3_idx_0 = 0.0F;
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 4; rtb_Product_n_tmp++) {
+      rtb_Product3_0 = rtb_Add1[(i << 2) + rtb_Product_n_tmp];
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 1;
+      Q_Value += rtb_M[rtb_Add_l_tmp] * rtb_Product3_0;
+      Product3_idx_0 += rtb_M[rtb_Add_l_tmp + 1] * rtb_Product3_0;
+    }
+
+    rtb_Add_l_tmp = i << 1;
+    NRinv[rtb_Add_l_tmp + 1] = Product3_idx_0;
+    NRinv[rtb_Add_l_tmp] = Q_Value;
+  }
+
+  for (i = 0; i < 2; i++) {
+    rtb_Product3_0 = Abar[i];
+    Product3_idx_0 = Abar_0[0] * rtb_Product3_0;
+    Product3_idx_1 = Abar_0[1] * rtb_Product3_0;
+    rtb_Product3_0 = Abar[i + 2];
+    rtb_Product3_tmp = i << 1;
+    Abar_1[rtb_Product3_tmp] = Abar_0[2] * rtb_Product3_0 + Product3_idx_0;
+    Abar_1[rtb_Product3_tmp + 1] = Abar_0[3] * rtb_Product3_0 + Product3_idx_1;
+    Q_Value = 0.0F;
+    Product3_idx_0 = 0.0F;
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 4; rtb_Product_n_tmp++) {
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 1;
+      rtb_Product3_0 = rtb_M[rtb_Add_l_tmp + i];
+      Q_Value += NRinv[rtb_Add_l_tmp] * rtb_Product3_0;
+      Product3_idx_0 += NRinv[rtb_Add_l_tmp + 1] * rtb_Product3_0;
+    }
+
+    rtb_M_0[rtb_Product3_tmp + 1] = Product3_idx_0;
+    rtb_M_0[rtb_Product3_tmp] = Q_Value;
+  }
+
+  rtb_Z[0] = Abar_1[0] + rtb_M_0[0];
+  rtb_Z[1] = Abar_1[1] + rtb_M_0[1];
+  rtb_Z[2] = Abar_1[2] + rtb_M_0[2];
+  rtb_Z[3] = Abar_1[3] + rtb_M_0[3];
+
+  /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+  for (i = 0; i < 8; i++) {
+    /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+    /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' incorporates:
+     *  Product: '<S49>/Product2'
+     */
+    NRinv[i] = rtb_Product2[i];
+
+    /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+  }
+
+  /* Outputs for Atomic SubSystem: '<S27>/CalculatePL' */
+  /* MATLAB Function: '<S29>/Discrete-Time KF - Calculate PLMZ' incorporates:
+   *  Constant: '<S27>/A'
+   *  Constant: '<S27>/C'
+   *  Product: '<S49>/Product'
+   *  Product: '<S49>/Product2'
+   *  Sum: '<S49>/Add1'
+   */
+  drone_algorithm_mrdiv_h(NRinv, rtb_Add1);
+  for (i = 0; i < 2; i++) {
+    Q_Value = NRinv[i + 2];
+    Product3_idx_0 = NRinv[i];
+    rtb_Product3_0 = NRinv[i + 4];
+    Product3_idx_1 = NRinv[i + 6];
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 2; rtb_Product_n_tmp++) {
+      rtb_Product3_tmp = rtb_Product_n_tmp << 2;
+      rtb_Add_l_tmp = (rtb_Product_n_tmp << 1) + i;
+      Abar[rtb_Add_l_tmp] = drone_algorithm_ConstP.pooled8[rtb_Add_l_tmp] -
+        (((drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 1] * Q_Value +
+           drone_algorithm_ConstP.C_Value[rtb_Product3_tmp] * Product3_idx_0) +
+          drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 2] * rtb_Product3_0)
+         + drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 3] * Product3_idx_1);
+      Abar_0[rtb_Product_n_tmp + (i << 1)] = 0.0F;
+    }
+  }
+
+  Product3_idx_0 = Abar[0];
+  Product3_idx_1 = Abar[1];
+  Q_Value = Abar[2];
+  Product2_idx_0 = Abar[3];
+  for (i = 0; i < 2; i++) {
+    rtb_Product_n_tmp = i << 1;
+    rtb_Product3_0 = rtb_Z[rtb_Product_n_tmp];
+    Product2_idx_1 = Product3_idx_0 * rtb_Product3_0 + Abar_0[rtb_Product_n_tmp];
+    MemoryP_DSTATE = Abar_0[rtb_Product_n_tmp + 1] + Product3_idx_1 *
+      rtb_Product3_0;
+    rtb_Product3_0 = rtb_Z[rtb_Product_n_tmp + 1];
+    Abar_0[rtb_Product_n_tmp] = Q_Value * rtb_Product3_0 + Product2_idx_1;
+    Abar_0[rtb_Product_n_tmp + 1] = Product2_idx_0 * rtb_Product3_0 +
+      MemoryP_DSTATE;
+  }
+
+  for (i = 0; i < 2; i++) {
+    Product3_idx_0 = Abar_0[i + 2];
+    Product3_idx_1 = Abar_0[i];
+    Abar_1[i] = (Product3_idx_0 * Abar[2] + Product3_idx_1 * Abar[0]) +
+      rtb_Product_h[i];
+    Abar_1[i + 2] = (Product3_idx_0 * Abar[3] + Product3_idx_1 * Abar[1]) +
+      rtb_Product_h[i + 2];
+    Q_Value = 0.0F;
+    Product3_idx_0 = 0.0F;
+    for (rtb_Product_n_tmp = 0; rtb_Product_n_tmp < 4; rtb_Product_n_tmp++) {
+      rtb_Add_l_tmp = rtb_Product_n_tmp << 1;
+      rtb_Product3_0 = rtb_Product2[rtb_Add_l_tmp + i];
+      Q_Value += NRinv[rtb_Add_l_tmp] * rtb_Product3_0;
+      Product3_idx_0 += NRinv[rtb_Add_l_tmp + 1] * rtb_Product3_0;
+    }
+
+    rtb_Product_n_tmp = i << 1;
+    rtb_M_0[rtb_Product_n_tmp + 1] = Product3_idx_0;
+    rtb_M_0[rtb_Product_n_tmp] = Q_Value;
+  }
+
+  localDW->MemoryP_DSTATE[0] = Abar_1[0] - rtb_M_0[0];
+  localDW->MemoryP_DSTATE[1] = Abar_1[1] - rtb_M_0[1];
+  localDW->MemoryP_DSTATE[2] = Abar_1[2] - rtb_M_0[2];
+  localDW->MemoryP_DSTATE[3] = Abar_1[3] - rtb_M_0[3];
+
+  /* End of Outputs for SubSystem: '<S27>/CalculatePL' */
+
+  /* DataTypeConversion: '<S2>/Data Type Conversion' */
+  rtb_Product_h[0] = rtu_anoof->of1_velx;
+  rtb_Product_h[1] = rtu_anoof->of1_vely;
+  rtb_Product_h[2] = rtu_radar->radar_vel_x;
+  rtb_Product_h[3] = rtu_radar->radar_vel_y;
+
+  /* Delay: '<S27>/MemoryX' incorporates:
+   *  Constant: '<S27>/X0'
+   */
+  if (localDW->icLoad_a) {
+    localDW->MemoryX_DSTATE[0] = 0.0F;
+    localDW->MemoryX_DSTATE[1] = 0.0F;
+  }
+
+  /* Outputs for Enabled SubSystem: '<S48>/MeasurementUpdate' incorporates:
+   *  EnablePort: '<S75>/Enable'
+   */
+  /* Product: '<S75>/C[k]*xhat[k|k-1]' incorporates:
+   *  Constant: '<S27>/C'
+   *  Delay: '<S27>/MemoryX'
+   */
+  Q_Value = 0.0F;
+  Product2_idx_0 = 0.0F;
+  Product3_idx_0 = 0.0F;
+  Product3_idx_1 = 0.0F;
+  for (i = 0; i < 2; i++) {
+    rtb_Product3_0 = localDW->MemoryX_DSTATE[i];
+    rtb_Product_n_tmp = i << 2;
+    Q_Value += drone_algorithm_ConstP.C_Value[rtb_Product_n_tmp] *
+      rtb_Product3_0;
+    Product2_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Product_n_tmp + 1] *
+      rtb_Product3_0;
+    Product3_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Product_n_tmp + 2] *
+      rtb_Product3_0;
+    Product3_idx_1 += drone_algorithm_ConstP.C_Value[rtb_Product_n_tmp + 3] *
+      rtb_Product3_0;
+  }
+
+  /* End of Product: '<S75>/C[k]*xhat[k|k-1]' */
+
+  /* Sum: '<S75>/Sum' incorporates:
+   *  DataTypeConversion: '<S2>/Data Type Conversion'
+   *  Sum: '<S75>/Add1'
+   */
+  Abar[0] = (real32_T)rtu_anoof->of1_velx - Q_Value;
+  Abar[1] = (real32_T)rtu_anoof->of1_vely - Product2_idx_0;
+  Abar[2] = (real32_T)rtu_radar->radar_vel_x - Product3_idx_0;
+  Abar[3] = (real32_T)rtu_radar->radar_vel_y - Product3_idx_1;
+
+  /* Product: '<S75>/Product3' */
+  Product3_idx_0 = 0.0F;
+  Product3_idx_1 = 0.0F;
+
+  /* End of Outputs for SubSystem: '<S48>/MeasurementUpdate' */
+
+  /* Outputs for Enabled SubSystem: '<S55>/Enabled Subsystem' incorporates:
+   *  EnablePort: '<S77>/Enable'
+   */
+  /* Product: '<S77>/Product2' */
+  Product2_idx_0 = 0.0F;
+  Product2_idx_1 = 0.0F;
+
+  /* Delay: '<S27>/MemoryX' incorporates:
+   *  Constant: '<S27>/C'
+   *  Product: '<S77>/Product'
+   */
+  MemoryP_DSTATE = localDW->MemoryX_DSTATE[1];
+  MemoryX_DSTATE = localDW->MemoryX_DSTATE[0];
+
+  /* Outputs for Enabled SubSystem: '<S48>/MeasurementUpdate' incorporates:
+   *  EnablePort: '<S75>/Enable'
+   */
+  for (i = 0; i < 4; i++) {
+    /* Product: '<S75>/Product3' incorporates:
+     *  Product: '<S77>/Product2'
+     */
+    rtb_Product3_0 = Abar[i];
+    rtb_Product_n_tmp = i << 1;
+    Product3_idx_0 += rtb_Add_a[rtb_Product_n_tmp] * rtb_Product3_0;
+    Product3_idx_1 += rtb_Add_a[rtb_Product_n_tmp + 1] * rtb_Product3_0;
+
+    /* Sum: '<S77>/Add1' incorporates:
+     *  Constant: '<S27>/C'
+     *  Delay: '<S27>/MemoryX'
+     *  Product: '<S77>/Product'
+     */
+    Q_Value = rtb_Product_h[i] - (drone_algorithm_ConstP.C_Value[i + 4] *
+      MemoryP_DSTATE + drone_algorithm_ConstP.C_Value[i] * MemoryX_DSTATE);
+
+    /* Product: '<S77>/Product2' incorporates:
+     *  Product: '<S75>/Product3'
+     */
+    Product2_idx_0 += rtb_M[rtb_Product_n_tmp] * Q_Value;
+    Product2_idx_1 += rtb_M[rtb_Product_n_tmp + 1] * Q_Value;
+  }
+
+  /* End of Outputs for SubSystem: '<S48>/MeasurementUpdate' */
+  /* End of Outputs for SubSystem: '<S55>/Enabled Subsystem' */
+
+  /* Update for Delay: '<S27>/MemoryP' */
+  localDW->icLoad = false;
+
+  /* Update for Delay: '<S27>/MemoryX' */
+  localDW->icLoad_a = false;
+
+  /* DataTypeConversion: '<S2>/Data Type Conversion1' incorporates:
+   *  Delay: '<S27>/MemoryX'
+   *  Sum: '<S55>/Add'
+   */
+  rtb_Product3_0 = floorf(Product2_idx_0 + localDW->MemoryX_DSTATE[0]);
+  if (rtIsNaNF(rtb_Product3_0) || rtIsInfF(rtb_Product3_0)) {
+    rtb_Product3_0 = 0.0F;
+  } else {
+    rtb_Product3_0 = fmodf(rtb_Product3_0, 65536.0F);
+  }
+
+  rty_fused_velx[0] = (int16_T)(rtb_Product3_0 < 0.0F ? (int32_T)(int16_T)
+    -(int16_T)(uint16_T)-rtb_Product3_0 : (int32_T)(int16_T)(uint16_T)
+    rtb_Product3_0);
+  rtb_Product3_0 = floorf(Product2_idx_1 + localDW->MemoryX_DSTATE[1]);
+  if (rtIsNaNF(rtb_Product3_0) || rtIsInfF(rtb_Product3_0)) {
+    rtb_Product3_0 = 0.0F;
+  } else {
+    rtb_Product3_0 = fmodf(rtb_Product3_0, 65536.0F);
+  }
+
+  rty_fused_velx[1] = (int16_T)(rtb_Product3_0 < 0.0F ? (int32_T)(int16_T)
+    -(int16_T)(uint16_T)-rtb_Product3_0 : (int32_T)(int16_T)(uint16_T)
+    rtb_Product3_0);
+
+  /* End of DataTypeConversion: '<S2>/Data Type Conversion1' */
+
+  /* Product: '<S48>/A[k]*xhat[k|k-1]' incorporates:
+   *  Constant: '<S27>/A'
+   *  Delay: '<S27>/MemoryX'
+   */
+  Q_Value = localDW->MemoryX_DSTATE[0];
+  Product2_idx_0 = 0.0F * localDW->MemoryX_DSTATE[0];
+  rtb_Product3_0 = localDW->MemoryX_DSTATE[1];
+
+  /* Update for Delay: '<S27>/MemoryX' incorporates:
+   *  Constant: '<S27>/A'
+   *  Constant: '<S27>/B'
+   *  Product: '<S48>/A[k]*xhat[k|k-1]'
+   *  Product: '<S48>/B[k]*u[k]'
+   *  Product: '<S75>/Product3'
+   *  Sum: '<S48>/Add'
+   */
+  localDW->MemoryX_DSTATE[0] = (0.0F * rtb_Product3_0 + Q_Value) +
+    Product3_idx_0;
+  localDW->MemoryX_DSTATE[1] = (Product2_idx_0 + rtb_Product3_0) +
+    Product3_idx_1;
+}
+
+/*
+ * File trailer for generated code.
+ *
+ * [EOF]
+ */

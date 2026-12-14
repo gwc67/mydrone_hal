@@ -24,7 +24,7 @@
 #include "ano_device_jesnano.h"
 #include "ano_device_anoof.h"
 #include "data_monitor.h"
-#include "mydrone_hal_simulink.h"
+#include "drone_algorithm.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -138,44 +138,13 @@ void task_1ms(void *argument)
 	driver_init_all();
 	task_start();
 	HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port,Radar_Ctrl_Pin,GPIO_PIN_SET);	/* 雷达初始化 */
-	mydrone_hal_simulink_initialize();					/* matlab simulink 初始化 */
+	drone_algorithm_initialize();					/* matlab simulink 初始化 */
 	for(;;)	{
 		ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
-		mydrone_hal_simulink_step0();					/* matlab 逻辑 1ms */
+		drone_algorithm_step0();					/* matlab 逻辑 1ms */
 		pwm_out_put();
   	}
 
-}
-
-
-void simulink_sample(void)
-{
-	struct radar_qua qua;
-	jesnano_get_qua(&qua);	
-	mydrone_hal_simulink_U.qw = 1.0f;
-	mydrone_hal_simulink_U.qx = qua.qx_x10000 * 0.0001f;
-	mydrone_hal_simulink_U.qy = qua.qy_x10000 * 0.0001f;
-	mydrone_hal_simulink_U.qz = qua.qz_x10000 * 0.0001f;
-
-	struct radar_pos pos;
-	jesnano_get_pos(&pos);
-	mydrone_hal_simulink_U.radar_posx = pos.x_s;
-	mydrone_hal_simulink_U.radar_posy = pos.y_s;
-	mydrone_hal_simulink_U.radar_posz = pos.z_s;
-	
-	struct radar_speed spd;
-	jesnano_get_spd(&spd);
-	mydrone_hal_simulink_U.radar_velx = spd.spd_x_s;
-	mydrone_hal_simulink_U.radar_vely = spd.spd_y_s;
-	mydrone_hal_simulink_U.radar_velz = spd.spd_z_s;
-
-	
-
-	mydrone_hal_simulink_U.target_x = 40;
-	mydrone_hal_simulink_U.target_y = 40;
-	mydrone_hal_simulink_U.target_z = 40;
-	mydrone_hal_simulink_U.target_yaw = 40;
-	
 }
 
 void task_10ms(void *argument)
@@ -184,7 +153,6 @@ void task_10ms(void *argument)
 	TickType_t last_wake_time;
 	last_wake_time = xTaskGetTickCount();
 	for(;;)	{
-		simulink_sample();
 		lx_fusion_task();
 		rt_tar_task();
 		sbus_sample();

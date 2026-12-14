@@ -9,4 +9,6 @@ struct pos_stable {
 	uint8_t alt_stable;
 };
 
+void my_kf_filiter(void);
+
 #endif /* _MY_CONTROL__H */

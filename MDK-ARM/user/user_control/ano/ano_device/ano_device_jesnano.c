@@ -3,7 +3,7 @@
 #include "mesc.h"
 #include "data_monitor.h"
 #include "uarts.h"
-#include "mydrone_hal_simulink.h"
+#include "drone_algorithm.h"
 
 #define RADAR_ACTUAL_POS_RX 		0x01
 #define RADAR_ACTUAL_SPEED_RX 		0x02
@@ -118,4 +118,18 @@ void jesnano_get_qua(struct radar_qua *out)
 {
 	CHECKIF(out)
 		*out = radar_qua_data;
+}
+
+
+const struct radar_pos *jesnano_get_pos_ptr(void) 
+{
+	return &radar_pos_data;
+}
+const struct radar_speed *jesnano_get_spd_ptr(void) 
+{
+	return &radar_spd_data;
+}
+const struct radar_qua *jesnano_get_qua_ptr(void) 
+{
+	return &radar_qua_data;
 }

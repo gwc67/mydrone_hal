@@ -26,7 +26,7 @@ static inline int led_start_blinky_with_color(struct led_base *base, uint32_t co
 	return led_blinky_start(base, times, interval_ms, priority);
 }
 
-static inline int beep_short(void) 
+static inline void beep_short(void) 
 {
 	led_blinky_start(g_buzzer, 1, 300, GPIO_BLINK_PRIO_HIGH);
 }

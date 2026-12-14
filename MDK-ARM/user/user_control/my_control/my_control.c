@@ -2,29 +2,79 @@
 #include "my_control.h"
 #include "ano_device_jesnano.h"
 #include "point.h"
+#include "kf_filiter.h"
+#include "driver_registry.h"
+#include "ano_device_anoof.h"
+#include "data_monitor.h"
 
 #define QUATER_SACLE 0.0001f
 
-// pos_pid(mydrone_hal_simulink_U.radar_posz, mydrone_hal_simulink_U.qw,
-//             mydrone_hal_simulink_U.qx, mydrone_hal_simulink_U.qy,
-//             mydrone_hal_simulink_U.qz, mydrone_hal_simulink_U.radar_posx,
-//             mydrone_hal_simulink_U.radar_posy, mydrone_hal_simulink_U.target_z,
-//             mydrone_hal_simulink_U.target_x, mydrone_hal_simulink_U.target_y,
-//             mydrone_hal_simulink_U.target_yaw, &mydrone_hal_simulink_B.Merge[0],
-//             &mydrone_hal_simulink_B.Merge[2], &mydrone_hal_simulink_B.Merge[3],
-//             &mydrone_hal_simulink_B.center_stable,
-//             &mydrone_hal_simulink_B.alt_stable,
-//             &mydrone_hal_simulink_B.yaw_stable, &mydrone_hal_simulink_DW.POS_PID)
+static body_vel_T body_vel;
+const static ConstB_pos_pid_T ConstB;
+static DW_pos_pid_T Dw_pos;
 
-void my_pos_pid(struct point *target, struct pos_stable *stable) {
-	struct radar_pos pos;
-	jesnano_get_pos(&pos);
-	struct radar_qua qua;
-	jesnano_get_qua(&qua); 
-	pos_pid(pos.z_s, qua.qw_x10000 * QUATER_SACLE,
-		qua.qw_x10000 * QUATER_SACLE, qua.qy_x10000 * QUATER_SACLE,
-		qua.qz_x10000 * QUATER_SACLE, pos.x_s, 
-		pos.)
+void my_pos_pid(struct point *target, stable_T *pos_stable) {
+	const struct radar_pos *pos = jesnano_get_pos_ptr();
+	const struct radar_qua *qua = jesnano_get_qua_ptr();
+	radar_sensor_T radar_sensor = {
+		.radar_posx = pos->x_s,
+		.radar_posy = pos->y_s,
+		.radar_posz = pos->z_s,
+		.qw = qua->qw_x10000 * QUATER_SACLE,
+		.qx = qua->qx_x10000 * QUATER_SACLE,
+		.qy = qua->qy_x10000 * QUATER_SACLE,
+		.qz = qua->qz_x10000 * QUATER_SACLE,
+	};
+
+	
+	target_point_T point = {
+		.target_x = target->x,
+		.target_y = target->y,
+		.target_yaw = target->yaw,
+		.target_z = target->z,
+	};
+
+	pos_pid(&radar_sensor, &point,pos_stable, &body_vel, &ConstB, &Dw_pos);
+}
+
+static DW_vel_fusion_task_T dw_vel_fusion;
+static B_vel_fusion_task_T b_vel_fusion;
+static int16_t fused_vel[2];
+
+
+static of_sensor of_senor_data;
+
+void my_kf_filiter(void)
+{
+	const struct radar_speed *spd = jesnano_get_spd_ptr();
+	const struct anoof1_spd *of1 = anoof1_spd_get_ptr();
+
+	radar_vel_T radar_vel = {
+		.radar_vel_x = spd->spd_x_s,
+		.radar_vel_y = spd->spd_y_s,
+		.radar_vel_z = spd->spd_z_s,
+		.vel_lost = data_monitor_is_lost(DATA_MONITOR_RADAR_SPEED),
+	};
+	
+	of_senor_data.of1_velx = of1->of1_dx;
+	of_senor_data.of1_vely = of1->of1_dy;
+	of_senor_data.of1_state = of1->of1_sta;
+	of_senor_data.of_work_status = anoof_get_work_status();
+	of_senor_data.of_distance = anoof_get_alt();
+	
+	if(of1->of_quality > 250) {
+		of_senor_data.of1_velx = of1->of1_dx;
+		of_senor_data.of1_vely = of1->of1_dy;
+	}
+	
+
+	vel_fusion_task(&of_senor_data, &radar_vel, fused_vel, &b_vel_fusion,&dw_vel_fusion);
 }
 
 
+void my_control_init(void)
+{
+	vel_fusion_task_Init(&dw_vel_fusion);	
+}
+
+DRIVER_INIT_1(my_control_init);

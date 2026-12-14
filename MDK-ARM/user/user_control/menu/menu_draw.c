@@ -5,7 +5,7 @@
 #include "data_monitor.h"
 #include "ano_device_anoof.h"
 #include "ano_device_jesnano.h"
-#include "mydrone_hal_simulink.h"
+#include "drone_algorithm.h"
 
 void sbus_draw(void)
 {
@@ -94,8 +94,8 @@ void radar_draw_qua(void)
 
 	oled_print_float(64, 16, "w_vx:", world_vel[0], 3, NULL, OLED_6X8);
 	oled_print_float(64, 24, "w_vy:", world_vel[1], 3, NULL, OLED_6X8);
-	oled_print_int(64, 32, "b_vx", mydrone_hal_simulink_Y.body_vel[0], NULL, OLED_6X8);
-	oled_print_int(64, 40, "b_vy", mydrone_hal_simulink_Y.body_vel[1], NULL, OLED_6X8);
+	oled_print_int(64, 32, "b_vx", drone_algorithm_Y.body_vel.body_vel_x, NULL, OLED_6X8);
+	oled_print_int(64, 40, "b_vy", drone_algorithm_Y.body_vel.body_vel_y, NULL, OLED_6X8);
 	oled_print_float(64, 48, "theta:", theta_1, 3, NULL, OLED_6X8);
 	oled_print_float(64, 56, "v_p:", vel[1], 3, NULL, OLED_6X8);
 

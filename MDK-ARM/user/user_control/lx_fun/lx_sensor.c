@@ -3,13 +3,15 @@
 #include "ano_device_anoof.h"
 #include "ano.h"
 #include "ano_device_jesnano.h"
-#include "mydrone_hal_simulink.h"
+#include "drone_algorithm.h"
 #include "data_monitor.h"
 #include "pwm/pwm_drv.h"
 #include "ano_math.h"
 #include "ano_device_lx.h"
 #include "sbus.h"
 #include "lx_state.h"
+#include "driver_registry.h"
+#include "my_control.h"
 
 
 static struct lx_vel s_lx_fused_vel;  // 融合速度
@@ -39,36 +41,15 @@ void bat_sample(void)
 
 void lx_fusion_task(void)
 {
-	struct anoof1_spd of1_spd;
-	anoof1_spd_get(&of1_spd);
-	struct radar_speed radar_spd;
-	jesnano_get_spd(&radar_spd);
 	struct radar_pos radar_pos;
 	jesnano_get_pos(&radar_pos);
 	
-	mydrone_hal_simulink_U.of1_state = of1_spd.of1_sta;
-	mydrone_hal_simulink_U.of_work_status = anoof_get_work_status();
-
-	if(of1_spd.of_quality > 250) 			//光流的质量不行的时候速度突变影响滤波
-	{
-		mydrone_hal_simulink_U.of1_velx = of1_spd.of1_dx;
-		mydrone_hal_simulink_U.of1_vely = of1_spd.of1_dy;
-	}
+	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
 	
-	mydrone_hal_simulink_U.vel_lost = data_monitor_is_lost(DATA_MONITOR_RADAR_SPEED);
-	mydrone_hal_simulink_U.radar_velx = radar_spd.spd_x_s;
-	mydrone_hal_simulink_U.radar_vely = radar_spd.spd_y_s;
-	mydrone_hal_simulink_U.radar_posz = radar_pos.z_s;
-	mydrone_hal_simulink_U.of_distance = anoof_get_alt();
+	my_kf_filiter();
 	
-	mydrone_hal_simulink_step1();			/* matlab控制逻辑 10ms */
-
-	s_lx_fused_vel.vel_x = mydrone_hal_simulink_Y.fused_velx;
-	s_lx_fused_vel.vel_y = mydrone_hal_simulink_Y.fused_vely;
-	
-
 	/* 传感器的融合高度（其实并没有融合） */
-	if(of1_spd.of1_sta && anoof_get_work_status()) {
+	if(of1_spd->of1_sta && anoof_get_work_status()) {
 		s_lx_fused_dis.angle_100 = 270;
 		s_lx_fused_dis.direction = 0; 	/* 向下装的 */
 		s_lx_fused_dis.distance_cm = anoof_get_alt();
@@ -137,10 +118,10 @@ void rt_tar_task(void)
 		s_rt_tar.thr = (rc_ch.channel[CH_3_THR] - 1000);		//0.1%
 		//#####(实时控制帧，自主开发闭环控制，在这里赋值即可)##############
 
-		s_rt_tar.vel_x = mydrone_hal_simulink_Y.body_vel[0];
-		s_rt_tar.vel_y = mydrone_hal_simulink_Y.body_vel[1];
-		s_rt_tar.vel_z = mydrone_hal_simulink_Y.body_vel[2];
-		s_rt_tar.yaw_dps = mydrone_hal_simulink_Y.body_vel[3];
+		s_rt_tar.vel_x = drone_algorithm_Y.body_vel.body_vel_x;
+		s_rt_tar.vel_y = drone_algorithm_Y.body_vel.body_vel_y;
+		s_rt_tar.vel_z = drone_algorithm_Y.body_vel.body_vel_z;
+		s_rt_tar.yaw_dps = drone_algorithm_Y.body_vel.body_vel_yaw;
 		
 		
 		ano_put_event(g_lx_ano, LX_RT_TAR_TX);

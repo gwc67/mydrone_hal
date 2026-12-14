@@ -11,7 +11,7 @@
 #include "led_blinky.h"
 #include "point.h"
 #include "path_planner.h"
-#include "mydrone_hal_simulink.h"
+#include "drone_algorithm.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -59,16 +59,16 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	if (par_id == POS_Z_KP) {
 		
 	} else if (par_id == TARGET_POS1) {
-		mydrone_hal_simulink_U.target_x = 30;
-		mydrone_hal_simulink_U.target_y = 52;
+		drone_algorithm_U.target_x = 30;
+		drone_algorithm_U.target_y = 52;
 	} else if (par_id == TARGET_POS2) {
-		mydrone_hal_simulink_U.target_x = 30;
-		mydrone_hal_simulink_U.target_y = 30;
+		drone_algorithm_U.target_x = 30;
+		drone_algorithm_U.target_y = 30;
 	} else if (par_id == TARGET_POS3) {
-		mydrone_hal_simulink_U.target_x = 52;
-		mydrone_hal_simulink_U.target_y = 30;
+		drone_algorithm_U.target_x = 52;
+		drone_algorithm_U.target_y = 30;
 	} else if (par_id == VEL_ENABLE) {
-		enable_vel ^= 1;
+		
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {
@@ -183,18 +183,15 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		memcpy(data + *cnt_ptr,&pos,sizeof(pos));
 		*cnt_ptr += sizeof(pos);
 
-		memcpy(data + *cnt_ptr, &mydrone_hal_simulink_U.target_x, 4);
+		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_x, 4);
 		*cnt_ptr += 4;
-		memcpy(data + *cnt_ptr, &mydrone_hal_simulink_U.target_y, 4);
+		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_y, 4);
 		*cnt_ptr += 4;
-		memcpy(data + *cnt_ptr, &mydrone_hal_simulink_U.target_z, 4);
-		*cnt_ptr += 4;
-
-		memcpy(data + *cnt_ptr, mydrone_hal_simulink_Y.body_vel, 4);
+		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_z, 4);
 		*cnt_ptr += 4;
 
-		memcpy(data + *cnt_ptr, mydrone_hal_simulink_Y.body_vel, 2);
-		*cnt_ptr += 2;
+		memcpy(data + *cnt_ptr, &drone_algorithm_Y.body_vel, sizeof(body_vel_T));
+		*cnt_ptr += sizeof(body_vel_T);
 		
 		uint32_t current_tick = xTaskGetTickCount();
 		memcpy(data +*cnt_ptr,&current_tick,4);

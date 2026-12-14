@@ -121,8 +121,9 @@ targets:
         - user/driver/key
         - user/user_control/menu
         - user/user_control/data_monitor
-        - user/user_control/mydrone_hal_simulink/mydrone_hal_simulink_ert_rtw
         - user/user_control/point
+        - user/user_control/mydrone_hal_simulink/drone_algorithm_ert_rtw
+        - user/user_control/my_control
       libList: []
     excludeList: []
     settings:

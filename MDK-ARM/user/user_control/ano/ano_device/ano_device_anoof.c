@@ -28,6 +28,11 @@ void anoof1_spd_get(struct anoof1_spd* out)
 		*out = of1_spd;
 }
 
+const struct anoof1_spd* anoof1_spd_get_ptr(void)
+{
+	return &of1_spd;
+}
+
 void anoof_receive_anl(uint8_t* data,uint8_t len8)
 {
 	if(ano_check_frame(data,len8) != 0)

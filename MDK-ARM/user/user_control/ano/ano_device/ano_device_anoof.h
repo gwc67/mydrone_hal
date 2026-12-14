@@ -51,4 +51,5 @@ struct anoof_state {
 void anoof1_spd_get(struct anoof1_spd* out);
 bool anoof_get_work_status(void);
 uint32_t anoof_get_alt(void);
+const struct anoof1_spd* anoof1_spd_get_ptr(void);
 #endif /* _ANO_DEVICE_ANOOF__H */
