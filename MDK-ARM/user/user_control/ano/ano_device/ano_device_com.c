@@ -47,6 +47,8 @@
 #define TARGET_POS2		0x0B
 #define TARGET_POS3		0x0C
 
+#define VEL_ENABLE		0x0D
+
 bool test_point = false;
 
 
@@ -55,37 +57,6 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	float par_data_f = par_data * 0.001f; 
 	
 	if (par_id == POS_Z_KP) {
-		ano_printf(ANO_HANDEL, "POS_Z_KP", par_data);
-		led_blinky_start(g_led_ws2812, 4, 100, GPIO_BLINK_PRIO_HIGH);
-	} else if (par_id == POS_Z_KI) {
-		ano_printf(ANO_HANDEL, "POS_Z_KI", par_data);
-		led_blinky_start(g_led_ws2812, 4, 500, GPIO_BLINK_PRIO_LOW);
-	} else if (par_id == POS_Z_KD) {
-		led_blinky_start(g_led_ws2812, 4, 1000, GPIO_BLINK_PRIO_LOW);
-	} else if (par_id == POS_XY_KP) {
-		led_set_active(g_led_ws2812, par_data);
-		ano_printf(ANO_HANDEL, "active", par_data);
-	} else if (par_id == POS_XY_KI) {
-		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_MAGENTA, 4, 100, GPIO_BLINK_PRIO_HIGH);
-		led_blinky_start(g_lazzer, 2, 300, GPIO_BLINK_PRIO_LOW);
-		add_point(par_data, par_data, par_data);
-	} else if (par_id == POS_XY_KD) {
-		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_RED, 4, 100, GPIO_BLINK_PRIO_HIGH);
-		led_blinky_start(g_lazzer, 2, 100, GPIO_BLINK_PRIO_LOW);
-		add_point(par_data, par_data, par_data);
-	} else if (par_id == CAM_XY_KP) {
-		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_GREEN, 4, 100, GPIO_BLINK_PRIO_HIGH);
-		led_blinky_start(g_lazzer, 4, 200, GPIO_BLINK_PRIO_LOW);
-		add_point(par_data, par_data, par_data);
-	} else if (par_id == CAM_XY_KI) {
-		led_start_blinky_with_color(g_led_ws2812, LED_COLOR_BLUE, 4, 100, GPIO_BLINK_PRIO_HIGH);
-		struct point point_test;
-		get_point(&point_test);
-		ano_printf(ANO_HANDEL, "x", point_test.x);
-		ano_printf(ANO_HANDEL, "y", point_test.y);
-		ano_printf(ANO_HANDEL, "z", point_test.z);
-	} else if (par_id == CAM_XY_KD) {
-		// test_bfc();
 		
 	} else if (par_id == TARGET_POS1) {
 		mydrone_hal_simulink_U.target_x = 30;
@@ -96,6 +67,8 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	} else if (par_id == TARGET_POS3) {
 		mydrone_hal_simulink_U.target_x = 52;
 		mydrone_hal_simulink_U.target_y = 30;
+	} else if (par_id == VEL_ENABLE) {
+		enable_vel ^= 1;
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {

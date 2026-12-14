@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'mydrone_hal_simulink'.
  *
- * Model version                  : 1.44
+ * Model version                  : 1.55
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 11 17:57:17 2026
+ * C/C++ source code generated on : Mon Dec 14 10:08:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M

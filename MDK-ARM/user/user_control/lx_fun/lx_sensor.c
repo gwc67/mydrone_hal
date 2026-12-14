@@ -137,6 +137,11 @@ void rt_tar_task(void)
 		s_rt_tar.thr = (rc_ch.channel[CH_3_THR] - 1000);		//0.1%
 		//#####(实时控制帧，自主开发闭环控制，在这里赋值即可)##############
 
+		s_rt_tar.vel_x = mydrone_hal_simulink_Y.body_vel[0];
+		s_rt_tar.vel_y = mydrone_hal_simulink_Y.body_vel[1];
+		s_rt_tar.vel_z = mydrone_hal_simulink_Y.body_vel[2];
+		s_rt_tar.yaw_dps = mydrone_hal_simulink_Y.body_vel[3];
+		
 		
 		ano_put_event(g_lx_ano, LX_RT_TAR_TX);
 

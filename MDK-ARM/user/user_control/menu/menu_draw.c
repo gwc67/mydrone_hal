@@ -86,19 +86,11 @@ void radar_draw_qua(void)
 	struct radar_qua qua;
 	jesnano_get_qua(&qua);
 
-	float q0 = qua.qw_x10000 * 0.0001f;
-	float q1 = qua.qx_x10000 * 0.0001f;
-	float q2 = qua.qy_x10000 * 0.0001f;
-	float q3 = qua.qz_x10000 * 0.0001f;
-
-	float yaw = atan2f(2*(q0*q3 + q1 * q2), 1 - 2*(q2*q2 + q3*q3));
-	
 	oled_print_int(0, 16, "q0:", qua.qw_x10000, NULL, OLED_6X8);
 	oled_print_int(0, 24, "q1:", qua.qx_x10000, NULL, OLED_6X8);
 	oled_print_int(0, 32, "q2:", qua.qy_x10000, NULL, OLED_6X8);
 	oled_print_int(0, 40, "q3:", qua.qz_x10000, NULL, OLED_6X8);
-	oled_print_float(0, 48, "yaw:", yaw, 2, NULL, OLED_6X8);
-	oled_print_float(0, 56, "v_v:", vel[0], 3, NULL, OLED_6X8);
+	oled_print_float(0, 48, "v_v:", vel[0], 3, NULL, OLED_6X8);
 
 	oled_print_float(64, 16, "w_vx:", world_vel[0], 3, NULL, OLED_6X8);
 	oled_print_float(64, 24, "w_vy:", world_vel[1], 3, NULL, OLED_6X8);

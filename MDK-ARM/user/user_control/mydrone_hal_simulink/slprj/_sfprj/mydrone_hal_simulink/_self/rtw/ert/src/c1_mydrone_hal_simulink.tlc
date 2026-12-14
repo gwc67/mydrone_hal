@@ -7,41 +7,11 @@
 %endfunction
 %function ChartDataMap(block, system) void
   %createrecord ChartDataElements {\
-    NumChartData   4 \
+    NumChartData   0 \
     ChartDataDefaults {\
       RecordType   "ChartData"\
       Dimensions   []\
       IsTestPoint  0\
-    }\
-    ChartData {\
-      Name         "start_point"\
-      Description  "EmlPersistent"\
-      SFName       ""\
-      Path         ""\
-      SrcLocation  "mydrone_hal_simulink:357:127-138"\
-      Dimensions   [1,2]\
-    }\
-    ChartData {\
-      Name         "last_target_point"\
-      Description  "EmlPersistent"\
-      SFName       ""\
-      Path         ""\
-      SrcLocation  "mydrone_hal_simulink:357:151-168"\
-      Dimensions   [1,2]\
-    }\
-    ChartData {\
-      Name         "theta_1"\
-      Description  "EmlPersistent"\
-      SFName       ""\
-      Path         ""\
-      SrcLocation  "mydrone_hal_simulink:357:181-188"\
-    }\
-    ChartData {\
-      Name         "modulus"\
-      Description  "EmlPersistent"\
-      SFName       ""\
-      Path         ""\
-      SrcLocation  "mydrone_hal_simulink:357:201-208"\
     }\
   }
   %return ChartDataElements

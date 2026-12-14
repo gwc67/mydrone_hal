@@ -151,14 +151,30 @@ void task_1ms(void *argument)
 void simulink_sample(void)
 {
 	struct radar_qua qua;
-	jesnano_get_qua(&qua);
-	mydrone_hal_simulink_U.qw = qua.qw_x10000 * 0.0001f;
+	jesnano_get_qua(&qua);	
+	mydrone_hal_simulink_U.qw = 1.0f;
 	mydrone_hal_simulink_U.qx = qua.qx_x10000 * 0.0001f;
 	mydrone_hal_simulink_U.qy = qua.qy_x10000 * 0.0001f;
 	mydrone_hal_simulink_U.qz = qua.qz_x10000 * 0.0001f;
 
+	struct radar_pos pos;
+	jesnano_get_pos(&pos);
+	mydrone_hal_simulink_U.radar_posx = pos.x_s;
+	mydrone_hal_simulink_U.radar_posy = pos.y_s;
+	mydrone_hal_simulink_U.radar_posz = pos.z_s;
 	
+	struct radar_speed spd;
+	jesnano_get_spd(&spd);
+	mydrone_hal_simulink_U.radar_velx = spd.spd_x_s;
+	mydrone_hal_simulink_U.radar_vely = spd.spd_y_s;
+	mydrone_hal_simulink_U.radar_velz = spd.spd_z_s;
+
 	
+
+	mydrone_hal_simulink_U.target_x = 40;
+	mydrone_hal_simulink_U.target_y = 40;
+	mydrone_hal_simulink_U.target_z = 40;
+	mydrone_hal_simulink_U.target_yaw = 40;
 	
 }
 
@@ -168,10 +184,10 @@ void task_10ms(void *argument)
 	TickType_t last_wake_time;
 	last_wake_time = xTaskGetTickCount();
 	for(;;)	{
+		simulink_sample();
 		lx_fusion_task();
 		rt_tar_task();
 		sbus_sample();
-
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
   	}
 }
@@ -192,22 +208,3 @@ void task_100ms(void *argument)
 	}
 
 }
-
-
-		// struct radar_speed spd;
-		// jesnano_get_spd(&spd);
-		// struct anoof1_spd of1_spd;
-		// anoof1_spd_get(&of1_spd);
-		// struct lx_vel fused_vel;
-		// lx_get_fused_vel(&fused_vel);
-		// struct radar_pos pos;
-		// jesnano_get_pos(&pos);
-
-		// char buf[10];
-		// float_to_str_fast(buf,10,xTaskGetTickCount()*0.001f,3);
-		// 		printk("%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\r\n",buf, 
-		// 			of1_spd.of1_dx, of1_spd.of1_dy,
-		// 			spd.spd_x_s,spd.spd_y_s,
-		// 			fused_vel.vel_x,fused_vel.vel_y,
-		// 			of1_spd.of_quality,
-		// 			pos.z_s,anoof_get_alt(),mydrone_hal_simulink_Y.fused_distance);
