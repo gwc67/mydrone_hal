@@ -11,10 +11,10 @@
 #include "sbus.h"
 #include "lx_state.h"
 #include "driver_registry.h"
-#include "my_control.h"
+#include "fc_ctrl.h"
 
 
-static struct lx_vel s_lx_fused_vel;  // 融合速度
+static struct lx_vel lx_fused_vel;  // 融合速度
 static struct lx_dis s_lx_fused_dis;  // 融合速度
 static struct lx_bat s_battary;
 static struct rt_tar s_rt_tar; 
@@ -41,12 +41,11 @@ void bat_sample(void)
 
 void lx_fusion_task(void)
 {
-	struct radar_pos radar_pos;
-	jesnano_get_pos(&radar_pos);
-	
+
+	const struct radar_pos *radar_pos = jesnano_get_pos_ptr();	
 	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
 	
-	my_kf_filiter();
+	my_kf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);
 	
 	/* 传感器的融合高度（其实并没有融合） */
 	if(of1_spd->of1_sta && anoof_get_work_status()) {
@@ -54,10 +53,10 @@ void lx_fusion_task(void)
 		s_lx_fused_dis.direction = 0; 	/* 向下装的 */
 		s_lx_fused_dis.distance_cm = anoof_get_alt();
 	} else {
-		s_lx_fused_dis.distance_cm = radar_pos.z_s;
+		s_lx_fused_dis.distance_cm = radar_pos->z_s;
 	}
 	
-	s_lx_fused_vel.vel_z = 0x8000;
+	lx_fused_vel.vel_z = 0x8000;
 	
 	
 	ano_put_event(g_lx_ano,LX_GEN_VEL_TX);
@@ -96,14 +95,13 @@ void rt_tar_task(void)
 	bool rc_fail_safe = sbus_get_fail_safe();
 
 	if (rc_fail_safe == false) {
-		struct rc_channel rc_ch = {0};
-		sbus_get_channel(&rc_ch);
+		const struct rc_channel *rc_ch = sbus_get_rc_channel();
 		
 		float tmp_ch_dz[4];
-		tmp_ch_dz[CH_1_ROL] = my_deadzone((rc_ch.channel[CH_1_ROL] - 1500), 0, 40);
-		tmp_ch_dz[CH_2_PIT] = my_deadzone((rc_ch.channel[CH_2_PIT] - 1500), 0, 40);
-		tmp_ch_dz[CH_3_THR] = my_deadzone((rc_ch.channel[CH_3_THR] - 1500), 0, 80);
-		tmp_ch_dz[CH_4_YAW] = my_deadzone((rc_ch.channel[CH_4_YAW] - 1500), 0, 80);
+		tmp_ch_dz[CH_1_ROL] = my_deadzone((rc_ch->channel[CH_1_ROL] - 1500), 0, 40);
+		tmp_ch_dz[CH_2_PIT] = my_deadzone((rc_ch->channel[CH_2_PIT] - 1500), 0, 40);
+		tmp_ch_dz[CH_3_THR] = my_deadzone((rc_ch->channel[CH_3_THR] - 1500), 0, 80);
+		tmp_ch_dz[CH_4_YAW] = my_deadzone((rc_ch->channel[CH_4_YAW] - 1500), 0, 80);
 		//准备上锁时，ROL,PIT,YAW无效
 		if (lx_state_get_pre_locking())	{
 			tmp_ch_dz[CH_1_ROL] = 0;
@@ -115,15 +113,16 @@ void rt_tar_task(void)
 		//注意正负号需要满足ANO坐标系定义，一般情况姿态角表示方向（包括上位机）和遥控摇杆反向都与飞控使用的ANO坐标系不同。
 		s_rt_tar.rol = tmp_ch_dz[CH_1_ROL] * 0.00217f * MAX_ANGLE;
 		s_rt_tar.pit = -tmp_ch_dz[CH_2_PIT] * 0.00217f * MAX_ANGLE;		//因为摇杆俯仰方向和定义的俯仰方向相反，所以取负
-		s_rt_tar.thr = (rc_ch.channel[CH_3_THR] - 1000);		//0.1%
+		s_rt_tar.thr = (rc_ch->channel[CH_3_THR] - 1000);		//0.1%
 		//#####(实时控制帧，自主开发闭环控制，在这里赋值即可)##############
 
-		s_rt_tar.vel_x = drone_algorithm_Y.body_vel.body_vel_x;
-		s_rt_tar.vel_y = drone_algorithm_Y.body_vel.body_vel_y;
-		s_rt_tar.vel_z = drone_algorithm_Y.body_vel.body_vel_z;
-		s_rt_tar.yaw_dps = drone_algorithm_Y.body_vel.body_vel_yaw;
-		
-		
+		const body_vel_T *body_vel = fc_ctrl_get_body_vel();
+
+		s_rt_tar.vel_x = body_vel->body_vel_x;
+		s_rt_tar.vel_y = body_vel->body_vel_y;
+		s_rt_tar.vel_z = body_vel->body_vel_z;
+		s_rt_tar.yaw_dps = body_vel->body_vel_yaw;
+
 		ano_put_event(g_lx_ano, LX_RT_TAR_TX);
 
 	}
@@ -138,12 +137,22 @@ void rt_tar_task(void)
 /* ============= snap 函数 =========== */
 void lx_get_fused_vel(struct lx_vel *out)
 {
-    	*out = s_lx_fused_vel;
+    	*out = lx_fused_vel;
+}
+
+const struct lx_vel *lx_get_fused_vel_ptr(void)
+{
+    	return &lx_fused_vel;
 }
  
 void lx_get_fused_dis(struct lx_dis *out)
 {
     	*out = s_lx_fused_dis;
+}
+
+const struct lx_dis *lx_get_fused_dis_ptr(void)
+{
+    	return &s_lx_fused_dis;
 }
 
 void battery_get(struct lx_bat *out)

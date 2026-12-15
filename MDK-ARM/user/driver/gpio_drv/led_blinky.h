@@ -5,13 +5,12 @@
 #include "leds.h"
 #include "main.h"   
 
-
 enum led_blinky_prio{
-	GPIO_BLINK_PRIO_IDLE   	= 0,
-	GPIO_BLINK_PRIO_LOW   	= 1,
-	GPIO_BLINK_PRIO_NORMAL  = 10,
-	GPIO_BLINK_PRIO_HIGH    = 50,
-	GPIO_BLINK_PRIO_CRIT    = 255,
+	LED_BLINK_PRIO_IDLE   	= 0,
+	LED_BLINK_PRIO_LOW   	= 1,
+	LED_BLINK_PRIO_NORMAL  = 10,
+	LED_BLINK_PRIO_HIGH    = 50,
+	LED_BLINK_PRIO_CRIT    = 255,
 };
 
 
@@ -28,6 +27,6 @@ static inline int led_start_blinky_with_color(struct led_base *base, uint32_t co
 
 static inline void beep_short(void) 
 {
-	led_blinky_start(g_buzzer, 1, 300, GPIO_BLINK_PRIO_HIGH);
+	led_blinky_start(g_buzzer, 1, 300, LED_BLINK_PRIO_HIGH);
 }
 #endif /* _GPIO_DRV__H */

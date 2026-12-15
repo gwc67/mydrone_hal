@@ -141,7 +141,6 @@ void task_1ms(void *argument)
 	drone_algorithm_initialize();					/* matlab simulink 初始化 */
 	for(;;)	{
 		ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
-		drone_algorithm_step0();					/* matlab 逻辑 1ms */
 		pwm_out_put();
   	}
 
@@ -169,7 +168,6 @@ void task_100ms(void *argument)
 
 	for (;;) {
 		bat_sample();
-		
 		fc_state_switch_task();
 		data_monitor_update_all();
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(100));

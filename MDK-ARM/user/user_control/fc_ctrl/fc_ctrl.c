@@ -1,5 +1,5 @@
 #include "pos_pid.h"
-#include "my_control.h"
+#include "fc_ctrl.h"
 #include "ano_device_jesnano.h"
 #include "point.h"
 #include "kf_filiter.h"
@@ -37,38 +37,42 @@ void my_pos_pid(struct point *target, stable_T *pos_stable) {
 	pos_pid(&radar_sensor, &point,pos_stable, &body_vel, &ConstB, &Dw_pos);
 }
 
+const body_vel_T * fc_ctrl_get_body_vel(void) 
+{
+	return &body_vel;
+}
+
 static DW_vel_fusion_task_T dw_vel_fusion;
 static B_vel_fusion_task_T b_vel_fusion;
 static int16_t fused_vel[2];
-
-
 static of_sensor of_senor_data;
 
-void my_kf_filiter(void)
+void my_kf_filiter(int16_t *fused_vel_x, int16_t *fused_vel_y)
 {
-	const struct radar_speed *spd = jesnano_get_spd_ptr();
-	const struct anoof1_spd *of1 = anoof1_spd_get_ptr();
+	const struct radar_speed *radar_spd = jesnano_get_spd_ptr();
+	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
 
 	radar_vel_T radar_vel = {
-		.radar_vel_x = spd->spd_x_s,
-		.radar_vel_y = spd->spd_y_s,
-		.radar_vel_z = spd->spd_z_s,
+		.radar_vel_x = radar_spd->spd_x_s,
+		.radar_vel_y = radar_spd->spd_y_s,
+		.radar_vel_z = radar_spd->spd_z_s,
 		.vel_lost = data_monitor_is_lost(DATA_MONITOR_RADAR_SPEED),
 	};
 	
-	of_senor_data.of1_velx = of1->of1_dx;
-	of_senor_data.of1_vely = of1->of1_dy;
-	of_senor_data.of1_state = of1->of1_sta;
+	of_senor_data.of1_velx = of1_spd->of1_dx;
+	of_senor_data.of1_vely = of1_spd->of1_dy;
+	of_senor_data.of1_state = of1_spd->of1_sta;
 	of_senor_data.of_work_status = anoof_get_work_status();
 	of_senor_data.of_distance = anoof_get_alt();
 	
-	if(of1->of_quality > 250) {
-		of_senor_data.of1_velx = of1->of1_dx;
-		of_senor_data.of1_vely = of1->of1_dy;
+	if(of1_spd->of_quality > 250) {
+		of_senor_data.of1_velx = of1_spd->of1_dx;
+		of_senor_data.of1_vely = of1_spd->of1_dy;
 	}
 	
-
 	vel_fusion_task(&of_senor_data, &radar_vel, fused_vel, &b_vel_fusion,&dw_vel_fusion);
+	*fused_vel_x = fused_vel[0];
+	*fused_vel_y = fused_vel[1];
 }
 
 

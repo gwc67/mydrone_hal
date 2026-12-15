@@ -72,6 +72,8 @@ struct rc_channel {
 typedef  int (*sbus_channel_callback_t)(enum sbus_channel_id ch, enum sbus_switch_pos pos);
 
 void sbus_get_channel(struct rc_channel *out);
+const struct rc_channel *sbus_get_rc_channel(void);
+
 void sbus_sample(void);
 enum rc_state sbus_get_state(void);
 bool sbus_get_fail_safe(void);

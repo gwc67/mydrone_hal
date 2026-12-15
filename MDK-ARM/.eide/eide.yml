@@ -123,7 +123,7 @@ targets:
         - user/user_control/data_monitor
         - user/user_control/point
         - user/user_control/mydrone_hal_simulink/drone_algorithm_ert_rtw
-        - user/user_control/my_control
+        - user/user_control/fc_ctrl
       libList: []
     excludeList: []
     settings:

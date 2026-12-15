@@ -152,7 +152,7 @@ void led_blinky_init(void)
 {
 	led_blink_bind(g_led_ws2812, "ws2812_blinky");
 	led_blink_bind(g_buzzer, "buzzer_blinky");
-	led_blink_bind(g_lazzer, "buzzer_blinky");
+	led_blink_bind(g_lazzer, "lazzer_blinky");
 }
 
 DRIVER_INIT_2(led_blinky_init);

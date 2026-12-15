@@ -110,6 +110,11 @@ void sbus_get_channel(struct rc_channel *out)
     		*out = input_raw.rc_ch;
 }
 
+const struct rc_channel *sbus_get_rc_channel(void)
+{
+	return &input_raw.rc_ch;
+}
+
 
 /* =====================================  操作摇杆的动作识别 ============================== */
 
