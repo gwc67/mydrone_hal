@@ -200,6 +200,11 @@ void lx_get_state(struct lx_state *out)
 		*out = s_lx_state;
 }
 
+uint8_t lx_get_mode(void) 
+{
+	return s_lx_state.fc_mode_cmd;
+}
+
 uint8_t lx_get_unlock_state(void)
 {
 	return s_lx_state.unlock_cmd;

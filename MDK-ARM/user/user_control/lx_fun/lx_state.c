@@ -197,49 +197,25 @@ bool lx_state_get_pre_locking(void)
 
 
 
-int sbus_channel_callback_test(enum sbus_channel_id ch, enum sbus_switch_pos pos)
+int sbus_cb(enum sbus_channel_id ch, enum sbus_switch_pos pos)
 {
 	if (ch == SBUS_CH_SWA) {
-		if (pos == SBUS_SW_POS_HIGH) {
-			ano_printf(g_com_ano, "SWA_STATE_IS_HIGH", pos);
-		} else if (pos == SBUS_SW_POS_MID) {
-			ano_printf(g_com_ano, "SWA_STATE_IS_MID", pos);
-		} else if (pos == SBUS_SW_POS_LOW) {
-			ano_printf(g_com_ano, "SWA_STATE_IS_LOW", pos);
-		}
+		
 	} else if (ch == SBUS_CH_SWB) {
-		if (pos == SBUS_SW_POS_HIGH) {
-			ano_printf(g_com_ano, "SWB_STATE_IS_HIGH", pos);
-		} else if (pos == SBUS_SW_POS_MID) {
-			ano_printf(g_com_ano, "SWB_STATE_IS_MID", pos);
-		} else if (pos == SBUS_SW_POS_LOW) {
-			ano_printf(g_com_ano, "SWB_STATE_IS_LOW", pos);
-		}
+		
 	} else if (ch == SBUS_CH_SWC) {
-		if (pos == SBUS_SW_POS_HIGH) {
-			ano_printf(g_com_ano, "SWC_STATE_IS_HIGH", pos);
-		} else if (pos == SBUS_SW_POS_MID) {
-			ano_printf(g_com_ano, "SWC_STATE_IS_MID", pos);
-		} else if (pos == SBUS_SW_POS_LOW) {
-			ano_printf(g_com_ano, "SWC_STATE_IS_LOW", pos);
-		}
+		
 	}  else if (ch == SBUS_CH_SWD) {
-		if (pos == SBUS_SW_POS_HIGH) {
-			ano_printf(g_com_ano, "SWD_STATE_IS_HIGH", pos);
-		} else if (pos == SBUS_SW_POS_MID) {
-			ano_printf(g_com_ano, "SWD_STATE_IS_MID", pos);
-		} else if (pos == SBUS_SW_POS_LOW) {
-			ano_printf(g_com_ano, "SWD_STATE_IS_LOW", pos);
-		}
+
 	}  else if (ch == SBUS_CH_VRA) {
 		static uint8_t count_1 = 0;
 		static uint8_t count_2 = 0;
 		if (pos == SBUS_SW_POS_HIGH) {
-			led_start_blinky_with_color(g_led_ws2812, LED_COLOR_BLUE,2, 300, LED_BLINK_PRIO_LOW);
+			led_start_blinky_with_color(LED_COLOR_BLUE,2, 300, LED_BLINK_PRIO_LOW);
 			count_1++;
 			count_2 = 0;
 			if (count_1 == 3) {
-				led_start_blinky_with_color(g_led_ws2812, LED_COLOR_GREEN, 2, 300, LED_BLINK_PRIO_HIGH);
+				led_start_blinky_with_color(LED_COLOR_GREEN, 2, 300, LED_BLINK_PRIO_HIGH);
 				HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port, Radar_Ctrl_Pin, GPIO_PIN_SET);
 				count_1 = 0;
 			}
@@ -249,9 +225,9 @@ int sbus_channel_callback_test(enum sbus_channel_id ch, enum sbus_switch_pos pos
 		} else if (pos == SBUS_SW_POS_LOW) {
 			count_1 = 0;
 			count_2++;
-			led_start_blinky_with_color(g_led_ws2812, LED_COLOR_MAGENTA,2, 300, LED_BLINK_PRIO_LOW);
+			led_start_blinky_with_color(LED_COLOR_MAGENTA,2, 300, LED_BLINK_PRIO_LOW);
 			if (count_2 == 3) {
-				led_start_blinky_with_color(g_led_ws2812, LED_COLOR_RED,2, 300, LED_BLINK_PRIO_HIGH);
+				led_start_blinky_with_color(LED_COLOR_RED,2, 300, LED_BLINK_PRIO_HIGH);
 				HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port, Radar_Ctrl_Pin, GPIO_PIN_RESET);
 				count_2 = 0;
 			}
@@ -260,5 +236,5 @@ int sbus_channel_callback_test(enum sbus_channel_id ch, enum sbus_switch_pos pos
 
 	return 0;
 }
-SBUS_STATE_REGISTER_DEFINE(test, sbus_channel_callback_test);
+SBUS_STATE_REGISTER_DEFINE(test, sbus_cb);
 

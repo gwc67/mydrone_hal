@@ -41,6 +41,7 @@ enum sbus_switch_pos {
 	SBUS_SW_POS_HIGH = 0,
 	SBUS_SW_POS_MID,
 	SBUS_SW_POS_LOW,
+	SUBS_SW_POS_FAULT,
 };
 
 /**
@@ -72,13 +73,20 @@ struct rc_channel {
 typedef  int (*sbus_channel_callback_t)(enum sbus_channel_id ch, enum sbus_switch_pos pos);
 
 void sbus_get_channel(struct rc_channel *out);
+
 const struct rc_channel *sbus_get_rc_channel(void);
 
 void sbus_sample(void);
+
 enum rc_state sbus_get_state(void);
+
 bool sbus_get_fail_safe(void);
+
 void sbus_state_register_cb(sbus_channel_callback_t cb);
+
 void fc_state_switch_task(void);
+
+enum sbus_switch_pos sbus_get_pos(uint8_t id);
 
 #define SBUS_STATE_REGISTER_DEFINE(_name, _callback)      \
     /* 注意：这里不能用 static，否则链接器可能无法在 .dvr.b4 段中找到它 */ \

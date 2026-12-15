@@ -57,10 +57,10 @@ static int led_pwm_set_color(struct led_base* base, uint32_t color)
 	
 	// 启动DMA传输
 
-	me->is_active = true;
+	// me->is_active = true;
 	
-	for(int i = 0; i < me->channel_num; i++)
-		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t*)me->dma_buf, me->buf_len);	
+	// // for(int i = 0; i < me->channel_num; i++)
+	// // 	HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t*)me->dma_buf, me->buf_len);	
 	return 0;
 	
 }
@@ -83,6 +83,8 @@ static int led_pwm_toggle(struct led_base* base) {
 	me->is_active = !me->is_active;
 
 	uint16_t *current_dma_ptr = me->is_active ? me->dma_buf : dma_buf_off;
+
+
 	
 	for(int i = 0; i < me->channel_num; i++) 
 		HAL_TIM_PWM_Start_DMA(me->tim_handle, me->channels[i], (uint32_t *)current_dma_ptr, me->buf_len);	

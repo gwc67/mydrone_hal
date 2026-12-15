@@ -189,6 +189,13 @@ void sbus_state_register_cb(sbus_channel_callback_t cb)
 	sbus_state_callback = cb;
 }
 
+enum sbus_switch_pos sbus_get_pos(uint8_t id) 
+{
 
+	if (id < CH_NUM)
+		return sbus_state_data[id].ch;
+	else 
+		return SUBS_SW_POS_FAULT;
+}
 
 

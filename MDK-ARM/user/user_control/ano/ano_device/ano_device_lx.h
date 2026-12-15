@@ -3,6 +3,12 @@
 
 #include "main.h"
 
+enum {
+	LX_STATE_MODE_1 = 1,
+	LX_STATE_MODE_2,
+	LX_STATE_MODE_3,
+};
+
 struct lx_qua
 {
 	int16_t w_x10000;
@@ -47,5 +53,8 @@ void lx_get_qua(struct lx_qua *out);
 void lx_get_pwm(struct lx_pwm *out);
 void lx_get_state(struct lx_state *out);
 uint8_t lx_get_unlock_state(void);
+
+
+uint8_t lx_get_mode(void);
 
 #endif

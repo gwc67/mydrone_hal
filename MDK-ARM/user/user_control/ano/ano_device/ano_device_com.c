@@ -12,6 +12,7 @@
 #include "point.h"
 #include "path_planner.h"
 #include "drone_algorithm.h"
+#include "fly_task.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -59,14 +60,11 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	if (par_id == POS_Z_KP) {
 		
 	} else if (par_id == TARGET_POS1) {
-		drone_algorithm_U.target_x = 30;
-		drone_algorithm_U.target_y = 52;
-	} else if (par_id == TARGET_POS2) {
-		drone_algorithm_U.target_x = 30;
-		drone_algorithm_U.target_y = 30;
+		fly_task_set_mode(par_data);
+	} else if (par_id == TARGET_POS2) {		
+		
 	} else if (par_id == TARGET_POS3) {
-		drone_algorithm_U.target_x = 52;
-		drone_algorithm_U.target_y = 30;
+		
 	} else if (par_id == VEL_ENABLE) {
 		
 	} else if (par_id == READ_DATA) {
@@ -178,10 +176,9 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case USER_DATA1_TX: {
-		struct radar_pos pos;
-		jesnano_get_pos(&pos);
-		memcpy(data + *cnt_ptr,&pos,sizeof(pos));
-		*cnt_ptr += sizeof(pos);
+		const struct radar_pos *pos = jesnano_get_pos_ptr();
+		memcpy(data + *cnt_ptr,pos,sizeof(struct radar_pos));
+		*cnt_ptr += sizeof(struct radar_pos);
 
 		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_x, 4);
 		*cnt_ptr += 4;
@@ -190,8 +187,8 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_z, 4);
 		*cnt_ptr += 4;
 
-		memcpy(data + *cnt_ptr, &drone_algorithm_Y.body_vel, sizeof(body_vel_T));
-		*cnt_ptr += sizeof(body_vel_T);
+		memcpy(data + *cnt_ptr, &drone_algorithm_Y.body_vel, 6);
+		*cnt_ptr += 6;
 		
 		uint32_t current_tick = xTaskGetTickCount();
 		memcpy(data +*cnt_ptr,&current_tick,4);

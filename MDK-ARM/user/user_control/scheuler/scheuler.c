@@ -25,6 +25,7 @@
 #include "ano_device_anoof.h"
 #include "data_monitor.h"
 #include "drone_algorithm.h"
+#include "fly_task.h"
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -153,6 +154,7 @@ void task_10ms(void *argument)
 	last_wake_time = xTaskGetTickCount();
 	for(;;)	{
 		lx_fusion_task();
+		fly_task();
 		rt_tar_task();
 		sbus_sample();
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));

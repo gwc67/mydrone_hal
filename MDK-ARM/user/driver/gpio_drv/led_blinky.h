@@ -18,11 +18,11 @@ int led_blinky_stop(struct led_base* base);
 int led_blinky_start(struct led_base *base, uint8_t times,
 		uint16_t interval_ms, enum led_blinky_prio priority);
 
-static inline int led_start_blinky_with_color(struct led_base *base, uint32_t color,uint8_t times,
+static inline int led_start_blinky_with_color(uint32_t color,uint8_t times,
 		uint16_t interval_ms, enum led_blinky_prio priority) 
 {
-	led_set_color(base, color);		/* 同步set_color */
-	return led_blinky_start(base, times, interval_ms, priority);
+	led_set_color(g_led_ws2812, color);		/* 同步set_color */
+	return led_blinky_start(g_led_ws2812, times, interval_ms, priority);
 }
 
 static inline void beep_short(void) 
