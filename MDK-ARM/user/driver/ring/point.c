@@ -16,7 +16,7 @@ void point_queue_init(void)
 }
 DRIVER_INIT_1(point_queue_init);
 
-int add_point(int16_t x, int16_t y, int16_t z)
+int target_point_add(int16_t x, int16_t y, int16_t z, int16_t yaw, uint16_t wp_action)
 {
     struct point p = { .x = x, .y = y, .z = z };
     
@@ -24,13 +24,16 @@ int add_point(int16_t x, int16_t y, int16_t z)
     return sys_ringq_put(&point_queue, &p);
 }
 
-int get_point(struct point *out_p)
+int target_point_get(struct point *out)
 {
     // 返回 0 表示成功，-ENODATA 表示队列为空
-    return sys_ringq_get(&point_queue, out_p);
+    return sys_ringq_get(&point_queue, out);
 }
 
-
+bool target_point_empty(void)
+{
+	return sys_ringq_empty(&point_queue);
+}
 
 
 

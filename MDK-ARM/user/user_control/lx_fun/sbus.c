@@ -147,15 +147,15 @@ bool sbus_get_fail_safe(void)
 /* 只有2档的状态解析 */
 static inline enum sbus_switch_pos parse_2pos_switch(int16_t channel)
 {
-	return channel < 1500 ? SBUS_SW_POS_HIGH : SBUS_SW_POS_LOW;
+	return channel < 1500 ? SBUS_POS_HIGH : SBUS_POS_LOW;
 }
 
 /* 只有2档的状态解析 */
 
 static inline enum sbus_switch_pos parse_3pos_switch(int16_t channel)
 {
-	return (channel < 1200) ? SBUS_SW_POS_HIGH : 
-       (channel > 1800) ? SBUS_SW_POS_LOW : SBUS_SW_POS_MID;
+	return (channel < 1200) ? SBUS_POS_HIGH : 
+       (channel > 1800) ? SBUS_POS_LOW : SBUS_POS_MID;
 }
 
 
@@ -189,13 +189,13 @@ void sbus_state_register_cb(sbus_channel_callback_t cb)
 	sbus_state_callback = cb;
 }
 
-enum sbus_switch_pos sbus_get_pos(uint8_t id) 
+enum sbus_switch_pos sbus_get_pos(enum sbus_channel_id id) 
 {
 
-	if (id < CH_NUM)
+	if (id < SBUS_CH_NUM)
 		return sbus_state_data[id].ch;
 	else 
-		return SUBS_SW_POS_FAULT;
+		return SUBS_POS_FAULT;
 }
 
 

@@ -125,12 +125,12 @@ bool one_key_return_home(void)
 			.cmds[0] = 0x00,
 			.cmds[1] = 0x07,
 		};
-		ano_send_cmd(g_lx_ano,&cmd);
+		ano_send_cmd(g_lx_ano,&cmd); 
 		return true;
-
 	} else {
 		return false;
 	}
+	
 }
 
 bool one_key_land(void)

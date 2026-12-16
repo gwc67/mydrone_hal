@@ -64,7 +64,6 @@ static void blinky_work_handler(TimerHandle_t xTimer)
 	}
 }
 
-//
 int led_blinky_start(struct led_base *base, uint8_t times,
 		uint16_t interval_ms, enum led_blinky_prio priority)
 {

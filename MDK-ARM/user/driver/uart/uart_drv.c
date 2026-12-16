@@ -4,7 +4,7 @@
 #include "mesc.h"
 #include "uart_drv.h"
 #include "stdarg.h"
-void _sys_exit(int x)
+/* void _sys_exit(int x)
 {
     x = x;
 }
@@ -49,7 +49,7 @@ void printk(const char* fmt, ...)
 	va_start(ap, fmt);
 	printk_keneral(fmt, ap);
 	va_end(ap);
-}
+} */
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {

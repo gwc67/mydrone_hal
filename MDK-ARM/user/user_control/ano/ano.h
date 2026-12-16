@@ -76,4 +76,10 @@ int ano_check_0back(struct ano_base*me);
 int ano_check_frame(uint8_t *data, uint8_t len8);
 int ano_printf(struct ano_base* base, const char *str, int32_t value);
 
+
+static inline void printk(const char *str, int32_t value)
+{
+	ano_printf(g_com_ano, str, value);
+}
+
 #endif

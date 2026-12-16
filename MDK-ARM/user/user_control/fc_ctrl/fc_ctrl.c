@@ -13,7 +13,7 @@ static body_vel_T body_vel;
 const static ConstB_pos_pid_T ConstB;
 static DW_pos_pid_T Dw_pos;
 
-void my_pos_pid(struct point *target, stable_T *pos_stable) {
+void fly_line_pid(struct point *target, stable_T *pos_stable) {
 	const struct radar_pos *pos = jesnano_get_pos_ptr();
 	const struct radar_qua *qua = jesnano_get_qua_ptr();
 	radar_sensor_T radar_sensor = {

@@ -8,6 +8,7 @@
 #include "mesc.h"
 #include "led_blinky.h"
 #include "leds.h"
+#include "lx_state.h"
 
 #define LED_NUM 3
 
@@ -75,10 +76,9 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	}
 	break;
 	case LX_RT_TAR_TX: {
-		struct rt_tar snap;
-		rt_tar_get(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct rt_tar *snap = rt_tar_get();
+		memcpy(data + *cnt_ptr, snap, sizeof(struct rt_tar));
+		*cnt_ptr += sizeof(struct rt_tar);
 	}
 	break;
 	case 0xe0: {

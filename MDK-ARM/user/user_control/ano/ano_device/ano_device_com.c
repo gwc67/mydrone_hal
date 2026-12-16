@@ -13,6 +13,7 @@
 #include "path_planner.h"
 #include "drone_algorithm.h"
 #include "fly_task.h"
+#include "lx_state.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -147,10 +148,9 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case RT_DATA_TX: {
-		struct rt_tar snap;
-		rt_tar_get(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct rt_tar *snap = rt_tar_get();
+		memcpy(data + *cnt_ptr, snap, sizeof(struct rt_tar));
+		*cnt_ptr += sizeof(struct rt_tar);
 	}
 	break;
 	case FUSION_VEL_TX: {

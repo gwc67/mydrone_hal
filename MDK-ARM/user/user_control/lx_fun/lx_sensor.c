@@ -17,19 +17,13 @@
 static struct lx_vel lx_fused_vel;  // 融合速度
 static struct lx_dis s_lx_fused_dis;  // 融合速度
 static struct lx_bat s_battary;
-static struct rt_tar s_rt_tar; 
+
 
 #define LX_GEN_VEL_TX  0x33
 #define LX_GEN_DIS_TX  0x34
 #define LX_RT_TAR_TX   0x41
 
 
-#define MAX_ANGLE 3500	//最大打杆时角度， 单位 0.01度
-#define MAX_YAW_DPS 200 //最大打杆时YAW角速度，单位度每秒
-//
-#define MAX_VELOCITY 500  //最大打杆时水平速度，单位厘米每秒
-#define MAX_VER_VEL_P 300 //最大打杆时垂直正速度，单位厘米每秒
-#define MAX_VER_VEL_N 200 //最大打杆时垂直负速度，单位厘米每秒
 
 
 
@@ -89,47 +83,7 @@ void pwm_out_put(void)
 
 
 
-void rt_tar_task(void)
-{
 
-	bool rc_fail_safe = sbus_get_fail_safe();
-
-	if (rc_fail_safe == false) {
-		const struct rc_channel *rc_ch = sbus_get_rc_channel();
-		
-		float tmp_ch_dz[4];
-		tmp_ch_dz[CH_1_ROL] = my_deadzone((rc_ch->channel[CH_1_ROL] - 1500), 0, 40);
-		tmp_ch_dz[CH_2_PIT] = my_deadzone((rc_ch->channel[CH_2_PIT] - 1500), 0, 40);
-		tmp_ch_dz[CH_3_THR] = my_deadzone((rc_ch->channel[CH_3_THR] - 1500), 0, 80);
-		tmp_ch_dz[CH_4_YAW] = my_deadzone((rc_ch->channel[CH_4_YAW] - 1500), 0, 80);
-		//准备上锁时，ROL,PIT,YAW无效
-		if (lx_state_get_pre_locking())	{
-			tmp_ch_dz[CH_1_ROL] = 0;
-			tmp_ch_dz[CH_2_PIT] = 0;
-			tmp_ch_dz[CH_4_YAW] = 0;
-		}
-		//摇杆转换姿态量、油门量
-		//注意0.00217f和0.00238f是为了对应的补偿死区减小的部分，原本为0.002f，±500转换到±1。
-		//注意正负号需要满足ANO坐标系定义，一般情况姿态角表示方向（包括上位机）和遥控摇杆反向都与飞控使用的ANO坐标系不同。
-		s_rt_tar.rol = tmp_ch_dz[CH_1_ROL] * 0.00217f * MAX_ANGLE;
-		s_rt_tar.pit = -tmp_ch_dz[CH_2_PIT] * 0.00217f * MAX_ANGLE;		//因为摇杆俯仰方向和定义的俯仰方向相反，所以取负
-		s_rt_tar.thr = (rc_ch->channel[CH_3_THR] - 1000);		//0.1%
-		//#####(实时控制帧，自主开发闭环控制，在这里赋值即可)##############
-
-		const body_vel_T *body_vel = fc_ctrl_get_body_vel();
-
-		s_rt_tar.vel_x = body_vel->body_vel_x;
-		s_rt_tar.vel_y = body_vel->body_vel_y;
-		s_rt_tar.vel_z = body_vel->body_vel_z;
-		s_rt_tar.yaw_dps = body_vel->body_vel_yaw;
-
-		ano_put_event(g_lx_ano, LX_RT_TAR_TX);
-
-	}
-	
-	
-	
-}
 
 
 
@@ -160,14 +114,6 @@ void battery_get(struct lx_bat *out)
     	*out = s_battary;
 }
 
-void rt_tar_get(struct rt_tar *out)
-{
-    	*out = s_rt_tar;
-}
 
-void lx_set_rt_tar(struct rt_tar *tar)
-{
-	s_rt_tar = *tar;
-}
 
 

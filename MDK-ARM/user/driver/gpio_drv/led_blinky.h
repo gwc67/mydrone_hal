@@ -27,6 +27,6 @@ static inline int led_start_blinky_with_color(uint32_t color,uint8_t times,
 
 static inline void beep_short(void) 
 {
-	led_blinky_start(g_buzzer, 1, 300, LED_BLINK_PRIO_HIGH);
+	led_blinky_start(g_buzzer, 1, 500, LED_BLINK_PRIO_HIGH);
 }
 #endif /* _GPIO_DRV__H */

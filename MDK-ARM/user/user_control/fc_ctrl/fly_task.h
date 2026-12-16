@@ -10,9 +10,12 @@ enum {
 	QUESTION_MODE_NUM,
 };
 
-enum fly_phase {
+enum {
 	FLY_PHASE_IDLE = 0,	
-	
+	FLY_PHASE_TAKE_OFF_DELAY,
+	FLY_PHASE_ALT_HOLD,
+	FLY_PHASE_PATROL,
+	FLY_PHASE_DOWN,
 };
 
 void fly_task(void);

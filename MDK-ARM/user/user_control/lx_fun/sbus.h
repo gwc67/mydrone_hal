@@ -33,15 +33,15 @@ enum rc_state {
 
 /**
  * enum sbus_switch_pos - SBUS 拨杆的物理位置状态
- * @SBUS_SW_POS_HIGH: 拨杆处于高位 (High)
- * @SBUS_SW_POS_MID:  拨杆处于中位 (Middle)
- * @SBUS_SW_POS_LOW:  拨杆处于低位 (Low)
+ * @SBUS_POS_HIGH: 拨杆处于高位 (High)
+ * @SBUS_POS_MID:  拨杆处于中位 (Middle)
+ * @SBUS_POS_LOW:  拨杆处于低位 (Low)
  */
 enum sbus_switch_pos {
-	SBUS_SW_POS_HIGH = 0,
-	SBUS_SW_POS_MID,
-	SBUS_SW_POS_LOW,
-	SUBS_SW_POS_FAULT,
+	SBUS_POS_HIGH = 0,
+	SBUS_POS_MID,
+	SBUS_POS_LOW,
+	SUBS_POS_FAULT,
 };
 
 /**
@@ -86,7 +86,7 @@ void sbus_state_register_cb(sbus_channel_callback_t cb);
 
 void fc_state_switch_task(void);
 
-enum sbus_switch_pos sbus_get_pos(uint8_t id);
+enum sbus_switch_pos sbus_get_pos(enum sbus_channel_id id);
 
 #define SBUS_STATE_REGISTER_DEFINE(_name, _callback)      \
     /* 注意：这里不能用 static，否则链接器可能无法在 .dvr.b4 段中找到它 */ \
