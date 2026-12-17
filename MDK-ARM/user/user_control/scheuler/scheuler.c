@@ -161,6 +161,9 @@ void task_10ms(void *argument)
   	}
 }
 
+#include "path_planner.h"
+
+// extern bool test_point;
 
 void task_100ms(void *argument)
 {
@@ -171,6 +174,13 @@ void task_100ms(void *argument)
 	for (;;) {
 		bat_sample();
 		fc_state_switch_task();
+
+		// if (test_point == true) {
+		// 	test_point = false;
+		// 	plan_path();
+		// }
+		
+		
 		data_monitor_update_all();
 		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(99));
 	}

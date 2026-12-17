@@ -48,17 +48,17 @@
 
 #define SET_QUESTION_MODE	0x0A
 #define FLY_TASK_DEBUG		0x0B
+#define FLY_TASK_TEST_POINT	0x0C
 
-
-bool test_point = false;
+// bool test_point = false;
 
 
 static void par_set_param(uint8_t par_id, uint32_t par_data)
 {
 	float par_data_f = par_data * 0.001f; 
 	
-	if (par_id == POS_Z_KP) {
-		
+	if (par_id == FLY_TASK_TEST_POINT) {
+		// test_point = true;
 	} else if (par_id == SET_QUESTION_MODE) {
 		fly_task_set_mode(par_data);
 		printk("question_mode", PRINTK_COLOR_RED);

@@ -20,6 +20,6 @@ struct point {
 int target_point_get(struct point *out);
 int target_point_add(int16_t x, int16_t y, int16_t z, int16_t yaw, uint16_t wp_action);
 bool target_point_empty(void);
-
+void target_point_reset(void);
 
 #endif /* _POINT__H */

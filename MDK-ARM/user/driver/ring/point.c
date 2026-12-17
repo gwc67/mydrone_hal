@@ -41,5 +41,10 @@ bool target_point_empty(void)
 	return sys_ringq_empty(&point_queue);
 }
 
+void target_point_reset(void)
+{
+	return sys_ringq_reset(&point_queue);
+}
+
 
 

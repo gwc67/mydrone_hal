@@ -4,6 +4,7 @@
 #include "ringq.h"
 
 
+
 static const int8_t dir[4][2] = {
     { 0,  1},  // 右
     { 1,  0},  // 下
@@ -31,6 +32,64 @@ static uint8_t path_buf[ROW_MAX * COL_MAX][2];
 
 DEFINE_RINGQ(queue, struct flight_path, 32);
 DEFINE_RINGQ(flight, struct flight_path, 200);
+DEFINE_RINGQ(flight_cmp, struct flight_path, 200);
+
+/*
+ * 压缩航点：去掉同一直线上的中间点，只保留转折点和首尾点
+ * 结果写回 flight 队列
+ */
+void flight_path_compress(void)
+{
+
+	struct flight_path cur, prev, tmp;
+	int8_t dir_x = 0, dir_y = 0;    /* 当前段行进方向 */
+	bool first_seg = true;
+
+	flight_cmp_reset();
+
+	if (flight_empty())
+		return;
+
+	/* 首点保留 */
+	flight_get(&prev);
+	flight_cmp_put(&prev);
+
+	while (!flight_empty()) {
+		flight_get(&cur);
+
+		int8_t ndx = 0, ndy = 0;
+		if (cur.x != prev.x) 
+			ndx = (cur.x > prev.x) ? 1 : -1;
+		if (cur.y != prev.y)
+			ndy = (cur.y > prev.y) ? 1 : -1;
+
+		if (ndx == 0 && ndy == 0) {
+			/* 与上一点重合，直接丢弃 */
+			prev = cur;
+			continue;
+		}
+
+		if (first_seg) 		/* 第一段方向，prev(首点)已保留，无需再放入 */
+			first_seg = false;
+		else if (ndx != dir_x || ndy != dir_y)  /* 方向变化：prev 是转折点，保留 */
+			flight_cmp_put(&prev);
+			
+		dir_x = ndx;
+		dir_y = ndy;
+		prev = cur;
+	}
+
+	/* 尾点保留 */
+	flight_cmp_put(&prev);
+
+	/* 把压缩结果写回原 flight 队列 */
+	flight_reset();
+	while (!flight_cmp_empty()) {
+		flight_cmp_get(&tmp);
+		flight_put(&tmp);
+	}
+}
+
 
 static inline bool is_nofly_zone_horizontal(void)
 {
@@ -154,9 +213,13 @@ static bool bfs_shortest_path(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_M
 
 static bool visited_tmp[ROW_MAX][COL_MAX];
 
+
 void full_coverage_scan(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][COL_MAX]) {
     bool horizon = is_nofly_zone_horizontal();
     struct flight_path point_path;
+
+    /* 起点不生成对应的航点 */
+    visited[ROW_MAX - 1][0] = true;
 
     if (horizon) {
 		for (int i = ROW_MAX - 1; i >= 0; i--) {
@@ -250,7 +313,11 @@ void full_coverage_scan(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][CO
 	}
 }
 
-void test_bfc(void) 
+
+
+#define TASK_HEIGHT 140
+
+void plan_path(void) 
 {
 	
 
@@ -260,16 +327,16 @@ void test_bfc(void)
 
     	memset(visited, 0, sizeof(visited));
 
-	grid[5][0] = 0;
-	grid[6][0] = 0;
-	grid[7][0] = 0;
+	grid[6][1] = 0;
+	grid[6][2] = 0;
+	grid[6][3] = 0;
 		
-	nofly_zone[0][0] = 5;
+	nofly_zone[0][0] = 6;
 	nofly_zone[1][0] = 6;
-	nofly_zone[2][0] = 7;
-	nofly_zone[0][1] = 0;
-	nofly_zone[1][1] = 0;
-	nofly_zone[2][1] = 0;
+	nofly_zone[2][0] = 6;
+	nofly_zone[0][1] = 1;
+	nofly_zone[1][1] = 2;
+	nofly_zone[2][1] = 3;
 
 
 	/* 
@@ -278,25 +345,27 @@ void test_bfc(void)
 		1 1 1 1 1 1 1
 		1 1 1 1 1 1 1
 		1 1 1 1 1 1 1
-		1 0 1 1 1 1 1
-		1 0 1 1 1 1 1
-		1 0 1 1 1 1 1
+		1 1 1 1 1 1 1
+		1 0 0 0 1 1 1
+		1 1 1 1 1 1 1
 		s 1 1 1 1 1 1
 	*/	
 	// bfs_shortest_path(grid, visited, 0, 0, 2, 3);
 
 	full_coverage_scan(grid, visited);
+	flight_path_compress();
 
-	uint16_t count = 0;
+	// uint16_t count = 0;
 	
 	while (!flight_empty()) {
 		struct flight_path path;
 		flight_get(&path);
+		target_point_add(path.x * 50, path.y * 50, TASK_HEIGHT, 0, WP_ACTION_PASS);
 
-		count++;
-		ano_printf(g_com_ano, "count:", count);
-		ano_printf(g_com_ano, "row:", path.y);
-		ano_printf(g_com_ano, "col:", path.x);
+		// count++;
+		// printk_value("count:", count);
+		// printk_value("row:", path.y * 50);
+		// printk_value("col:", path.x * 50);
 		
 	}
 	

@@ -9,8 +9,10 @@
 #include "timer_drv\timer_drv.h"
 #include "fc_ctrl.h"
 #include "point.h"
+#include "path_planner.h"
 
 #define TASK_HEIGHT 80
+#define TASK_HEIGHT2 140
 #define LADN_HEIGHT -10
 
 struct fly_task {
@@ -54,6 +56,11 @@ static void fly_task_alt_hold(void);
 static void fly_task_patrol(void);
 static void fly_task_down(void);
 
+/* =====================================  QUESTION 2 =============================== */
+static  void fly_task_alt_hold_2(void);
+
+
+
 void fly_task(void) 
 {
 
@@ -83,7 +90,26 @@ void fly_task(void)
 				break;
 			}
 		} else if (fly_task_data.question_mode == QUESTION_MODE_2) {
-
+			switch (fly_task_data.fly_phase)
+			{
+			case FLY_PHASE_IDLE: 
+				fly_task_idle();
+			break;
+			case FLY_PHASE_TAKE_OFF_DELAY:
+				fly_task_off_delay();
+			break;
+			case FLY_PHASE_ALT_HOLD:
+				fly_task_alt_hold_2();
+			break;
+			case FLY_PHASE_PATROL:
+				fly_task_patrol();
+			break;
+			case FLY_PHASE_DOWN:
+				fly_task_down();
+			break;
+			default:
+				break;
+			}
 		} else {
 			
 		}
@@ -174,6 +200,27 @@ static void fly_task_down(void) {
 	} 
 	
 }
+
+
+
+/* =====================================  QUESTION 2 =============================== */
+
+static  void fly_task_alt_hold_2(void)
+{
+	fly_task_data.target_point.x = 0;
+	fly_task_data.target_point.y = 0;
+	fly_task_data.target_point.z = TASK_HEIGHT2;
+	fly_task_data.target_point.yaw = 0;
+	stable_T stable;
+	fly_line_pid(&fly_task_data.target_point, &stable);
+	if (stable.alt_stable) {
+		target_point_reset();
+		plan_path();
+		fly_task_data.fly_phase = FLY_PHASE_PATROL;		
+	}
+	
+}
+
 
 void fly_task_reset(void) 
 {
