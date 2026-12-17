@@ -11,7 +11,11 @@
 #define QUATER_SACLE 0.0001f
 
 static body_vel_T body_vel;
-static DW_pos_pid_T Dw_pos;
+
+enum {
+	PID_WORK = 0,
+	PID_RESET,
+};
 
 void fly_line_pid(struct point *target, stable_T *pos_stable) {
 	const struct radar_pos *pos = jesnano_get_pos_ptr();
@@ -34,7 +38,7 @@ void fly_line_pid(struct point *target, stable_T *pos_stable) {
 		.target_z = target->z,
 	};
 
-	pos_pid(&radar_sensor, &point,pos_stable, &body_vel, &drone_algorithm_ConstB, &Dw_pos);
+	pos_pid(&radar_sensor, &point, PID_WORK,pos_stable, &body_vel, &drone_algorithm_ConstB.POS_PID, &drone_algorithm_DW.POS_PID, &drone_algorithm_PrevZCX);
 }
 
 const body_vel_T * fc_ctrl_get_body_vel(void) 
@@ -42,8 +46,17 @@ const body_vel_T * fc_ctrl_get_body_vel(void)
 	return &body_vel;
 }
 
-static DW_vel_fusion_task_T dw_vel_fusion;
-static B_vel_fusion_task_T b_vel_fusion;
+void fc_ctrl_reset_body_vel(void)
+{
+	radar_sensor_T radar_sensor = {0};
+	stable_T pos_stable = {0};
+	target_point_T point = {0};
+	
+	pos_pid(&radar_sensor, &point, PID_RESET,&pos_stable, &body_vel, &drone_algorithm_ConstB.POS_PID, &drone_algorithm_DW.POS_PID, &drone_algorithm_PrevZCX);
+	memset(&body_vel, 0, sizeof(body_vel_T));
+
+}
+
 static int16_t fused_vel[2];
 static of_sensor of_senor_data;
 
@@ -69,8 +82,10 @@ void my_kf_filiter(int16_t *fused_vel_x, int16_t *fused_vel_y)
 		of_senor_data.of1_velx = of1_spd->of1_dx;
 		of_senor_data.of1_vely = of1_spd->of1_dy;
 	}
+
+	vel_fusion_task(&of_senor_data, &radar_vel, fused_vel,
+                  &drone_algorithm_B.kf_filiter, &drone_algorithm_DW.kf_filiter);
 	
-	vel_fusion_task(&of_senor_data, &radar_vel, fused_vel, &b_vel_fusion,&dw_vel_fusion);
 	*fused_vel_x = fused_vel[0];
 	*fused_vel_y = fused_vel[1];
 }
@@ -78,7 +93,7 @@ void my_kf_filiter(int16_t *fused_vel_x, int16_t *fused_vel_y)
 
 void my_control_init(void)
 {
-	vel_fusion_task_Init(&dw_vel_fusion);	
+	drone_algorithm_initialize();
 }
 
 DRIVER_INIT_1(my_control_init);

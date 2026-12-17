@@ -175,6 +175,13 @@ static void fly_task_down(void) {
 	
 }
 
+void fly_task_reset(void) 
+{
+	fly_task_data.fly_phase = FLY_PHASE_IDLE;
+	fly_task_data.question_mode = NO_CHOOSE_QUESTION;
+	fc_ctrl_reset_body_vel();
+}
+
 void fly_task_set_mode(uint8_t mode)
 {
 	if (mode < QUESTION_MODE_NUM)

@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.62
+ * Model version                  : 1.64
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 09:54:31 2026
+ * C/C++ source code generated on : Thu Dec 17 17:47:30 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -14,13 +14,16 @@
  */
 
 #include "drone_algorithm_types.h"
+#include "rtwtypes.h"
 #include "pos_pid.h"
 #include <math.h>
 #include "drone_algorithm_private.h"
 #include "rt_nonfinite.h"
-#include "rtwtypes.h"
-#include "drone_algorithm.h"
+#include "zero_crossing_types.h"
 #include "rt_defines.h"
+
+/* Includes for objects with custom storage classes */
+#include "drone_algorithm.h"
 
 real32_T rt_atan2f_snf(real32_T u0, real32_T u1)
 {
@@ -60,9 +63,11 @@ real32_T rt_atan2f_snf(real32_T u0, real32_T u1)
 
 /* Output and update for atomic system: '<Root>/POS_PID ' */
 void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
-             *rtu_target, stable_T *rty_stable, body_vel_T *rty_body_vel, const
-             ConstB_pos_pid_T *localC, DW_pos_pid_T *localDW)
+             *rtu_target, uint8_T rtu_reset_signal, stable_T *rty_stable,
+             body_vel_T *rty_body_vel, const ConstB_pos_pid_T *localC,
+             DW_pos_pid_T *localDW, ZCE_pos_pid_T *localZCE)
 {
+  real_T tmp_5;
   int32_T k;
   int32_T tmp_0;
   int32_T tmp_1;
@@ -70,23 +75,24 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
   real32_T absxk;
   real32_T error_idx_0;
   real32_T error_idx_1;
-  real32_T rtb_Product_i;
-  real32_T rtb_Product_j;
-  real32_T rtb_Sum_i;
-  real32_T rtb_Sum_p;
+  real32_T raw;
+  real32_T rtb_Subtract;
+  real32_T rtb_UnitDelay;
+  real32_T rtb_uDLookupTable;
   real32_T scale;
   real32_T t;
   real32_T tmp_3;
+  real32_T tmp_4;
   uint32_T tmp;
   int16_T rtb_DataTypeConversion2[2];
+  int16_T rtb_body_vel_yaw;
   int16_T rtb_body_vel_z;
-  int16_T y_idx_1;
-  int16_T y_idx_2;
+  int16_T rtb_body_vel_z_a;
   boolean_T b_p;
   boolean_T exitg1;
   boolean_T p;
 
-  /* SignalConversion generated from: '<S23>/ SFunction ' incorporates:
+  /* SignalConversion generated from: '<S39>/ SFunction ' incorporates:
    *  DataTypeConversion: '<S3>/Data Type Conversion2'
    *  MATLAB Function: '<S4>/MATLAB Function'
    */
@@ -95,7 +101,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
 
   /* MATLAB Function: '<S4>/MATLAB Function' incorporates:
    *  DataTypeConversion: '<S3>/Data Type Conversion2'
-   *  SignalConversion generated from: '<S23>/ SFunction '
+   *  SignalConversion generated from: '<S39>/ SFunction '
    */
   p = false;
   b_p = true;
@@ -121,11 +127,11 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
     error_idx_0 = error_idx_1;
     absxk = fabsf(error_idx_1);
     if (absxk > 1.29246971E-26F) {
-      rtb_Sum_p = 1.0F;
+      rtb_UnitDelay = 1.0F;
       scale = absxk;
     } else {
       t = absxk / 1.29246971E-26F;
-      rtb_Sum_p = t * t;
+      rtb_UnitDelay = t * t;
     }
 
     localDW->start_point[1] = localDW->last_target_point[1];
@@ -133,15 +139,15 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
     absxk = fabsf(error_idx_1);
     if (absxk > scale) {
       t = scale / absxk;
-      rtb_Sum_p = rtb_Sum_p * t * t + 1.0F;
+      rtb_UnitDelay = rtb_UnitDelay * t * t + 1.0F;
       scale = absxk;
     } else {
       t = absxk / scale;
-      rtb_Sum_p += t * t;
+      rtb_UnitDelay += t * t;
     }
 
-    rtb_Sum_p = scale * sqrtf(rtb_Sum_p);
-    if (rtb_Sum_p > 2.22044605E-16F) {
+    rtb_UnitDelay = scale * sqrtf(rtb_UnitDelay);
+    if (rtb_UnitDelay > 2.22044605E-16F) {
       localDW->theta_1_c = rt_atan2f_snf(error_idx_1, error_idx_0);
       localDW->modulus = error_idx_0 * error_idx_0 + error_idx_1 * error_idx_1;
       localDW->modulus = sqrtf(localDW->modulus);
@@ -165,213 +171,246 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
 
   theta_1 = localDW->theta_1_c;
 
-  /* Sum: '<S8>/Sum' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   *  UnitDelay: '<S8>/Unit Delay1'
-   */
-  error_idx_1 = localDW->UnitDelay_DSTATE - localDW->UnitDelay1_DSTATE;
-
-  /* UnitDelay: '<S15>/Unit Delay' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = localDW->UnitDelay_DSTATE_g;
-
-  /* Sum: '<S15>/Add' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Constant: '<S3>/Constant3'
+  /* Abs: '<S27>/Abs' incorporates:
+   *  Abs: '<S25>/Abs'
+   *  Abs: '<S26>/Abs'
    *  Constant: '<S3>/Constant8'
-   *  Product: '<S15>/Product'
-   *  Sum: '<S8>/Sum1'
-   *  UnitDelay: '<S8>/Unit Delay'
+   *  Sum: '<S9>/Sum1'
    */
-  localDW->UnitDelay_DSTATE += (0.0F - scale) * pos_pid_ki * 0.01F + error_idx_1;
+  raw = fabsf(0.0F - scale);
 
-  /* Saturate: '<S15>/Saturation' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  if (localDW->UnitDelay_DSTATE > vel_intrgral_max) {
-    /* Saturate: '<S15>/Saturation' */
-    localDW->UnitDelay_DSTATE_g = vel_intrgral_max;
-  } else if (localDW->UnitDelay_DSTATE < -vel_intrgral_max) {
-    /* Saturate: '<S15>/Saturation' */
-    localDW->UnitDelay_DSTATE_g = -vel_intrgral_max;
-  } else {
-    /* Saturate: '<S15>/Saturation' */
-    localDW->UnitDelay_DSTATE_g = localDW->UnitDelay_DSTATE;
-  }
-
-  /* End of Saturate: '<S15>/Saturation' */
-
-  /* Memory: '<S14>/Memory' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = localDW->Memory_PreviousInput;
-
-  /* Product: '<S14>/Divide' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Sum: '<S14>/Subtract'
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = (scale - localDW->UnitDelay_DSTATE) *
-    localC->Gain_d / 0.01F;
-
-  /* Saturate: '<S14>/Saturation' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  if (localDW->UnitDelay_DSTATE > 10.0F) {
-    localDW->UnitDelay_DSTATE = 10.0F;
-  } else if (localDW->UnitDelay_DSTATE < -10.0F) {
-    localDW->UnitDelay_DSTATE = -10.0F;
-  }
-
-  /* End of Saturate: '<S14>/Saturation' */
-
-  /* Sum: '<S8>/Add' incorporates:
-   *  Constant: '<S3>/Constant6'
+  /* Sum: '<S29>/Sum' incorporates:
+   *  Constant: '<S26>/Constant1'
+   *  Constant: '<S26>/Constant2'
+   *  Constant: '<S26>/Constant3'
    *  Constant: '<S3>/Constant8'
-   *  Product: '<S16>/Product'
-   *  Sum: '<S8>/Sum1'
-   *  UnitDelay: '<S8>/Unit Delay'
-   *  UnitDelay: '<S8>/Unit Delay1'
+   *  Constant: '<S9>/Constant2'
+   *  Lookup_n-D: '<S26>/1-D Lookup Table'
+   *  Product: '<S26>/Product'
+   *  Product: '<S29>/Product'
+   *  Sum: '<S9>/Sum'
+   *  Sum: '<S9>/Sum1'
+   *  UnitDelay: '<S9>/Unit Delay'
+   *  UnitDelay: '<S9>/Unit Delay1'
    */
-  localDW->UnitDelay1_DSTATE = ((0.0F - scale) * pos_pid_kp +
-    localDW->UnitDelay_DSTATE_g) + localDW->UnitDelay_DSTATE;
+  error_idx_1 = (0.0F - scale) * (look1_iflf_linlcapw(raw, &pos_err_table[0],
+    &ki_gain_table[0], 3U) * pos_pid_z_ki) * 0.01F + (localDW->UnitDelay_DSTATE
+    - localDW->UnitDelay1_DSTATE);
 
-  /* Saturate: '<S8>/Saturation' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay1'
+  /* Delay: '<S31>/Delay2' incorporates:
+   *  Delay: '<S17>/Delay'
+   *  Delay: '<S17>/Delay2'
+   *  Delay: '<S24>/Delay'
+   *  Delay: '<S24>/Delay2'
+   *  Delay: '<S31>/Delay'
+   *  Delay: '<S38>/Delay'
+   *  Delay: '<S38>/Delay2'
    */
-  if (localDW->UnitDelay1_DSTATE > 15.0F) {
-    error_idx_1 = 15.0F;
-  } else if (localDW->UnitDelay1_DSTATE < -15.0F) {
-    error_idx_1 = -15.0F;
-  } else {
-    error_idx_1 = localDW->UnitDelay1_DSTATE;
+  k = (rtu_reset_signal > 0);
+  if ((((localZCE->Delay2_Reset_ZCE == POS_ZCSIG) != k) &&
+       (localZCE->Delay2_Reset_ZCE != UNINITIALIZED_ZCSIG)) || (rtu_reset_signal
+       != 0)) {
+    localDW->Delay2_DSTATE = 0.0F;
   }
 
-  /* End of Saturate: '<S8>/Saturation' */
+  localZCE->Delay2_Reset_ZCE = (ZCSigState)(rtu_reset_signal > 0);
+
+  /* Delay: '<S31>/Delay' */
+  if ((((localZCE->Delay_Reset_ZCE == POS_ZCSIG) != k) &&
+       (localZCE->Delay_Reset_ZCE != UNINITIALIZED_ZCSIG)) || (rtu_reset_signal
+       != 0)) {
+    localDW->Delay_DSTATE = 0.0;
+  }
+
+  localZCE->Delay_Reset_ZCE = localZCE->Delay2_Reset_ZCE;
+
+  /* Sum: '<S31>/Sum1' incorporates:
+   *  Delay: '<S31>/Delay'
+   *  Delay: '<S31>/Delay2'
+   *  Gain: '<S31>/Gain'
+   *  Sum: '<S31>/Sum'
+   */
+  localDW->Delay_DSTATE += (error_idx_1 + localDW->Delay2_DSTATE) * 0.005F;
+
+  /* Saturate: '<S29>/Saturation' incorporates:
+   *  Delay: '<S31>/Delay'
+   */
+  if (localDW->Delay_DSTATE > vel_intrgral_max) {
+    tmp_5 = vel_intrgral_max;
+  } else if (localDW->Delay_DSTATE < vel_intrgral_min) {
+    tmp_5 = vel_intrgral_min;
+  } else {
+    tmp_5 = localDW->Delay_DSTATE;
+  }
+
+  /* Sum: '<S9>/Add' incorporates:
+   *  Abs: '<S27>/Abs'
+   *  Constant: '<S25>/Constant1'
+   *  Constant: '<S25>/Constant2'
+   *  Constant: '<S25>/Constant4'
+   *  Constant: '<S27>/Constant'
+   *  Constant: '<S27>/Constant1'
+   *  Constant: '<S27>/Constant2'
+   *  Constant: '<S3>/Constant8'
+   *  Gain: '<S28>/Gain'
+   *  Lookup_n-D: '<S25>/1-D Lookup Table'
+   *  Lookup_n-D: '<S27>/1-D Lookup Table'
+   *  Memory: '<S28>/Memory'
+   *  Product: '<S25>/Product'
+   *  Product: '<S27>/Product'
+   *  Product: '<S28>/Divide'
+   *  Product: '<S30>/Product'
+   *  Saturate: '<S29>/Saturation'
+   *  Sum: '<S28>/Subtract'
+   *  Sum: '<S9>/Sum1'
+   *  UnitDelay: '<S9>/Unit Delay1'
+   */
+  localDW->UnitDelay1_DSTATE = (look1_iflf_linlcapw(raw, &pos_err_table[0],
+    &kp_gain_table[0], 3U) * pos_pid_z_kp * (0.0F - scale) + (real32_T)tmp_5) +
+    (real32_T)((scale - localDW->Memory_PreviousInput) * -(look1_iflf_linlcapw
+    (raw, &pos_err_table[0], &kd_gain_table[0], 3U) * 0.0) /
+               0.0099999997764825821);
+
+  /* Saturate: '<S9>/Saturation' incorporates:
+   *  UnitDelay: '<S9>/Unit Delay1'
+   */
+  if (localDW->UnitDelay1_DSTATE > vel_out_max) {
+    localDW->UnitDelay_DSTATE = vel_out_max;
+  } else if (localDW->UnitDelay1_DSTATE < vel_out_min) {
+    localDW->UnitDelay_DSTATE = vel_out_min;
+  } else {
+    localDW->UnitDelay_DSTATE = localDW->UnitDelay1_DSTATE;
+  }
+
+  /* End of Saturate: '<S9>/Saturation' */
 
   /* Sum: '<S7>/Sum1' incorporates:
    *  MATLAB Function: '<S4>/MATLAB Function'
-   *  UnitDelay: '<S8>/Unit Delay'
    */
-  localDW->UnitDelay_DSTATE = localDW->modulus - error_idx_0;
+  t = localDW->modulus - error_idx_0;
 
-  /* Product: '<S13>/Product' incorporates:
-   *  Constant: '<S3>/Constant6'
-   *  UnitDelay: '<S8>/Unit Delay'
+  /* Abs: '<S13>/Abs' incorporates:
+   *  Abs: '<S11>/Abs'
+   *  Abs: '<S12>/Abs'
    */
-  absxk = pos_pid_kp * localDW->UnitDelay_DSTATE;
+  raw = fabsf(t);
 
-  /* Product: '<S12>/Product' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Constant: '<S3>/Constant3'
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  t = localDW->UnitDelay_DSTATE * pos_pid_ki * 0.01F;
-
-  /* UnitDelay: '<S7>/Unit Delay1' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = localDW->UnitDelay1_DSTATE_n;
-
-  /* Sum: '<S7>/Sum' incorporates:
+  /* Sum: '<S15>/Sum' incorporates:
+   *  Constant: '<S12>/Constant1'
+   *  Constant: '<S12>/Constant2'
+   *  Constant: '<S12>/Constant3'
+   *  Constant: '<S7>/Constant2'
+   *  Lookup_n-D: '<S12>/1-D Lookup Table'
+   *  Product: '<S12>/Product'
+   *  Product: '<S15>/Product'
+   *  Sum: '<S7>/Sum'
    *  UnitDelay: '<S7>/Unit Delay'
-   *  UnitDelay: '<S8>/Unit Delay'
+   *  UnitDelay: '<S7>/Unit Delay1'
    */
-  rtb_Sum_p = localDW->UnitDelay_DSTATE_gs - localDW->UnitDelay_DSTATE;
+  absxk = look1_iflf_linlcapw(raw, &pos_err_table[0], &ki_gain_table[0], 3U) *
+    pos_pid_z_ki * t * 0.01F + (localDW->UnitDelay_DSTATE_m -
+    localDW->UnitDelay1_DSTATE_g);
 
-  /* UnitDelay: '<S12>/Unit Delay' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = localDW->UnitDelay_DSTATE_e;
+  /* Delay: '<S17>/Delay2' */
+  if ((((localZCE->Delay2_Reset_ZCE_k == POS_ZCSIG) != k) &&
+       (localZCE->Delay2_Reset_ZCE_k != UNINITIALIZED_ZCSIG)) ||
+      (rtu_reset_signal != 0)) {
+    localDW->Delay2_DSTATE_a = 0.0F;
+  }
 
-  /* Sum: '<S12>/Add' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE += t + rtb_Sum_p;
+  localZCE->Delay2_Reset_ZCE_k = localZCE->Delay2_Reset_ZCE;
 
-  /* Saturate: '<S12>/Saturation' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
+  /* Delay: '<S17>/Delay' */
+  if ((((localZCE->Delay_Reset_ZCE_m == POS_ZCSIG) != k) &&
+       (localZCE->Delay_Reset_ZCE_m != UNINITIALIZED_ZCSIG)) ||
+      (rtu_reset_signal != 0)) {
+    localDW->Delay_DSTATE_j = 0.0;
+  }
+
+  localZCE->Delay_Reset_ZCE_m = localZCE->Delay2_Reset_ZCE;
+
+  /* Sum: '<S17>/Sum1' incorporates:
+   *  Delay: '<S17>/Delay'
+   *  Delay: '<S17>/Delay2'
+   *  Gain: '<S17>/Gain'
+   *  Sum: '<S17>/Sum'
    */
-  if (localDW->UnitDelay_DSTATE > vel_intrgral_max) {
-    /* Saturate: '<S12>/Saturation' */
-    localDW->UnitDelay_DSTATE_e = vel_intrgral_max;
-  } else if (localDW->UnitDelay_DSTATE < -vel_intrgral_max) {
-    /* Saturate: '<S12>/Saturation' */
-    localDW->UnitDelay_DSTATE_e = -vel_intrgral_max;
+  localDW->Delay_DSTATE_j += (absxk + localDW->Delay2_DSTATE_a) * 0.005F;
+
+  /* Saturate: '<S15>/Saturation' incorporates:
+   *  Delay: '<S17>/Delay'
+   */
+  if (localDW->Delay_DSTATE_j > vel_intrgral_max) {
+    tmp_5 = vel_intrgral_max;
+  } else if (localDW->Delay_DSTATE_j < vel_intrgral_min) {
+    tmp_5 = vel_intrgral_min;
   } else {
-    /* Saturate: '<S12>/Saturation' */
-    localDW->UnitDelay_DSTATE_e = localDW->UnitDelay_DSTATE;
+    tmp_5 = localDW->Delay_DSTATE_j;
   }
-
-  /* End of Saturate: '<S12>/Saturation' */
-
-  /* Memory: '<S11>/Memory' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = localDW->Memory_PreviousInput_b;
-
-  /* Product: '<S11>/Divide' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Sum: '<S11>/Subtract'
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = (error_idx_0 - localDW->UnitDelay_DSTATE) *
-    localC->Gain / 0.01F;
-
-  /* Saturate: '<S11>/Saturation' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  if (localDW->UnitDelay_DSTATE > 10.0F) {
-    localDW->UnitDelay_DSTATE = 10.0F;
-  } else if (localDW->UnitDelay_DSTATE < -10.0F) {
-    localDW->UnitDelay_DSTATE = -10.0F;
-  }
-
-  /* End of Saturate: '<S11>/Saturation' */
 
   /* Sum: '<S7>/Add' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
+   *  Abs: '<S13>/Abs'
+   *  Constant: '<S11>/Constant1'
+   *  Constant: '<S11>/Constant2'
+   *  Constant: '<S11>/Constant4'
+   *  Constant: '<S13>/Constant'
+   *  Constant: '<S13>/Constant1'
+   *  Constant: '<S13>/Constant2'
+   *  Gain: '<S14>/Gain'
+   *  Lookup_n-D: '<S11>/1-D Lookup Table'
+   *  Lookup_n-D: '<S13>/1-D Lookup Table'
+   *  Memory: '<S14>/Memory'
+   *  Product: '<S11>/Product'
+   *  Product: '<S13>/Product'
+   *  Product: '<S14>/Divide'
+   *  Product: '<S16>/Product'
+   *  Saturate: '<S15>/Saturation'
+   *  Sum: '<S14>/Subtract'
+   *  UnitDelay: '<S7>/Unit Delay1'
    */
-  localDW->UnitDelay1_DSTATE_n = (absxk + localDW->UnitDelay_DSTATE_e) +
-    localDW->UnitDelay_DSTATE;
+  localDW->UnitDelay1_DSTATE_g = (look1_iflf_linlcapw(raw, &pos_err_table[0],
+    &kp_gain_table[0], 3U) * pos_pid_z_kp * t + (real32_T)tmp_5) + (real32_T)
+    ((error_idx_0 - localDW->Memory_PreviousInput_n) * -(look1_iflf_linlcapw(raw,
+       &pos_err_table[0], &kd_gain_table[0], 3U) * 0.0) / 0.0099999997764825821);
 
-  /* Saturate: '<S7>/Saturation' */
-  if (localDW->UnitDelay1_DSTATE_n > 15.0F) {
-    localDW->UnitDelay_DSTATE_gs = 15.0F;
-  } else if (localDW->UnitDelay1_DSTATE_n < -15.0F) {
-    localDW->UnitDelay_DSTATE_gs = -15.0F;
+  /* Saturate: '<S7>/Saturation' incorporates:
+   *  UnitDelay: '<S7>/Unit Delay1'
+   */
+  if (localDW->UnitDelay1_DSTATE_g > vel_out_max) {
+    localDW->UnitDelay_DSTATE_m = vel_out_max;
+  } else if (localDW->UnitDelay1_DSTATE_g < vel_out_min) {
+    localDW->UnitDelay_DSTATE_m = vel_out_min;
   } else {
-    localDW->UnitDelay_DSTATE_gs = localDW->UnitDelay1_DSTATE_n;
+    localDW->UnitDelay_DSTATE_m = localDW->UnitDelay1_DSTATE_g;
   }
 
   /* End of Saturate: '<S7>/Saturation' */
 
   /* SignalConversion: '<S3>/Signal Conversion' incorporates:
    *  UnitDelay: '<S7>/Unit Delay'
+   *  UnitDelay: '<S9>/Unit Delay'
    */
-  vel[0] = error_idx_1;
-  vel[1] = localDW->UnitDelay_DSTATE_gs;
+  vel[0] = localDW->UnitDelay_DSTATE;
+  vel[1] = localDW->UnitDelay_DSTATE_m;
 
   /* MATLAB Function: '<S3>/MATLAB Function1' */
-  absxk = sinf(1.57079637F - theta_1);
-  t = cosf(1.57079637F - theta_1);
-  world_vel[0] = t * vel[0] + absxk * vel[1];
-  world_vel[1] = -absxk * vel[0] + t * vel[1];
+  t = sinf(1.57079637F - theta_1);
+  rtb_UnitDelay = cosf(1.57079637F - theta_1);
+  world_vel[0] = rtb_UnitDelay * vel[0] + t * vel[1];
+  world_vel[1] = -t * vel[0] + rtb_UnitDelay * vel[1];
 
   /* DataTypeConversion: '<S3>/Data Type Conversion2' incorporates:
    *  MATLAB Function: '<S3>/MATLAB Function2'
    *  SignalConversion generated from: '<S6>/ SFunction '
    */
-  rtb_Sum_p = floorf(((1.0F - rtu_radar_data->qy * rtu_radar_data->qy * 2.0F) -
-                      rtu_radar_data->qz * rtu_radar_data->qz * 2.0F) *
-                     world_vel[0] + (2.0F * rtu_radar_data->qx *
-    rtu_radar_data->qy + 2.0F * rtu_radar_data->qw * rtu_radar_data->qz) *
-                     world_vel[1]);
-  if (rtIsNaNF(rtb_Sum_p) || rtIsInfF(rtb_Sum_p)) {
-    rtb_Sum_p = 0.0F;
+  tmp_4 = floorf(((1.0F - rtu_radar_data->qy * rtu_radar_data->qy * 2.0F) -
+                  rtu_radar_data->qz * rtu_radar_data->qz * 2.0F) * world_vel[0]
+                 + (2.0F * rtu_radar_data->qx * rtu_radar_data->qy + 2.0F *
+                    rtu_radar_data->qw * rtu_radar_data->qz) * world_vel[1]);
+  if (rtIsNaNF(tmp_4) || rtIsInfF(tmp_4)) {
+    tmp_4 = 0.0F;
   } else {
-    rtb_Sum_p = fmodf(rtb_Sum_p, 65536.0F);
+    tmp_4 = fmodf(tmp_4, 65536.0F);
   }
 
   tmp_3 = floorf(((1.0F - rtu_radar_data->qx * rtu_radar_data->qx * 2.0F) -
@@ -384,198 +423,231 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
     tmp_3 = fmodf(tmp_3, 65536.0F);
   }
 
-  /* Sum: '<S9>/Sum1' */
-  rtb_body_vel_z = (int16_T)(rtu_target->target_z - rtu_radar_data->radar_posz);
+  /* Sum: '<S8>/Sum1' */
+  rtb_body_vel_yaw = (int16_T)(rtu_target->target_z - rtu_radar_data->radar_posz);
 
-  /* Product: '<S19>/Product' incorporates:
-   *  Constant: '<S3>/Constant7'
-   *  UnitDelay: '<S8>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE = pos_pid_z_kp * (real32_T)rtb_body_vel_z;
-
-  /* Sum: '<S9>/Sum' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   *  UnitDelay: '<S9>/Unit Delay1'
-   */
-  absxk = localDW->UnitDelay_DSTATE_m - localDW->UnitDelay1_DSTATE_a;
-
-  /* UnitDelay: '<S18>/Unit Delay' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_m = localDW->UnitDelay_DSTATE_c;
-
-  /* Saturate: '<S18>/Saturation' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Constant: '<S3>/Constant4'
-   *  Product: '<S18>/Product'
-   *  Sum: '<S18>/Add'
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_c = ((real32_T)rtb_body_vel_z * pos_pid_z_ki * 0.01F
-    + absxk) + localDW->UnitDelay_DSTATE_m;
-
-  /* Saturate: '<S18>/Saturation' */
-  if (localDW->UnitDelay_DSTATE_c > vel_intrgral_max) {
-    /* Saturate: '<S18>/Saturation' */
-    localDW->UnitDelay_DSTATE_c = vel_intrgral_max;
-  } else if (localDW->UnitDelay_DSTATE_c < -vel_intrgral_max) {
-    /* Saturate: '<S18>/Saturation' */
-    localDW->UnitDelay_DSTATE_c = -vel_intrgral_max;
-  }
-
-  /* End of Saturate: '<S18>/Saturation' */
-
-  /* Product: '<S17>/Divide' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Memory: '<S17>/Memory'
-   *  Sum: '<S17>/Subtract'
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_m = (real32_T)(int16_T)(rtu_radar_data->radar_posz -
-    localDW->Memory_PreviousInput_i) * localC->Gain_c / 0.01F;
-
-  /* Saturate: '<S17>/Saturation' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  if (localDW->UnitDelay_DSTATE_m > 10.0F) {
-    localDW->UnitDelay_DSTATE_m = 10.0F;
-  } else if (localDW->UnitDelay_DSTATE_m < -10.0F) {
-    localDW->UnitDelay_DSTATE_m = -10.0F;
-  }
-
-  /* End of Saturate: '<S17>/Saturation' */
-
-  /* Sum: '<S9>/Add' incorporates:
-   *  UnitDelay: '<S8>/Unit Delay'
-   *  UnitDelay: '<S9>/Unit Delay'
-   *  UnitDelay: '<S9>/Unit Delay1'
-   */
-  localDW->UnitDelay1_DSTATE_a = (localDW->UnitDelay_DSTATE +
-    localDW->UnitDelay_DSTATE_c) + localDW->UnitDelay_DSTATE_m;
-
-  /* Saturate: '<S9>/Saturation' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay1'
-   */
-  if (localDW->UnitDelay1_DSTATE_a > 15.0F) {
-    absxk = 15.0F;
-  } else if (localDW->UnitDelay1_DSTATE_a < -15.0F) {
-    absxk = -15.0F;
+  /* Abs: '<S20>/Abs' */
+  if (rtb_body_vel_yaw < 0) {
+    /* Abs: '<S19>/Abs' incorporates:
+     *  Abs: '<S18>/Abs'
+     */
+    rtb_body_vel_z_a = (int16_T)-rtb_body_vel_yaw;
   } else {
-    absxk = localDW->UnitDelay1_DSTATE_a;
+    /* Abs: '<S19>/Abs' incorporates:
+     *  Abs: '<S18>/Abs'
+     */
+    rtb_body_vel_z_a = rtb_body_vel_yaw;
   }
 
-  /* End of Saturate: '<S9>/Saturation' */
+  /* Sum: '<S22>/Sum' incorporates:
+   *  Constant: '<S19>/Constant1'
+   *  Constant: '<S19>/Constant2'
+   *  Constant: '<S19>/Constant3'
+   *  Constant: '<S8>/Constant2'
+   *  Lookup_n-D: '<S19>/1-D Lookup Table'
+   *  Product: '<S19>/Product'
+   *  Product: '<S22>/Product'
+   *  Sum: '<S8>/Sum'
+   *  UnitDelay: '<S8>/Unit Delay'
+   *  UnitDelay: '<S8>/Unit Delay1'
+   */
+  rtb_UnitDelay = (real32_T)look1_is16bflftfIs16_linlcapw(rtb_body_vel_z_a,
+    &pos_err_table[0], &ki_gain_table[0], 3U) * pos_pid_z_ki * (real32_T)
+    rtb_body_vel_yaw * 0.01F + (localDW->UnitDelay_DSTATE_d -
+    localDW->UnitDelay1_DSTATE_d);
+
+  /* Delay: '<S24>/Delay2' */
+  if ((((localZCE->Delay2_Reset_ZCE_a == POS_ZCSIG) != k) &&
+       (localZCE->Delay2_Reset_ZCE_a != UNINITIALIZED_ZCSIG)) ||
+      (rtu_reset_signal != 0)) {
+    localDW->Delay2_DSTATE_i = 0.0F;
+  }
+
+  localZCE->Delay2_Reset_ZCE_a = localZCE->Delay2_Reset_ZCE;
+
+  /* Delay: '<S24>/Delay' */
+  if ((((localZCE->Delay_Reset_ZCE_j == POS_ZCSIG) != k) &&
+       (localZCE->Delay_Reset_ZCE_j != UNINITIALIZED_ZCSIG)) ||
+      (rtu_reset_signal != 0)) {
+    localDW->Delay_DSTATE_b = 0.0;
+  }
+
+  localZCE->Delay_Reset_ZCE_j = localZCE->Delay2_Reset_ZCE;
+
+  /* Sum: '<S24>/Sum1' incorporates:
+   *  Delay: '<S24>/Delay'
+   *  Delay: '<S24>/Delay2'
+   *  Gain: '<S24>/Gain'
+   *  Sum: '<S24>/Sum'
+   */
+  localDW->Delay_DSTATE_b += (rtb_UnitDelay + localDW->Delay2_DSTATE_i) * 0.005F;
+
+  /* Saturate: '<S22>/Saturation' incorporates:
+   *  Delay: '<S24>/Delay'
+   */
+  if (localDW->Delay_DSTATE_b > vel_intrgral_max) {
+    tmp_5 = vel_intrgral_max;
+  } else if (localDW->Delay_DSTATE_b < vel_intrgral_min) {
+    tmp_5 = vel_intrgral_min;
+  } else {
+    tmp_5 = localDW->Delay_DSTATE_b;
+  }
+
+  /* Sum: '<S8>/Add' incorporates:
+   *  Abs: '<S20>/Abs'
+   *  Constant: '<S20>/Constant'
+   *  Constant: '<S20>/Constant1'
+   *  Constant: '<S20>/Constant2'
+   *  Lookup_n-D: '<S20>/1-D Lookup Table'
+   *  Product: '<S20>/Product'
+   *  Product: '<S23>/Product'
+   *  Saturate: '<S22>/Saturation'
+   *  UnitDelay: '<S8>/Unit Delay1'
+   */
+  localDW->UnitDelay1_DSTATE_d = (real32_T)look1_is16bflftfIs16_linlcapw
+    (rtb_body_vel_z_a, &pos_err_table[0], &kp_gain_table[0], 3U) * pos_pid_z_kp *
+    (real32_T)rtb_body_vel_yaw + (real32_T)tmp_5;
+
+  /* Saturate: '<S8>/Saturation' incorporates:
+   *  UnitDelay: '<S8>/Unit Delay1'
+   */
+  if (localDW->UnitDelay1_DSTATE_d > vel_out_max) {
+    localDW->UnitDelay_DSTATE_d = vel_out_max;
+  } else if (localDW->UnitDelay1_DSTATE_d < vel_out_min) {
+    localDW->UnitDelay_DSTATE_d = vel_out_min;
+  } else {
+    localDW->UnitDelay_DSTATE_d = localDW->UnitDelay1_DSTATE_d;
+  }
+
+  /* End of Saturate: '<S8>/Saturation' */
 
   /* MATLAB Function: '<S4>/MATLAB Function4' incorporates:
-   *  SignalConversion generated from: '<S25>/ SFunction '
+   *  SignalConversion generated from: '<S41>/ SFunction '
    */
-  t = (real32_T)rtu_target->target_yaw - rt_atan2f_snf((rtu_radar_data->qw *
+  raw = (real32_T)rtu_target->target_yaw - rt_atan2f_snf((rtu_radar_data->qw *
     rtu_radar_data->qz + rtu_radar_data->qx * rtu_radar_data->qy) * 2.0F, 1.0F -
     (rtu_radar_data->qy * rtu_radar_data->qy + rtu_radar_data->qz *
      rtu_radar_data->qz) * 2.0F) * 57.2957802F;
-  if (t > 180.0F) {
-    t -= 360.0F;
-  } else if (t < -180.0F) {
-    t += 360.0F;
+  if (raw > 180.0F) {
+    raw -= 360.0F;
+  } else if (raw < -180.0F) {
+    raw += 360.0F;
   }
 
   /* End of MATLAB Function: '<S4>/MATLAB Function4' */
 
-  /* Sum: '<S10>/Sum1' incorporates:
+  /* Abs: '<S34>/Abs' incorporates:
+   *  Abs: '<S32>/Abs'
+   *  Abs: '<S33>/Abs'
    *  Constant: '<S3>/Constant12'
    *  Gain: '<S3>/Gain'
-   *  UnitDelay: '<S9>/Unit Delay'
+   *  Sum: '<S10>/Sum1'
    */
-  localDW->UnitDelay_DSTATE_m = 0.0F - (-t);
+  rtb_uDLookupTable = fabsf(0.0F - (-raw));
 
-  /* Product: '<S22>/Product' incorporates:
-   *  Constant: '<S3>/Constant1'
-   *  UnitDelay: '<S9>/Unit Delay'
+  /* Lookup_n-D: '<S34>/1-D Lookup Table' incorporates:
+   *  Abs: '<S34>/Abs'
+   *  Constant: '<S34>/Constant1'
+   *  Constant: '<S34>/Constant2'
    */
-  rtb_Product_j = pos_yaw_kp * localDW->UnitDelay_DSTATE_m;
+  t = look1_iflf_linlcapw(rtb_uDLookupTable, drone_algorithm_ConstP.pooled4,
+    &kp_gain_table[0], 3U);
 
-  /* Product: '<S21>/Product' incorporates:
-   *  Constant: '<S3>/Constant2'
-   *  Constant: '<S3>/Constant5'
-   *  UnitDelay: '<S9>/Unit Delay'
+  /* Lookup_n-D: '<S33>/1-D Lookup Table' incorporates:
+   *  Constant: '<S33>/Constant1'
+   *  Constant: '<S33>/Constant2'
    */
-  rtb_Product_i = localDW->UnitDelay_DSTATE_m * pos_yaw_ki * 0.01F;
+  rtb_Subtract = look1_iflf_linlcapw(rtb_uDLookupTable,
+    drone_algorithm_ConstP.pooled4, &ki_gain_table[0], 3U);
 
-  /* UnitDelay: '<S10>/Unit Delay1' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_m = localDW->UnitDelay1_DSTATE_l;
-
-  /* Sum: '<S10>/Sum' incorporates:
-   *  UnitDelay: '<S10>/Unit Delay'
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  rtb_Sum_i = localDW->UnitDelay_DSTATE_l - localDW->UnitDelay_DSTATE_m;
-
-  /* UnitDelay: '<S21>/Unit Delay' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_m = localDW->UnitDelay_DSTATE_p;
-
-  /* Sum: '<S21>/Add' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_m += rtb_Product_i + rtb_Sum_i;
-
-  /* Saturate: '<S21>/Saturation' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  if (localDW->UnitDelay_DSTATE_m > 5.0F) {
-    /* Saturate: '<S21>/Saturation' */
-    localDW->UnitDelay_DSTATE_p = 5.0F;
-  } else if (localDW->UnitDelay_DSTATE_m < -5.0F) {
-    /* Saturate: '<S21>/Saturation' */
-    localDW->UnitDelay_DSTATE_p = -5.0F;
-  } else {
-    /* Saturate: '<S21>/Saturation' */
-    localDW->UnitDelay_DSTATE_p = localDW->UnitDelay_DSTATE_m;
-  }
-
-  /* End of Saturate: '<S21>/Saturation' */
-
-  /* Memory: '<S20>/Memory' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  localDW->UnitDelay_DSTATE_m = localDW->Memory_PreviousInput_d;
-
-  /* Product: '<S20>/Divide' incorporates:
-   *  Constant: '<S3>/Constant2'
+  /* Sum: '<S36>/Sum' incorporates:
+   *  Constant: '<S10>/Constant2'
+   *  Constant: '<S33>/Constant3'
+   *  Constant: '<S3>/Constant12'
    *  Gain: '<S3>/Gain'
-   *  Sum: '<S20>/Subtract'
-   *  UnitDelay: '<S9>/Unit Delay'
+   *  Product: '<S33>/Product'
+   *  Product: '<S36>/Product'
+   *  Sum: '<S10>/Sum'
+   *  Sum: '<S10>/Sum1'
+   *  UnitDelay: '<S10>/Unit Delay'
+   *  UnitDelay: '<S10>/Unit Delay1'
    */
-  localDW->UnitDelay_DSTATE_m = (-t - localDW->UnitDelay_DSTATE_m) *
-    localC->Gain_m / 0.01F;
+  rtb_Subtract = (0.0F - (-raw)) * (rtb_Subtract * pos_yaw_ki) * 0.01F +
+    (localDW->UnitDelay_DSTATE_g - localDW->UnitDelay1_DSTATE_g3);
 
-  /* Saturate: '<S20>/Saturation' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
-   */
-  if (localDW->UnitDelay_DSTATE_m > 10.0F) {
-    localDW->UnitDelay_DSTATE_m = 10.0F;
-  } else if (localDW->UnitDelay_DSTATE_m < -10.0F) {
-    localDW->UnitDelay_DSTATE_m = -10.0F;
+  /* Delay: '<S38>/Delay2' */
+  if ((((localZCE->Delay2_Reset_ZCE_i == POS_ZCSIG) != k) &&
+       (localZCE->Delay2_Reset_ZCE_i != UNINITIALIZED_ZCSIG)) ||
+      (rtu_reset_signal != 0)) {
+    localDW->Delay2_DSTATE_c = 0.0F;
   }
 
-  /* End of Saturate: '<S20>/Saturation' */
+  localZCE->Delay2_Reset_ZCE_i = localZCE->Delay2_Reset_ZCE;
+
+  /* Delay: '<S38>/Delay' */
+  if ((((localZCE->Delay_Reset_ZCE_f == POS_ZCSIG) != k) &&
+       (localZCE->Delay_Reset_ZCE_f != UNINITIALIZED_ZCSIG)) ||
+      (rtu_reset_signal != 0)) {
+    localDW->Delay_DSTATE_bf = 0.0;
+  }
+
+  localZCE->Delay_Reset_ZCE_f = localZCE->Delay2_Reset_ZCE;
+
+  /* Sum: '<S38>/Sum1' incorporates:
+   *  Delay: '<S38>/Delay'
+   *  Delay: '<S38>/Delay2'
+   *  Gain: '<S38>/Gain'
+   *  Sum: '<S38>/Sum'
+   */
+  localDW->Delay_DSTATE_bf += (rtb_Subtract + localDW->Delay2_DSTATE_c) * 0.005F;
+
+  /* Lookup_n-D: '<S32>/1-D Lookup Table' incorporates:
+   *  Constant: '<S32>/Constant1'
+   *  Constant: '<S32>/Constant2'
+   */
+  rtb_uDLookupTable = look1_iflf_linlcapw(rtb_uDLookupTable,
+    drone_algorithm_ConstP.pooled4, &kd_gain_table[0], 3U);
+
+  /* Saturate: '<S36>/Saturation' incorporates:
+   *  Delay: '<S38>/Delay'
+   */
+  if (localDW->Delay_DSTATE_bf > 4.0) {
+    tmp_5 = 4.0;
+  } else if (localDW->Delay_DSTATE_bf < -4.0) {
+    tmp_5 = -4.0;
+  } else {
+    tmp_5 = localDW->Delay_DSTATE_bf;
+  }
 
   /* Sum: '<S10>/Add' incorporates:
-   *  UnitDelay: '<S9>/Unit Delay'
+   *  Constant: '<S32>/Constant4'
+   *  Constant: '<S34>/Constant'
+   *  Constant: '<S3>/Constant12'
+   *  Gain: '<S35>/Gain'
+   *  Gain: '<S3>/Gain'
+   *  Memory: '<S35>/Memory'
+   *  Product: '<S32>/Product'
+   *  Product: '<S34>/Product'
+   *  Product: '<S35>/Divide'
+   *  Product: '<S37>/Product'
+   *  Saturate: '<S36>/Saturation'
+   *  Sum: '<S10>/Sum1'
+   *  Sum: '<S35>/Subtract'
    */
-  localDW->UnitDelay1_DSTATE_l = (rtb_Product_j + localDW->UnitDelay_DSTATE_p) +
-    localDW->UnitDelay_DSTATE_m;
+  localDW->UnitDelay1_DSTATE_g3 = (t * pos_yaw_kp * (0.0F - (-raw)) + (real32_T)
+    tmp_5) + (real32_T)((-raw - localDW->Memory_PreviousInput_nu) *
+                        -(rtb_uDLookupTable * 0.0) / 0.0099999997764825821);
 
   /* Saturate: '<S10>/Saturation' */
-  if (localDW->UnitDelay1_DSTATE_l > 15.0F) {
-    localDW->UnitDelay_DSTATE_l = 15.0F;
-  } else if (localDW->UnitDelay1_DSTATE_l < -15.0F) {
-    localDW->UnitDelay_DSTATE_l = -15.0F;
+  if (localDW->UnitDelay1_DSTATE_g3 > vel_out_max) {
+    /* Saturate: '<S10>/Saturation' */
+    localDW->UnitDelay_DSTATE_g = vel_out_max;
+  } else if (localDW->UnitDelay1_DSTATE_g3 < vel_out_min) {
+    /* Saturate: '<S10>/Saturation' */
+    localDW->UnitDelay_DSTATE_g = vel_out_min;
   } else {
-    localDW->UnitDelay_DSTATE_l = localDW->UnitDelay1_DSTATE_l;
+    /* Saturate: '<S10>/Saturation' */
+    localDW->UnitDelay_DSTATE_g = localDW->UnitDelay1_DSTATE_g3;
   }
 
   /* End of Saturate: '<S10>/Saturation' */
@@ -583,43 +655,43 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
   /* BusCreator: '<S3>/Bus Creator' incorporates:
    *  DataTypeConversion: '<S3>/Data Type Conversion2'
    */
-  rty_body_vel->body_vel_x = (int16_T)(rtb_Sum_p < 0.0F ? (int32_T)(int16_T)
-    -(int16_T)(uint16_T)-rtb_Sum_p : (int32_T)(int16_T)(uint16_T)rtb_Sum_p);
+  rty_body_vel->body_vel_x = (int16_T)(tmp_4 < 0.0F ? (int32_T)(int16_T)
+    -(int16_T)(uint16_T)-tmp_4 : (int32_T)(int16_T)(uint16_T)tmp_4);
   rty_body_vel->body_vel_y = (int16_T)(tmp_3 < 0.0F ? (int32_T)(int16_T)
     -(int16_T)(uint16_T)-tmp_3 : (int32_T)(int16_T)(uint16_T)tmp_3);
 
-  /* DataTypeConversion: '<S3>/Data Type Conversion1' */
-  rtb_Sum_p = floorf(absxk);
-  if (rtIsNaNF(rtb_Sum_p)) {
-    k = 0;
+  /* DataTypeConversion: '<S3>/Data Type Conversion1' incorporates:
+   *  UnitDelay: '<S8>/Unit Delay'
+   */
+  tmp_4 = floorf(localDW->UnitDelay_DSTATE_d);
+  if (rtIsNaNF(tmp_4) || rtIsInfF(tmp_4)) {
+    tmp_4 = 0.0F;
   } else {
-    k = (int32_T)fmodf(rtb_Sum_p, 65536.0F);
+    tmp_4 = fmodf(tmp_4, 65536.0F);
   }
 
   /* BusCreator: '<S3>/Bus Creator' incorporates:
    *  DataTypeConversion: '<S3>/Data Type Conversion1'
    */
-  rty_body_vel->body_vel_z = (int16_T)(k < 0 ? (int32_T)(int16_T)-(int16_T)
-    (uint16_T)-(real32_T)k : k);
+  rty_body_vel->body_vel_z = (int16_T)(tmp_4 < 0.0F ? (int32_T)(int16_T)
+    -(int16_T)(uint16_T)-tmp_4 : (int32_T)(int16_T)(uint16_T)tmp_4);
 
-  /* DataTypeConversion: '<S3>/Data Type Conversion3' incorporates:
-   *  UnitDelay: '<S10>/Unit Delay'
-   */
-  rtb_Sum_p = floorf(localDW->UnitDelay_DSTATE_l);
-  if (rtIsNaNF(rtb_Sum_p)) {
-    k = 0;
+  /* DataTypeConversion: '<S3>/Data Type Conversion3' */
+  tmp_4 = floorf(localDW->UnitDelay_DSTATE_g);
+  if (rtIsNaNF(tmp_4) || rtIsInfF(tmp_4)) {
+    tmp_4 = 0.0F;
   } else {
-    k = (int32_T)fmodf(rtb_Sum_p, 65536.0F);
+    tmp_4 = fmodf(tmp_4, 65536.0F);
   }
 
   /* BusCreator: '<S3>/Bus Creator' incorporates:
    *  DataTypeConversion: '<S3>/Data Type Conversion3'
    */
-  rty_body_vel->body_vel_yaw = (int16_T)(k < 0 ? (int32_T)(int16_T)-(int16_T)
-    (uint16_T)-(real32_T)k : (int32_T)(int16_T)k);
+  rty_body_vel->body_vel_yaw = (int16_T)(tmp_4 < 0.0F ? (int32_T)(int16_T)
+    -(int16_T)(uint16_T)-tmp_4 : (int32_T)(int16_T)(uint16_T)tmp_4);
 
   /* MATLAB Function: '<S4>/MATLAB Function3' incorporates:
-   *  SignalConversion generated from: '<S24>/ SFunction '
+   *  SignalConversion generated from: '<S40>/ SFunction '
    */
   k = rtu_radar_data->radar_posx - rtu_target->target_x;
   if (k > 32767) {
@@ -648,9 +720,9 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
       tmp_0 = 32767;
     }
 
-    rtb_body_vel_z = (int16_T)tmp_0;
+    rtb_body_vel_yaw = (int16_T)tmp_0;
   } else {
-    rtb_body_vel_z = (int16_T)k;
+    rtb_body_vel_yaw = (int16_T)k;
   }
 
   if (tmp_2 < 0) {
@@ -659,9 +731,9 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
       k = 32767;
     }
 
-    y_idx_1 = (int16_T)k;
+    rtb_body_vel_z = (int16_T)k;
   } else {
-    y_idx_1 = (int16_T)tmp_2;
+    rtb_body_vel_z = (int16_T)tmp_2;
   }
 
   if (tmp_1 < 0) {
@@ -670,13 +742,13 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
       k = 32767;
     }
 
-    y_idx_2 = (int16_T)k;
+    rtb_body_vel_z_a = (int16_T)k;
   } else {
-    y_idx_2 = (int16_T)tmp_1;
+    rtb_body_vel_z_a = (int16_T)tmp_1;
   }
 
-  if (sqrtf((real32_T)rtb_body_vel_z * (real32_T)rtb_body_vel_z + (real32_T)
-            y_idx_1 * (real32_T)y_idx_1) < 5.0F) {
+  if (sqrtf((real32_T)rtb_body_vel_yaw * (real32_T)rtb_body_vel_yaw + (real32_T)
+            rtb_body_vel_z * (real32_T)rtb_body_vel_z) < 5.0F) {
     tmp = localDW->center_stable_cnt + 1U;
     if (localDW->center_stable_cnt + 1U > 255U) {
       tmp = 255U;
@@ -687,7 +759,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
     localDW->center_stable_cnt = 0U;
   }
 
-  if (y_idx_2 < 5) {
+  if (rtb_body_vel_z_a < 5) {
     tmp = localDW->alt_stable_cnt + 1U;
     if (localDW->alt_stable_cnt + 1U > 255U) {
       tmp = 255U;
@@ -698,7 +770,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
     localDW->alt_stable_cnt = 0U;
   }
 
-  if (t < 5.0F) {
+  if (raw < 5.0F) {
     tmp = localDW->yaw_stable_cnt + 1U;
     if (localDW->yaw_stable_cnt + 1U > 255U) {
       tmp = 255U;
@@ -717,25 +789,31 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
   rty_stable->alt_stable = (localDW->alt_stable_cnt >= localC->Switch[1]);
   rty_stable->yaw_stable = (localDW->yaw_stable_cnt >= localC->Switch[2]);
 
-  /* Update for UnitDelay: '<S8>/Unit Delay' */
-  localDW->UnitDelay_DSTATE = error_idx_1;
+  /* Update for Delay: '<S31>/Delay2' */
+  localDW->Delay2_DSTATE = error_idx_1;
 
-  /* Update for Memory: '<S14>/Memory' */
+  /* Update for Memory: '<S28>/Memory' */
   localDW->Memory_PreviousInput = scale;
 
-  /* Update for Memory: '<S11>/Memory' */
-  localDW->Memory_PreviousInput_b = error_idx_0;
+  /* Update for Delay: '<S17>/Delay2' */
+  localDW->Delay2_DSTATE_a = absxk;
 
-  /* Update for UnitDelay: '<S9>/Unit Delay' */
-  localDW->UnitDelay_DSTATE_m = absxk;
+  /* Update for Memory: '<S14>/Memory' */
+  localDW->Memory_PreviousInput_n = error_idx_0;
 
-  /* Update for Memory: '<S17>/Memory' */
-  localDW->Memory_PreviousInput_i = rtu_radar_data->radar_posz;
+  /* Update for Delay: '<S24>/Delay2' */
+  localDW->Delay2_DSTATE_i = rtb_UnitDelay;
 
-  /* Update for Memory: '<S20>/Memory' incorporates:
+  /* Update for Memory: '<S21>/Memory' */
+  localDW->Memory_PreviousInput_m = rtu_radar_data->radar_posz;
+
+  /* Update for Delay: '<S38>/Delay2' */
+  localDW->Delay2_DSTATE_c = rtb_Subtract;
+
+  /* Update for Memory: '<S35>/Memory' incorporates:
    *  Gain: '<S3>/Gain'
    */
-  localDW->Memory_PreviousInput_d = -t;
+  localDW->Memory_PreviousInput_nu = -raw;
 }
 
 /*

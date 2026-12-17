@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.62
+ * Model version                  : 1.64
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 09:54:31 2026
+ * C/C++ source code generated on : Thu Dec 17 17:47:30 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -18,6 +18,7 @@
 #include "pos_pid.h"
 #include "drone_algorithm_types.h"
 #include "rtwtypes.h"
+#include "drone_algorithm_private.h"
 
 /* Exported block signals */
 real32_T vel[2];                       /* '<S3>/Signal Conversion' */
@@ -25,36 +26,90 @@ real32_T theta_1;                      /* '<S4>/MATLAB Function' */
 real32_T world_vel[2];                 /* '<S3>/MATLAB Function1' */
 
 /* Exported block parameters */
-real32_T pos_pid_ki = 0.15F;           /* Variable: pos_pid_ki
-                                        * Referenced by: '<S3>/Constant3'
-                                        */
-real32_T pos_pid_kp = 0.2F;            /* Variable: pos_pid_kp
-                                        * Referenced by: '<S3>/Constant6'
-                                        */
 real32_T pos_pid_z_ki = 0.15F;         /* Variable: pos_pid_z_ki
-                                        * Referenced by: '<S3>/Constant4'
+                                        * Referenced by:
+                                        *   '<S12>/Constant3'
+                                        *   '<S19>/Constant3'
+                                        *   '<S26>/Constant3'
                                         */
 real32_T pos_pid_z_kp = 0.2F;          /* Variable: pos_pid_z_kp
-                                        * Referenced by: '<S3>/Constant7'
+                                        * Referenced by:
+                                        *   '<S13>/Constant'
+                                        *   '<S20>/Constant'
+                                        *   '<S27>/Constant'
                                         */
 real32_T pos_yaw_ki = 0.2F;            /* Variable: pos_yaw_ki
-                                        * Referenced by: '<S3>/Constant5'
+                                        * Referenced by: '<S33>/Constant3'
                                         */
-real32_T pos_yaw_kp = 0.2F;            /* Variable: pos_yaw_kp
-                                        * Referenced by: '<S3>/Constant1'
+real32_T pos_yaw_kp = 0.4F;            /* Variable: pos_yaw_kp
+                                        * Referenced by: '<S34>/Constant'
                                         */
-real32_T vel_intrgral_max = 2.0F;      /* Variable: vel_intrgral_max
+real32_T vel_intrgral_min = -5.0F;     /* Variable: vel_intrgral_min
                                         * Referenced by:
-                                        *   '<S12>/Saturation'
                                         *   '<S15>/Saturation'
-                                        *   '<S18>/Saturation'
+                                        *   '<S22>/Saturation'
+                                        *   '<S29>/Saturation'
                                         */
+real32_T vel_out_max = 15.0F;          /* Variable: vel_out_max
+                                        * Referenced by:
+                                        *   '<S7>/Saturation'
+                                        *   '<S8>/Saturation'
+                                        *   '<S9>/Saturation'
+                                        *   '<S10>/Saturation'
+                                        */
+real32_T vel_out_min = -15.0F;         /* Variable: vel_out_min
+                                        * Referenced by:
+                                        *   '<S7>/Saturation'
+                                        *   '<S8>/Saturation'
+                                        *   '<S9>/Saturation'
+                                        *   '<S10>/Saturation'
+                                        */
+
+/* Exported data definition */
+
+/* Const memory section */
+/* Definition for custom storage class: Const */
+const real32_T kd_gain_table[4] = { 1.2F, 1.0F, 0.8F, 0.6F } ;/* Referenced by:
+                                                               * '<S11>/Constant2'
+                                                               * '<S18>/Constant2'
+                                                               * '<S25>/Constant2'
+                                                               * '<S32>/Constant2'
+                                                               */
+
+const real32_T ki_gain_table[4] = { 1.4F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
+                                                               * '<S12>/Constant2'
+                                                               * '<S19>/Constant2'
+                                                               * '<S26>/Constant2'
+                                                               * '<S33>/Constant2'
+                                                               */
+
+const real32_T kp_gain_table[4] = { 0.8F, 1.0F, 1.6F, 2.0F } ;/* Referenced by:
+                                                               * '<S13>/Constant2'
+                                                               * '<S20>/Constant2'
+                                                               * '<S27>/Constant2'
+                                                               * '<S34>/Constant2'
+                                                               */
+
+const real32_T pos_err_table[4] = { 0.0F, 15.0F, 50.0F, 80.0F } ;/* Referenced by:
+                                                                  * '<S11>/Constant1'
+                                                                  * '<S12>/Constant1'
+                                                                  * '<S13>/Constant1'
+                                                                  * '<S18>/Constant1'
+                                                                  * '<S19>/Constant1'
+                                                                  * '<S20>/Constant1'
+                                                                  * '<S25>/Constant1'
+                                                                  * '<S26>/Constant1'
+                                                                  * '<S27>/Constant1'
+                                                                  */
 
 /* Block signals (default storage) */
 B_drone_algorithm_T drone_algorithm_B;
 
 /* Block states (default storage) */
 DW_drone_algorithm_T drone_algorithm_DW;
+
+/* Previous zero-crossings (trigger) states */
+PrevZCX_drone_algorithm_T drone_algorithm_PrevZCX;
 
 /* External inputs (root inport signals with default storage) */
 ExtU_drone_algorithm_T drone_algorithm_U;
@@ -65,6 +120,143 @@ ExtY_drone_algorithm_T drone_algorithm_Y;
 /* Real-time model */
 static RT_MODEL_drone_algorithm_T drone_algorithm_M_;
 RT_MODEL_drone_algorithm_T *const drone_algorithm_M = &drone_algorithm_M_;
+real32_T look1_iflf_linlcapw(real32_T u0, const real32_T bp0[], const real32_T
+  table[], uint32_T maxIndex)
+{
+  real32_T frac;
+  real32_T y;
+  uint32_T bpIdx;
+
+  /* Column-major Lookup 1-D
+     Search method: 'linear'
+     Use previous index: 'off'
+     Interpolation method: 'Linear point-slope'
+     Extrapolation method: 'Clip'
+     Use last breakpoint for index at or above upper limit: 'on'
+     Remove protection against out-of-range input in generated code: 'off'
+   */
+  /* Prelookup - Index and Fraction
+     Index Search method: 'linear'
+     Extrapolation method: 'Clip'
+     Use previous index: 'off'
+     Use last breakpoint for index at or above upper limit: 'on'
+     Remove protection against out-of-range input in generated code: 'off'
+   */
+  if (u0 <= bp0[0U]) {
+    bpIdx = 0U;
+    frac = 0.0F;
+  } else if (u0 < bp0[maxIndex]) {
+    /* Linear Search */
+    for (bpIdx = maxIndex >> 1U; u0 < bp0[bpIdx]; bpIdx--) {
+    }
+
+    while (u0 >= bp0[bpIdx + 1U]) {
+      bpIdx++;
+    }
+
+    frac = (u0 - bp0[bpIdx]) / (bp0[bpIdx + 1U] - bp0[bpIdx]);
+  } else {
+    bpIdx = maxIndex;
+    frac = 0.0F;
+  }
+
+  /* Column-major Interpolation 1-D
+     Interpolation method: 'Linear point-slope'
+     Use last breakpoint for index at or above upper limit: 'on'
+     Overflow mode: 'portable wrapping'
+   */
+  if (bpIdx == maxIndex) {
+    y = table[bpIdx];
+  } else {
+    real32_T yL_0d0;
+    yL_0d0 = table[bpIdx];
+    y = (table[bpIdx + 1U] - yL_0d0) * frac + yL_0d0;
+  }
+
+  return y;
+}
+
+int16_T look1_is16bflftfIs16_linlcapw(int16_T u0, const real32_T bp0[], const
+  real32_T table[], uint32_T maxIndex)
+{
+  real32_T frac;
+  uint32_T bpIdx;
+  int16_T y;
+
+  /* Column-major Lookup 1-D
+     Search method: 'linear'
+     Use previous index: 'off'
+     Interpolation method: 'Linear point-slope'
+     Extrapolation method: 'Clip'
+     Use last breakpoint for index at or above upper limit: 'on'
+     Remove protection against out-of-range input in generated code: 'off'
+   */
+  /* Prelookup - Index and Fraction
+     Index Search method: 'linear'
+     Extrapolation method: 'Clip'
+     Use previous index: 'off'
+     Use last breakpoint for index at or above upper limit: 'on'
+     Remove protection against out-of-range input in generated code: 'off'
+   */
+  if (u0 < bp0[0U]) {
+    bpIdx = 0U;
+    frac = 0.0F;
+  } else if (u0 < bp0[maxIndex]) {
+    /* Linear Search */
+    for (bpIdx = maxIndex >> 1U; u0 < bp0[bpIdx]; bpIdx--) {
+    }
+
+    while (u0 >= bp0[bpIdx + 1U]) {
+      bpIdx++;
+    }
+
+    frac = ((real32_T)u0 - bp0[bpIdx]) / (bp0[bpIdx + 1U] - bp0[bpIdx]);
+  } else {
+    bpIdx = maxIndex;
+    frac = 0.0F;
+  }
+
+  /* Column-major Interpolation 1-D
+     Interpolation method: 'Linear point-slope'
+     Use last breakpoint for index at or above upper limit: 'on'
+     Overflow mode: 'portable wrapping'
+   */
+  if (bpIdx == maxIndex) {
+    real32_T tmp;
+    tmp = truncf(table[bpIdx]);
+    if (rtIsNaNF(tmp) || rtIsInfF(tmp)) {
+      tmp = 0.0F;
+    } else {
+      tmp = fmodf(tmp, 65536.0F);
+    }
+
+    y = (int16_T)(tmp < 0.0F ? (int32_T)(int16_T)-(int16_T)(uint16_T)-tmp :
+                  (int32_T)(int16_T)(uint16_T)tmp);
+  } else {
+    real32_T tmp;
+    real32_T yL_0d0;
+    yL_0d0 = table[bpIdx];
+    tmp = truncf(yL_0d0);
+    if (rtIsNaNF(tmp) || rtIsInfF(tmp)) {
+      tmp = 0.0F;
+    } else {
+      tmp = fmodf(tmp, 65536.0F);
+    }
+
+    frac = truncf((table[bpIdx + 1U] - yL_0d0) * frac);
+    if (rtIsNaNF(frac) || rtIsInfF(frac)) {
+      frac = 0.0F;
+    } else {
+      frac = fmodf(frac, 65536.0F);
+    }
+
+    y = (int16_T)((int16_T)(tmp < 0.0F ? (int32_T)(int16_T)-(int16_T)(uint16_T)
+      -tmp : (int32_T)(int16_T)(uint16_T)tmp) + (int16_T)(frac < 0.0F ? (int32_T)
+      (int16_T)-(int16_T)(uint16_T)-frac : (int32_T)(int16_T)(uint16_T)frac));
+  }
+
+  return y;
+}
 
 /* Model step function for TID0 */
 void drone_algorithm_step0(void)       /* Sample time: [0.001s, 0.0s] */
@@ -148,11 +340,13 @@ void drone_algorithm_step1(void)       /* Sample time: [0.01s, 0.0s] */
   /* Outputs for Atomic SubSystem: '<Root>/POS_PID ' */
 
   /* Outport: '<Root>/stable' incorporates:
+   *  Inport: '<Root>/reset_signal'
    *  Outport: '<Root>/body_vel'
    */
-  pos_pid(&rtb_BusCreator1, &rtb_BusCreator2, &drone_algorithm_Y.body_vel,
-          &drone_algorithm_Y.stable, &drone_algorithm_ConstB.POS_PID,
-          &drone_algorithm_DW.POS_PID);
+  pos_pid(&rtb_BusCreator1, &rtb_BusCreator2, drone_algorithm_U.reset_signal,
+          &drone_algorithm_Y.body_vel, &drone_algorithm_Y.stable,
+          &drone_algorithm_ConstB.POS_PID, &drone_algorithm_DW.POS_PID,
+          &drone_algorithm_PrevZCX.POS_PID);
 
   /* End of Outputs for SubSystem: '<Root>/POS_PID ' */
 }
@@ -165,6 +359,14 @@ void drone_algorithm_initialize(void)
   /* Set task counter limit used by the static main program */
   (drone_algorithm_M)->Timing.TaskCounters.cLimit[0] = 1;
   (drone_algorithm_M)->Timing.TaskCounters.cLimit[1] = 10;
+  drone_algorithm_PrevZCX.POS_PID.Delay2_Reset_ZCE = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay_Reset_ZCE = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay2_Reset_ZCE_k = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay_Reset_ZCE_m = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay2_Reset_ZCE_a = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay_Reset_ZCE_j = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay2_Reset_ZCE_i = UNINITIALIZED_ZCSIG;
+  drone_algorithm_PrevZCX.POS_PID.Delay_Reset_ZCE_f = UNINITIALIZED_ZCSIG;
 
   /* SystemInitialize for Atomic SubSystem: '<Root>/kf_filiter' */
   vel_fusion_task_Init(&drone_algorithm_DW.kf_filiter);
