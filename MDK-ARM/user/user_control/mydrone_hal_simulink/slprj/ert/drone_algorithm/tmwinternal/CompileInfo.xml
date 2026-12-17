@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <MF0 version="1.1" packageUris="http://schema.mathworks.com/mf0/ci/19700101 http://schema.mathworks.com/mf0/sl_modelref_info/R2025a http://schema.mathworks.com/mf0/slexec_mm_sto/R2025a_202404151030 http://schema.mathworks.com/mf0/sltp_mm/R2025a_202406271200">
-  <ModelRefInfoRepo.ModelRefInfoRoot type="ModelRefInfoRepo.ModelRefInfoRoot" uuid="ee974908-9301-4cfd-959d-39249a5845c4">
+  <ModelRefInfoRepo.ModelRefInfoRoot type="ModelRefInfoRepo.ModelRefInfoRoot" uuid="dd0174be-0fab-4b5d-9e7c-959f566c5c21">
     <JITEngines>sA6KPRoJ7whYJyTMyfYKBQG</JITEngines>
     <JITEngines>sHxHqeKlwof7iZGF2q3JLmC</JITEngines>
     <JITEngines>sJI12gyznMl0WQvPEmXVICD</JITEngines>
@@ -10,12 +10,12 @@
     <JITEngines>selZVjyvjOQdXVkNR2ThLpB</JITEngines>
     <JITEngines>siazTW2QWDx3fzvA8Pgvw1D</JITEngines>
     <JITEngines>syqIhNz8Q1mSwBSjJT9veYD</JITEngines>
-    <calibrationData type="ModelRefInfoRepo.CalibrationData" uuid="76fc20db-b93c-42c9-b1b4-71cb136f5889">
+    <calibrationData type="ModelRefInfoRepo.CalibrationData" uuid="77db4560-1c0e-40df-9a04-3642f80bf2b3">
       <InternalData>[{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;&quot;,&quot;Profile&quot;:&quot;&quot;}]</InternalData>
       <ModelName>drone_algorithm</ModelName>
       <RootIOData>[{&quot;Name&quot;:&quot;In6&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In12&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In7&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In8&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In9&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In1&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In2&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In3&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In4&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In10&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In11&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In5&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In13&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In14&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In15&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In16&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In17&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In18&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In19&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;In20&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;fused_velx&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;fused_vely&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;body_vel&quot;,&quot;Profile&quot;:&quot;&quot;},{&quot;Name&quot;:&quot;stable&quot;,&quot;Profile&quot;:&quot;&quot;}]</RootIOData>
     </calibrationData>
-    <childModelRefInfo type="ModelRefInfoRepo.ChildModelRefInfo" uuid="290087a7-590b-4aa5-96f2-f3eda81fe9bd">
+    <childModelRefInfo type="ModelRefInfoRepo.ChildModelRefInfo" uuid="79a489bb-02c6-44d8-a503-3b08ca79b355">
       <modelName>drone_algorithm</modelName>
       <modelPath>drone_algorithm</modelPath>
     </childModelRefInfo>
@@ -24,13 +24,13 @@
     <compiledTFinal>10.0</compiledTFinal>
     <dataDictionary>drone_algorithm.sldd</dataDictionary>
     <dataDictionarySet>drone_algorithm.sldd</dataDictionarySet>
-    <dataSourceInfo type="ModelRefInfoRepo.DataSourceInfo" uuid="b3637719-1488-4053-a818-71c48d063595">
-      <dataSources type="ModelRefInfoRepo.SourceInfo" uuid="5ddc77b2-bd3a-4b6c-acfb-daad39a53f6d">
+    <dataSourceInfo type="ModelRefInfoRepo.DataSourceInfo" uuid="bdbef4f2-688b-42ed-85aa-aafb83fb0dce">
+      <dataSources type="ModelRefInfoRepo.SourceInfo" uuid="1aab3605-95f5-47f1-aa9c-fbeae6b3c108">
         <includeAllSections>true</includeAllSections>
         <sourceName>drone_algorithm.sldd</sourceName>
         <type>DataDictionary</type>
       </dataSources>
-      <dataSources type="ModelRefInfoRepo.SourceInfo" uuid="b9b3c8b0-978c-4494-b502-0ef16abf3d1a">
+      <dataSources type="ModelRefInfoRepo.SourceInfo" uuid="8ff2b29a-3a40-4093-9068-7f4e13099796">
         <includeAllSections>true</includeAllSections>
         <sourceName>base workspace</sourceName>
         <type>BaseWorkspace</type>
@@ -47,20 +47,26 @@
     <globalVariables>#D#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#body_vel_T#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#of_sensor#drone_algorithm.sldd#</globalVariables>
-    <globalVariables>#paralle_integrator_max#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#pos_pid_ki#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#pos_pid_kp#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#pos_pid_z_ki#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#pos_pid_z_kp#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#pos_yaw_ki#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#pos_yaw_kp#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#radar_sensor_T#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#radar_vel_T#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#stable_T#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#target_point_T#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#theta_1#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#vel#drone_algorithm.sldd#</globalVariables>
+    <globalVariables>#vel_intrgral_max#drone_algorithm.sldd#</globalVariables>
     <globalVariables>#world_vel#drone_algorithm.sldd#</globalVariables>
     <hasBlockWithPeriodicDiscreteSampleTime>true</hasBlockWithPeriodicDiscreteSampleTime>
     <hasBwsAccessed>true</hasBwsAccessed>
     <hasInlineVariantBlock>true</hasInlineVariantBlock>
     <hasNonVirtualConstantTs>true</hasNonVirtualConstantTs>
     <hasStatesModifiedInOutputUpdate>true</hasStatesModifiedInOutputUpdate>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="1a0cec52-bd48-4bde-a3c2-7f4d273cf836">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="055b7d3b-2cc2-42fd-b2e6-504c4a30748e">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>of_work_status</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -75,10 +81,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="6f0b17b4-3b1f-4033-bed3-0aef39283edc"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="6e212dfa-b3e1-47f4-9705-c163b53ccf4a"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="25d2015f-eec1-4f1f-be8a-ff8ffcc99404"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="f59cafef-d059-4366-8fc9-40d8cad7637a"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="fb8e750f-1935-42ba-aade-13d66d9603bf">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="774bcfa8-ba86-4d99-910a-6d590e82d855">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>of1_state</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -94,10 +100,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="b7d9515a-bdfd-4395-9e4a-2a016f08c57e"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="eed55a69-b8ce-4efd-93a9-fbf01a0ae225"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="52753459-7274-47d6-8940-58d6138742ea"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="5ee93cf0-7228-42e3-a45f-bf4e7a43f13f"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="b5e439cd-5ad2-445e-9510-244354a3d20f">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="e038e37b-c486-4f49-9044-aeead166531d">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>of1_velx</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -113,10 +119,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="3cff4300-4578-4e1b-9033-086f97b14e0a"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="0d4171b3-eaab-4f98-b08d-df9107b5fefa"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="4b99963f-ff68-4886-9267-fd4a84a6b08f"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="d93cd399-4ac0-4508-b92d-22411738e855"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="d27d6e47-11a3-4796-971e-c6de0bf4a4e5">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="ba33782b-53c0-4305-9887-48cce0d84292">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>of1_vely</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -132,10 +138,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="d332ff31-b9fc-4a9b-b804-e52b066428d7"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="cdd54bca-99cf-4ee0-b9f4-2fe486c938ba"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="75d179ac-ac24-430e-9da6-18cbc6657b40"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="9cc958ed-bb64-4759-a762-20da1d78e504"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="084cb38c-42f4-4b04-aaae-27a2a5c1074b">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="dc4c04db-e108-4fcb-9af5-8b4a1eb687d0">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>of_distance</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -151,10 +157,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="e7af4465-b490-4424-8fd5-4376fa14ff89"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="abfb47c9-f592-42d0-a873-cced574d1c4c"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="7d116178-a31c-4ba8-b6fb-345cdcf36f0a"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="d5d294cd-8f06-4cc4-a071-b35cac3ba1e1"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="1f14ddfc-4881-45ac-882d-85f0ca26f6c4">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="441d1967-9db4-4b93-9a52-2d2bb8b540c1">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>radar_vel_x</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -170,10 +176,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="65ef63ab-b04b-480c-9f9f-b62a5723a73a"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="c8eb524f-7891-4db9-99c9-71147808081c"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="ba991851-6b36-446c-85c2-9b5af738f2a1"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="08794fd4-07d7-4abc-8e68-39b4c2a92b07"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="780b88e3-cae1-4938-a259-0f0ff3cdc6c6">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="ca6d4d44-5b4e-4302-924e-6ce6a66c93a6">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>radar_vel_y</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -189,10 +195,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="11f16687-4217-42b5-a936-8f285cf23f30"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="fb0c1b45-6182-4a2a-9e43-e8e3f5a3ac1b"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="db4bda4d-f786-42a7-b85a-f8b6a4f3401d"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="90a4ec2a-bf80-4c83-8af9-94c175111d39"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="10a02ccc-b67b-4420-a3d1-f14cc7ff1a80">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="9d06ed32-bbf8-458a-85df-4d2f44bcdc46">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>radar_vel_z</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -208,10 +214,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="eaaa6998-d408-41a2-b653-ccdb514175b6"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="60044e13-b5ff-48ff-8685-b0aaf5cce1ca"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="552abb9f-abcc-424b-9b70-36d8a0e71f47"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="7d3efc77-a8b8-4fd2-baa7-408487b52ec5"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="15a7a918-71be-4c12-9741-a1ab5a4b6feb">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="6514a95c-09ec-4aca-bfea-cdcaea575137">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>radar_posx</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -227,10 +233,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="6de0552a-bdcf-496e-9eeb-51686ae56414"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="59482f96-0423-4724-8d34-2cac32cf745c"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="e630db5f-1d9c-4815-b49a-a920572a3412"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="513e135b-9fbf-4a82-b996-f5cc5b467629"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="cf06e564-2271-4436-8f01-29b282748a7d">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="0a3ff52d-3629-4c2d-ad09-8b7f9154ac64">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>radar_posz</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -246,10 +252,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="f25477d4-06a4-48ab-9b82-d80a37a63178"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="db6eee30-8e0e-493d-8b28-0df4c5ab6567"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="0bb00573-fcf0-4b5f-8cf4-7e7151c8cb47"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="7590ce07-3ad6-4ee2-9856-4f45521cb285"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="1624121b-b1d5-4e4f-a2a4-592ac0ae8b92">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="43e553dc-bb52-40c4-8acd-311e3dbf8bff">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>radar_posy</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -265,10 +271,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="c6d9aeae-50bc-443d-9998-c757eb1d472c"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="3d87312e-cba6-4e59-935f-f7a7d450cfec"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="4bdf8bfc-ffdc-4c28-bc8c-789e764adafa"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="c6feff32-c6d4-4aa3-abde-a1eb92092e72"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="34cad322-c917-4473-80f4-4e4a8c0e0c12">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="3270eecf-6b5e-46c7-983b-49418284b55e">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>qw</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -284,10 +290,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="044e8577-79c3-440a-b512-5d11e557c7dd"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="3c7a6573-9453-4c39-8ded-ecf6af828ebc"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="03ce3ae3-3129-470a-ab7a-758efda87439"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="409dcdc6-2a59-4fb1-a2b2-5bbc8adcee69"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="01951848-b9a0-4093-8520-253bc7db9b04">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="f03526e2-7a11-4212-a980-ada990ea759c">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>target_x</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -303,10 +309,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="de5f2be2-ba41-4851-b6a3-7c1ae744b2c6"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="1b66d83e-2391-4834-bfcb-94891b8b0491"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="0a4d0f8e-11ee-4bbe-98de-9e2747982906"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="ba6f1bb1-c597-41ab-ba82-75548f445c11"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="0999ac83-e1b0-4aaa-9eb9-d4555b65445f">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="7703443c-e60b-4c11-8b27-f46e02247ffe">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>target_y</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -322,10 +328,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="a00e193c-237a-4d2a-8793-4a2e89ada91a"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="3c5a2a64-90e3-488b-a51e-e66219648d74"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="1d8db32d-a3de-4cd6-b308-bab750793a56"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="45968a57-4f95-4a7a-8552-924725587c19"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="ec2bb000-8e4c-46c8-ae6f-f5b5e5060e59">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="a81a43fc-13f1-4caf-b1a1-ab20e303a7c5">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>target_z</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -341,10 +347,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="1cd6cc43-1f69-4ab7-8bbb-c2418c29d9d9"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="3953e241-dff4-458e-a7c9-84498cdcd5ad"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="f8a9ca59-b590-49b0-8f04-43acd48632fd"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="e3c3e1fb-40e7-48bb-80e1-1aac4dad5592"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="ab063e82-c4f4-401d-ba14-31f5fbce68d0">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="434e26e3-1c61-4ea2-91f3-53c85eb4a676">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>target_yaw</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -360,10 +366,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="1b9b67e6-07e8-4b22-96fd-9396a33bee64"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="275a3fa0-6c3a-4af4-81fe-5133116c1baa"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="70c6e0a6-7c62-4abe-8eaa-ee7f1641b71b"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="f5df18a3-25f6-4ebd-b4ee-5325264569d0"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="ec203ba0-5b00-46e4-91a7-f624c94b8a83">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="175ce61b-166a-4333-a179-46727d022809">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>vel_lost</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -379,10 +385,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="ab89046f-3ff7-41e1-b77c-2f9866de1246"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="53d5e429-9951-49cc-9861-df3f96adb300"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="4cf8fadc-a2c0-4c34-a8f0-bce6a8943bce"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="ca391fa4-964c-4a8a-8e5c-4aa77b070a0e"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="9e00656b-f07a-403b-a0cf-bde5e83f6a86">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="db9b3489-ca73-42b6-b7fb-414e3895393d">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>qx</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -398,10 +404,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="a5102523-95f5-4077-a40b-0999127936b6"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="1827ff43-50aa-47a6-a184-c3c605876575"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="32229e23-741e-4f90-ab22-e59c73ae0707"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="2a497cc6-03ef-43e1-9a07-3d6f086f167a"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="2fe613f8-cd4d-40f5-b085-08aca90eddf1">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="8c0019e9-904e-4526-a5cf-5fbab4196c6c">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>qy</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -417,10 +423,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="523cf323-8f0a-48a4-b11c-12097a4cef43"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="5cd63066-2216-4231-9f27-39a595a639bb"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="f1f6d4a5-4657-4875-8d86-674770ff9721"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="40968bce-b4e2-4d1f-a7d1-68246fc204fa"/>
     </inports>
-    <inports type="ModelRefInfoRepo.InportInformation" uuid="fd8fa9af-d71e-4966-86a6-8d4b6e18a5da">
+    <inports type="ModelRefInfoRepo.InportInformation" uuid="5ca0f480-79c2-4f60-ba22-e4d10fb050ff">
       <isNotDerivPort>true</isNotDerivPort>
       <RTWSignalIdentifier>qz</RTWSignalIdentifier>
       <designMax>inf</designMax>
@@ -436,8 +442,8 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="80a47b45-ccd2-4f21-9fb4-3f9103751814"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="aa124c04-9413-49ee-ab5f-4a266b0c8129"/>
+      <executionInterface type="ModelRefInfoRepo.InputExecutionInterface" uuid="da258898-8e38-4662-980f-01562a833af4"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="1b942464-43e2-4b38-982b-6a2055e218b2"/>
     </inports>
     <isBdInSimModeForSimCodegenVariants>false</isBdInSimModeForSimCodegenVariants>
     <isInlineParamsOn>true</isInlineParamsOn>
@@ -500,9 +506,9 @@
     <origOutportBusOutputAsStruct>true</origOutportBusOutputAsStruct>
     <origOutportBusType></origOutportBusType>
     <origOutportBusType></origOutportBusType>
-    <origOutportBusType>body_vel_T</origOutportBusType>
     <origOutportBusType>stable_T</origOutportBusType>
-    <outports type="ModelRefInfoRepo.OutportInformation" uuid="61943752-9a43-4045-aec4-02f89e99bf80">
+    <origOutportBusType>body_vel_T</origOutportBusType>
+    <outports type="ModelRefInfoRepo.OutportInformation" uuid="06687328-3189-45ee-b566-7e9df66ac86c">
       <designMax>inf</designMax>
       <designMin>-inf</designMin>
       <indexType>2</indexType>
@@ -515,10 +521,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="56ccbbc4-70b8-4719-bd9b-05a390ea0017"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="6cd06d5e-eb1d-42d8-bdb5-dae2f3ca7d72"/>
+      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="c8c8a18c-d76b-4b9c-84e1-722b85342ed2"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="c8d7a1ec-34eb-4ba6-97fa-47de669bcf4e"/>
     </outports>
-    <outports type="ModelRefInfoRepo.OutportInformation" uuid="076c8546-448a-49cc-a1e3-85b8858a87b1">
+    <outports type="ModelRefInfoRepo.OutportInformation" uuid="bc135b49-5684-4c98-adae-8c7f87fddee5">
       <designMax>inf</designMax>
       <designMin>-inf</designMin>
       <indexType>2</indexType>
@@ -532,10 +538,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="3e1f759f-ff68-46be-9212-69069585f407"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="5ece5646-6b9b-4309-9832-4f49eac780b6"/>
+      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="1b726e03-1bb2-4942-8dfc-8aef6f3dcd68"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="03da1302-fd07-46da-bf5c-ac475063195e"/>
     </outports>
-    <outports type="ModelRefInfoRepo.OutportInformation" uuid="78690085-8d05-46b0-a436-271e977b9118">
+    <outports type="ModelRefInfoRepo.OutportInformation" uuid="3ff6e352-53bb-41ab-8ba7-57a358e549cd">
       <designMax>inf</designMax>
       <designMin>-inf</designMin>
       <indexType>2</indexType>
@@ -549,10 +555,10 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="d364e124-ef02-49f1-a792-c8e6593ef5db"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="cfc83a43-7dbc-480d-b4b0-a4981526a2a1"/>
+      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="a14dd8e0-a95b-4a2d-ae5e-ede22e446e5a"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="8fa906f3-c0fc-4589-a604-25e242c3ed4c"/>
     </outports>
-    <outports type="ModelRefInfoRepo.OutportInformation" uuid="55323822-f4c8-4007-b7bf-b2ffdf52fa48">
+    <outports type="ModelRefInfoRepo.OutportInformation" uuid="6ce92367-f72c-4358-a9a9-4a08e3ff5c64">
       <designMax>inf</designMax>
       <designMin>-inf</designMin>
       <indexType>2</indexType>
@@ -566,8 +572,8 @@
       </rateInfos>
       <resolvedSignalObject></resolvedSignalObject>
       <trueHiers>0</trueHiers>
-      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="083a3db5-5ff0-4b45-a597-f0a4281098d7"/>
-      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="02d35a3c-660b-4607-b716-6de4c8c817cc"/>
+      <executionInterface type="ModelRefInfoRepo.OutputExecutionInterface" uuid="82e91783-ac1c-435d-bea8-2ba8e40b79cd"/>
+      <sigNameToEMVCEMap type="ModelRefInfoRepo.SigNameEMVCEInfo" uuid="b1d1a65e-2cf0-4030-8784-766c39ba1227"/>
     </outports>
     <removeResetFunc>true</removeResetFunc>
     <runtimeNonFcnCallRateInfos type="ModelRefInfoRepo.RateInfo">
@@ -589,61 +595,64 @@
     <solverStatusFlags>323</solverStatusFlags>
     <timingAndTaskingRegistry>&lt;?xml version=&quot;1.0&quot;?&gt;
 &lt;slexec_sto version=&quot;1.1&quot; packageUris=&quot;http://schema.mathworks.com/mf0/slexec_mm_sto/R2025a_202404151030&quot;&gt;
-  &lt;sto.Registry type=&quot;sto.Registry&quot; uuid=&quot;4f408967-743c-46b6-94e1-49347700d290&quot;&gt;
+  &lt;sto.Registry type=&quot;sto.Registry&quot; uuid=&quot;2d4ca763-1c77-4998-a4a3-4749badeffb0&quot;&gt;
     &lt;executionSpec&gt;Undetermined&lt;/executionSpec&gt;
     &lt;identifier&gt;drone_algorithm&lt;/identifier&gt;
-    &lt;clockRegistry type=&quot;sto.ClockRegistry&quot; uuid=&quot;89f1e108-2854-4195-8fa4-f1c28166d66c&quot;&gt;
-      &lt;clocks type=&quot;sto.Timer&quot; uuid=&quot;3f615541-abd2-4f17-a22b-41f348993d4d&quot;&gt;
+    &lt;clockRegistry type=&quot;sto.ClockRegistry&quot; uuid=&quot;a900fd7e-9fab-48b3-8f35-54959b6dc89f&quot;&gt;
+      &lt;clocks type=&quot;sto.Timer&quot; uuid=&quot;71f4f9a2-f9f7-4508-ae5f-11d7536bcbf6&quot;&gt;
         &lt;computedFundamentalDiscretePeriod&gt;.001&lt;/computedFundamentalDiscretePeriod&gt;
-        &lt;fastestDiscreteRate type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;38f87ff8-a286-4b47-be26-0fda116e5bb3&quot;/&gt;
+        &lt;fastestDiscreteRate type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;f61c9176-d98f-4687-ba9a-793eddb3f510&quot;/&gt;
         &lt;isDefaultTimer&gt;true&lt;/isDefaultTimer&gt;
         &lt;resolution&gt;.001&lt;/resolution&gt;
         &lt;timeAdvanceMode&gt;FixedStep&lt;/timeAdvanceMode&gt;
         &lt;identifier&gt;drone_algorithm::defaultTimer&lt;/identifier&gt;
-        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;38f87ff8-a286-4b47-be26-0fda116e5bb3&quot;&gt;
+        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;f61c9176-d98f-4687-ba9a-793eddb3f510&quot;&gt;
           &lt;annotation&gt;D1&lt;/annotation&gt;
           &lt;clockId&gt;drone_algorithm::defaultTimer&lt;/clockId&gt;
           &lt;description&gt;Discrete 1&lt;/description&gt;
           &lt;taskId&gt;_task0&lt;/taskId&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;3dd3eb82-48f5-4faa-88f7-99b1524861a8&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;1e533230-4dbb-49e0-959f-39fcd0256ba4&quot;&gt;
             &lt;period&gt;.001&lt;/period&gt;
             &lt;rateType&gt;ClassicPeriodicDiscrete&lt;/rateType&gt;
           &lt;/rateSpec&gt;
         &lt;/rates&gt;
-        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;30571f39-a0e8-40bc-a0f3-c3cee6d0db02&quot;&gt;
+        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;fc171774-58ed-45b5-bcba-7e3e502f309b&quot;&gt;
           &lt;annotation&gt;D2&lt;/annotation&gt;
           &lt;clockId&gt;drone_algorithm::defaultTimer&lt;/clockId&gt;
           &lt;colorIndex&gt;1&lt;/colorIndex&gt;
           &lt;description&gt;Discrete 2&lt;/description&gt;
           &lt;rateIdx&gt;1&lt;/rateIdx&gt;
           &lt;taskId&gt;_task1&lt;/taskId&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;912b5d89-1170-46bb-9162-5de0e81c370d&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;25bf2233-82ac-4ca0-84d5-d0eb2e6535e6&quot;&gt;
             &lt;period&gt;.01&lt;/period&gt;
             &lt;rateType&gt;ClassicPeriodicDiscrete&lt;/rateType&gt;
           &lt;/rateSpec&gt;
         &lt;/rates&gt;
-        &lt;baseRate type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;7f43b085-01d5-4005-900d-b4f63e81bf35&quot;&gt;
+        &lt;baseRate type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;f31cff39-c9cc-4f00-adf2-c5eb47c26909&quot;&gt;
           &lt;annotation&gt;D1&lt;/annotation&gt;
           &lt;clockId&gt;drone_algorithm::defaultTimer&lt;/clockId&gt;
           &lt;description&gt;Discrete 1&lt;/description&gt;
           &lt;taskId&gt;_task0&lt;/taskId&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;066aec2b-7dc3-4d8b-8084-fad675571170&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;cce5bbd7-5a99-42fc-81ab-37825b32447f&quot;&gt;
             &lt;period&gt;.001&lt;/period&gt;
             &lt;rateType&gt;ClassicPeriodicDiscrete&lt;/rateType&gt;
           &lt;/rateSpec&gt;
         &lt;/baseRate&gt;
       &lt;/clocks&gt;
-      &lt;clocks type=&quot;sto.Event&quot; uuid=&quot;2faf116d-7a9d-44bc-9dbc-2592e53cb706&quot;&gt;
+      &lt;clocks type=&quot;sto.Event&quot; uuid=&quot;cfa1b673-4402-455c-9bcf-d7ff616ffea5&quot;&gt;
         &lt;eventType&gt;PARAMETER_CHANGE_EVENT&lt;/eventType&gt;
         &lt;cNum&gt;1&lt;/cNum&gt;
         &lt;clockType&gt;Event&lt;/clockType&gt;
         &lt;identifier&gt;ParameterChangeEvent&lt;/identifier&gt;
-        &lt;rates type=&quot;sto.ModelWideEventRate&quot; uuid=&quot;50ed4adc-6b12-4038-93b8-4a14d26f2dfc&quot;&gt;
+        &lt;rates type=&quot;sto.ModelWideEventRate&quot; uuid=&quot;4bb19eab-006c-4e00-8f97-3449b7cfe5a3&quot;&gt;
+          &lt;annotation&gt;Inf&lt;/annotation&gt;
           &lt;clockId&gt;ParameterChangeEvent&lt;/clockId&gt;
+          &lt;colorIndex&gt;-1&lt;/colorIndex&gt;
+          &lt;description&gt;Constant&lt;/description&gt;
           &lt;rateIdx&gt;-1&lt;/rateIdx&gt;
           &lt;taskId&gt;ModelWideParameterChangeEvent&lt;/taskId&gt;
           &lt;useForExecution&gt;NotForExecution&lt;/useForExecution&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;b39f723d-9bd1-49a3-a76d-8dda98734282&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;d0b5f8e1-12d5-4a93-939e-6d1376d639ae&quot;&gt;
             &lt;period&gt;inf&lt;/period&gt;
             &lt;rateType&gt;ModelWideParameterChangeEvent&lt;/rateType&gt;
           &lt;/rateSpec&gt;
@@ -651,15 +660,18 @@
       &lt;/clocks&gt;
       &lt;timeAdvanceMode&gt;FixedStep&lt;/timeAdvanceMode&gt;
     &lt;/clockRegistry&gt;
-    &lt;taskRegistry type=&quot;sto.TaskRegistry&quot; uuid=&quot;e341787d-eb71-456e-9847-45a0e64cfb7c&quot;&gt;
-      &lt;rootTaskHierarchyElements type=&quot;sto.Task&quot; uuid=&quot;5410a7f4-92d4-4b34-b625-2b65bae399ac&quot;&gt;
+    &lt;taskRegistry type=&quot;sto.TaskRegistry&quot; uuid=&quot;58a383cd-5b37-4968-9e3f-4d57f5739b38&quot;&gt;
+      &lt;rootTaskHierarchyElements type=&quot;sto.Task&quot; uuid=&quot;360529c3-4c00-476c-87d5-ef5855f94e58&quot;&gt;
         &lt;isExplicit&gt;true&lt;/isExplicit&gt;
-        &lt;rates type=&quot;sto.ModelWideEventRate&quot; uuid=&quot;bdb07ef0-a0eb-4395-8a45-5c65228f000f&quot;&gt;
+        &lt;rates type=&quot;sto.ModelWideEventRate&quot; uuid=&quot;67b35b20-8a7b-4c8d-ab6b-b2850a71fa31&quot;&gt;
+          &lt;annotation&gt;Inf&lt;/annotation&gt;
           &lt;clockId&gt;ParameterChangeEvent&lt;/clockId&gt;
+          &lt;colorIndex&gt;-1&lt;/colorIndex&gt;
+          &lt;description&gt;Constant&lt;/description&gt;
           &lt;rateIdx&gt;-1&lt;/rateIdx&gt;
           &lt;taskId&gt;ModelWideParameterChangeEvent&lt;/taskId&gt;
           &lt;useForExecution&gt;NotForExecution&lt;/useForExecution&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;9146af7e-7fcc-4057-b805-35f8720fc2f0&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;52165c86-0c1a-4d7b-8245-521133ed3d0b&quot;&gt;
             &lt;period&gt;inf&lt;/period&gt;
             &lt;rateType&gt;ModelWideParameterChangeEvent&lt;/rateType&gt;
           &lt;/rateSpec&gt;
@@ -670,15 +682,15 @@
         &lt;identifier&gt;ModelWideParameterChangeEvent&lt;/identifier&gt;
         &lt;priority&gt;-1&lt;/priority&gt;
       &lt;/rootTaskHierarchyElements&gt;
-      &lt;rootTaskHierarchyElements type=&quot;sto.Task&quot; uuid=&quot;e8737bef-7e7f-4a55-a9de-57c2e2b89c3d&quot;&gt;
+      &lt;rootTaskHierarchyElements type=&quot;sto.Task&quot; uuid=&quot;b637f62e-d4cc-49a9-bdec-1052c75d100f&quot;&gt;
         &lt;isExecutable&gt;true&lt;/isExecutable&gt;
         &lt;orderIndex&gt;1&lt;/orderIndex&gt;
-        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;95e17653-b0d5-4879-9fe0-e77f979feeae&quot;&gt;
+        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;8115ce7b-da97-470d-ae31-e48f699db7a1&quot;&gt;
           &lt;annotation&gt;D1&lt;/annotation&gt;
           &lt;clockId&gt;drone_algorithm::defaultTimer&lt;/clockId&gt;
           &lt;description&gt;Discrete 1&lt;/description&gt;
           &lt;taskId&gt;_task0&lt;/taskId&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;509aa327-8fc6-472c-9f77-30b7b0f4fd8a&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;91e7860c-1379-4025-8998-00ee93bc6540&quot;&gt;
             &lt;period&gt;.001&lt;/period&gt;
             &lt;rateType&gt;ClassicPeriodicDiscrete&lt;/rateType&gt;
           &lt;/rateSpec&gt;
@@ -689,17 +701,17 @@
         &lt;identifier&gt;_task0&lt;/identifier&gt;
         &lt;priority&gt;40&lt;/priority&gt;
       &lt;/rootTaskHierarchyElements&gt;
-      &lt;rootTaskHierarchyElements type=&quot;sto.Task&quot; uuid=&quot;f03a05ee-8036-408b-85bf-d90f966de569&quot;&gt;
+      &lt;rootTaskHierarchyElements type=&quot;sto.Task&quot; uuid=&quot;dc73b009-ed33-4df2-8c93-d2c9bee53555&quot;&gt;
         &lt;isExecutable&gt;true&lt;/isExecutable&gt;
         &lt;orderIndex&gt;2&lt;/orderIndex&gt;
-        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;af732102-96e7-427f-8093-8d98fc22945d&quot;&gt;
+        &lt;rates type=&quot;sto.ClassicPeriodicDiscreteRate&quot; uuid=&quot;6b714ff4-92bb-44c7-9879-ddbf1c831333&quot;&gt;
           &lt;annotation&gt;D2&lt;/annotation&gt;
           &lt;clockId&gt;drone_algorithm::defaultTimer&lt;/clockId&gt;
           &lt;colorIndex&gt;1&lt;/colorIndex&gt;
           &lt;description&gt;Discrete 2&lt;/description&gt;
           &lt;rateIdx&gt;1&lt;/rateIdx&gt;
           &lt;taskId&gt;_task1&lt;/taskId&gt;
-          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;0253d1df-7972-4d6a-b583-db00ec19b045&quot;&gt;
+          &lt;rateSpec type=&quot;sto.RateSpec&quot; uuid=&quot;00178fda-63ac-4aee-92b9-01b3a1706f46&quot;&gt;
             &lt;period&gt;.01&lt;/period&gt;
             &lt;rateType&gt;ClassicPeriodicDiscrete&lt;/rateType&gt;
           &lt;/rateSpec&gt;
@@ -711,15 +723,15 @@
         &lt;identifier&gt;_task1&lt;/identifier&gt;
         &lt;priority&gt;41&lt;/priority&gt;
       &lt;/rootTaskHierarchyElements&gt;
-      &lt;taskDependencyGraph type=&quot;sto.SerializedTaskConnectionList&quot; uuid=&quot;7fc77c5d-d780-4374-bafc-42f8bb22ef25&quot;&gt;
+      &lt;taskDependencyGraph type=&quot;sto.SerializedTaskConnectionList&quot; uuid=&quot;ab06fc6d-4ea3-4a60-b059-fe4e8a4ad07d&quot;&gt;
         &lt;clockIdentifier&gt;drone_algorithm::defaultTimer&lt;/clockIdentifier&gt;
         &lt;taskIdentifier&gt;_task0&lt;/taskIdentifier&gt;
       &lt;/taskDependencyGraph&gt;
-      &lt;taskDependencyGraph type=&quot;sto.SerializedTaskConnectionList&quot; uuid=&quot;29b9c4ed-78f4-4c9f-845f-7397b5b70470&quot;&gt;
+      &lt;taskDependencyGraph type=&quot;sto.SerializedTaskConnectionList&quot; uuid=&quot;6326a799-6212-4e57-985f-4a8938117681&quot;&gt;
         &lt;clockIdentifier&gt;ParameterChangeEvent&lt;/clockIdentifier&gt;
         &lt;taskIdentifier&gt;ModelWideParameterChangeEvent&lt;/taskIdentifier&gt;
       &lt;/taskDependencyGraph&gt;
-      &lt;taskDependencyGraph type=&quot;sto.SerializedTaskConnectionList&quot; uuid=&quot;42d00ede-5d2f-489b-af9c-2d251be653a8&quot;&gt;
+      &lt;taskDependencyGraph type=&quot;sto.SerializedTaskConnectionList&quot; uuid=&quot;d0cd72be-ebe4-47b5-8867-67270b2c7133&quot;&gt;
         &lt;clockIdentifier&gt;drone_algorithm::defaultTimer&lt;/clockIdentifier&gt;
         &lt;taskIdentifier&gt;_task1&lt;/taskIdentifier&gt;
       &lt;/taskDependencyGraph&gt;
@@ -731,10 +743,10 @@
     <userSpecifiedFixedStepSize>.001</userSpecifiedFixedStepSize>
     <varSigHier>,,</varSigHier>
     <zeroInternalMemoryAtStartupUnchecked>true</zeroInternalMemoryAtStartupUnchecked>
-    <FMUBlockMap type="ModelRefInfoRepo.FMUBlockInfo" uuid="eb101a44-6d19-455a-95a2-f28017a2a1cb"/>
-    <codeGenInfo type="ModelRefInfoRepo.CodeGenInformation" uuid="7c5c9aa1-b2da-4a08-98d6-e521b43b7e28"/>
-    <compiledVariantInfos type="ModelRefInfoRepo.CompiledVariantInfoMap" uuid="000e297f-00a4-44c6-a445-c865e090d8a2"/>
-    <configSettingsForConsistencyChecks type="ModelRefInfoRepo.ConfigSettingsForConsistencyChecks" uuid="b8c78972-983c-4a1c-a8f8-738f2e9fe780">
+    <FMUBlockMap type="ModelRefInfoRepo.FMUBlockInfo" uuid="81d22581-ef37-411c-930e-7e0ba74e0039"/>
+    <codeGenInfo type="ModelRefInfoRepo.CodeGenInformation" uuid="5b81d099-4338-4248-8d1c-5e499e833571"/>
+    <compiledVariantInfos type="ModelRefInfoRepo.CompiledVariantInfoMap" uuid="589fa629-2920-4792-ad00-065b667874b8"/>
+    <configSettingsForConsistencyChecks type="ModelRefInfoRepo.ConfigSettingsForConsistencyChecks" uuid="0c36ee7e-9abd-423b-81d2-031b6f62cbf7">
       <consistentOutportInitialization>true</consistentOutportInitialization>
       <dateTimeAtTZero>0.0</dateTimeAtTZero>
       <dateTimeAtTZero>0.0</dateTimeAtTZero>
@@ -752,7 +764,7 @@
       <solverMode>SOLVER_MODE_MULTITASKING</solverMode>
       <solverName>FixedStepDiscrete</solverName>
       <solverType>SOLVER_TYPE_FIXEDSTEP</solverType>
-      <hardwareSettings type="ModelRefInfoRepo.HardwareSettings" uuid="9fc2ad25-11f7-4742-b147-6a94d3296620">
+      <hardwareSettings type="ModelRefInfoRepo.HardwareSettings" uuid="0e7206e1-6b71-4b01-8a93-9deacc0a1848">
         <prodBitPerChar>8</prodBitPerChar>
         <prodBitPerDouble>64</prodBitPerDouble>
         <prodBitPerFloat>32</prodBitPerFloat>
@@ -770,9 +782,9 @@
         <prodWordSize>32</prodWordSize>
       </hardwareSettings>
     </configSettingsForConsistencyChecks>
-    <controllableInputRatesMap type="ModelRefInfoRepo.VarTsUIDMap" uuid="9080975a-252c-41cb-b284-afca75096378"/>
-    <controllableOutputRatesMap type="ModelRefInfoRepo.VarTsUIDMap" uuid="a520251c-f837-4da5-baad-c044eeabc07f"/>
-    <dataPortGroup type="ModelRefInfoRepo.DataPortGroup" uuid="407cee9a-8722-48ad-be3a-b91b8e4e0c46">
+    <controllableInputRatesMap type="ModelRefInfoRepo.VarTsUIDMap" uuid="600fafb3-410b-4bdb-b81e-c625c3e0be04"/>
+    <controllableOutputRatesMap type="ModelRefInfoRepo.VarTsUIDMap" uuid="7a1bdfcc-ef99-46b8-9e2d-0a756c1fd7e5"/>
+    <dataPortGroup type="ModelRefInfoRepo.DataPortGroup" uuid="98c75701-376f-4c01-83ea-9be0da1b1cea">
       <compDataInputPorts>0</compDataInputPorts>
       <compDataInputPorts>1</compDataInputPorts>
       <compDataInputPorts>2</compDataInputPorts>
@@ -822,31 +834,85 @@
       <dataOutputPorts>2</dataOutputPorts>
       <dataOutputPorts>3</dataOutputPorts>
     </dataPortGroup>
-    <expFcnUnconnectedDataPortGroup type="ModelRefInfoRepo.DataPortGroup" uuid="3c651627-0fed-4490-bf65-74d3538f82e2"/>
-    <interfaceParameterInfo type="ModelRefInfoRepo.InterfaceParameterInfo" uuid="0bcb5f6b-6f7c-41e9-9843-066aba14c74c">
-      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="077da3ad-bb04-4285-9047-deee1b494fe9">
+    <expFcnUnconnectedDataPortGroup type="ModelRefInfoRepo.DataPortGroup" uuid="54fcd8eb-2045-4a50-a02e-58e13f360db3"/>
+    <interfaceParameterInfo type="ModelRefInfoRepo.InterfaceParameterInfo" uuid="55ddfe50-05aa-49e8-b25c-981e8003253c">
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="117f99e2-2a90-4378-bd45-b2235cab0239">
         <datatypeID>1</datatypeID>
         <dimensions>1</dimensions>
         <dimensions>1</dimensions>
         <isUsed>true</isUsed>
         <netSVCE>true</netSVCE>
         <numDimensions>2</numDimensions>
-        <parameterName>paralle_integrator_max</parameterName>
+        <parameterName>pos_pid_ki</parameterName>
+      </globalVariables>
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="7ade51ce-6177-4182-9da3-49918d3a6cec">
+        <datatypeID>1</datatypeID>
+        <dimensions>1</dimensions>
+        <dimensions>1</dimensions>
+        <isUsed>true</isUsed>
+        <netSVCE>true</netSVCE>
+        <numDimensions>2</numDimensions>
+        <parameterName>pos_pid_kp</parameterName>
+      </globalVariables>
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="90cd3e49-8406-47b6-b5d8-7b1d1eddc7fa">
+        <datatypeID>1</datatypeID>
+        <dimensions>1</dimensions>
+        <dimensions>1</dimensions>
+        <isUsed>true</isUsed>
+        <netSVCE>true</netSVCE>
+        <numDimensions>2</numDimensions>
+        <parameterName>pos_pid_z_ki</parameterName>
+      </globalVariables>
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="08c58bfc-df77-4990-b025-ce4f10dc2be1">
+        <datatypeID>1</datatypeID>
+        <dimensions>1</dimensions>
+        <dimensions>1</dimensions>
+        <isUsed>true</isUsed>
+        <netSVCE>true</netSVCE>
+        <numDimensions>2</numDimensions>
+        <parameterName>pos_pid_z_kp</parameterName>
+      </globalVariables>
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="5a524405-d354-4bdf-8151-0fd59b8c7457">
+        <datatypeID>1</datatypeID>
+        <dimensions>1</dimensions>
+        <dimensions>1</dimensions>
+        <isUsed>true</isUsed>
+        <netSVCE>true</netSVCE>
+        <numDimensions>2</numDimensions>
+        <parameterName>pos_yaw_ki</parameterName>
+      </globalVariables>
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="c32d5552-56dd-4261-80ba-4e97e6cf7538">
+        <datatypeID>1</datatypeID>
+        <dimensions>1</dimensions>
+        <dimensions>1</dimensions>
+        <isUsed>true</isUsed>
+        <netSVCE>true</netSVCE>
+        <numDimensions>2</numDimensions>
+        <parameterName>pos_yaw_kp</parameterName>
+      </globalVariables>
+      <globalVariables type="ModelRefInfoRepo.BuiltinParameter" uuid="c8be5d33-abc7-46bf-aa61-a0929f0ced30">
+        <datatypeID>1</datatypeID>
+        <dimensions>1</dimensions>
+        <dimensions>1</dimensions>
+        <isUsed>true</isUsed>
+        <netSVCE>true</netSVCE>
+        <numDimensions>2</numDimensions>
+        <parameterName>vel_intrgral_max</parameterName>
       </globalVariables>
     </interfaceParameterInfo>
-    <messageInfo type="ModelRefInfoRepo.MessageInformation" uuid="9d46b4fc-6e39-4852-b7bf-379ef594cce8"/>
-    <methodInfo type="ModelRefInfoRepo.MethodExistenceInfo" uuid="9b331568-0cc5-457c-8641-9451f81b3e6d"/>
-    <periodicEventPortUnsupportedBlockInfo type="ModelRefInfoRepo.PeriodicEventPortUnsupportedBlockInfo" uuid="921628ca-e934-441a-a8b7-6e6cf9a6df72"/>
-    <portGroupsRequireSameRate type="ModelRefInfoRepo.PortGroupsRequireSameRate" uuid="b916a800-46e1-4f8e-9be4-800994ebb8c2">
-      <DSMPortGroups type="ModelRefInfoRepo.NameToPortGroupIdxVectMap" uuid="54051acd-a628-45dd-9e04-c06c7f952eb6"/>
-      <GlobalDSMPortGroups type="ModelRefInfoRepo.NameToPortGroupIdxVectMap" uuid="0995e947-3507-446b-ba97-73a709f4d400"/>
-      <mergedPortGroups type="ModelRefInfoRepo.NameToPortGroupIdxVectMap" uuid="2c30966a-afec-4c39-94b5-9a3e6291d0fe"/>
+    <messageInfo type="ModelRefInfoRepo.MessageInformation" uuid="9022bf82-6169-4040-b063-11e48ef334e2"/>
+    <methodInfo type="ModelRefInfoRepo.MethodExistenceInfo" uuid="fb8f4e9b-bb82-422d-8147-bd483e9cca03"/>
+    <periodicEventPortUnsupportedBlockInfo type="ModelRefInfoRepo.PeriodicEventPortUnsupportedBlockInfo" uuid="8aa74708-6e2c-4e83-bd12-6f6e994cd0e3"/>
+    <portGroupsRequireSameRate type="ModelRefInfoRepo.PortGroupsRequireSameRate" uuid="c562939c-8707-47b5-9617-cbe751fec5c3">
+      <DSMPortGroups type="ModelRefInfoRepo.NameToPortGroupIdxVectMap" uuid="0bd6d6ff-3647-4aae-bfeb-b1fe9b5f154f"/>
+      <GlobalDSMPortGroups type="ModelRefInfoRepo.NameToPortGroupIdxVectMap" uuid="7899f7bf-c565-4a0a-bf46-6858b45f5736"/>
+      <mergedPortGroups type="ModelRefInfoRepo.NameToPortGroupIdxVectMap" uuid="de8d4cd3-0e8b-47dc-9f0a-8a9b677e95cc"/>
     </portGroupsRequireSameRate>
-    <rateBasedMdlGlobalDSMRateSpec type="ModelRefInfoRepo.GlobalDSMRateSpecMap" uuid="d701a84b-72f8-4519-9cea-be1f1daf0602"/>
-    <rateSpecOfGlobalDSMAccessedByDescExpFcnMdlMap type="ModelRefInfoRepo.GlobalDSMRateSpecMap" uuid="3677dbad-804d-4b46-aeed-acb1f4672f85"/>
-    <rootBlockDiagramInterface type="ci.Model" uuid="7cec2b02-6245-4fe0-98c3-db4e233ccc77">
-      <p_RootComponentInterface type="ci.ComponentInterface" uuid="dfe1ccd5-fdc7-4bca-932b-7c7c7870f62a">
-        <p_InputPorts type="ci.SignalInterface" uuid="f98deddb-765e-4238-a2bc-5089efc40eb9">
+    <rateBasedMdlGlobalDSMRateSpec type="ModelRefInfoRepo.GlobalDSMRateSpecMap" uuid="3f9800b1-2069-4e83-88b2-8f78951094cb"/>
+    <rateSpecOfGlobalDSMAccessedByDescExpFcnMdlMap type="ModelRefInfoRepo.GlobalDSMRateSpecMap" uuid="ad2438e2-dad8-440c-9917-79c05836bec8"/>
+    <rootBlockDiagramInterface type="ci.Model" uuid="5c57873e-23b3-406a-91f5-7de14d1ba354">
+      <p_RootComponentInterface type="ci.ComponentInterface" uuid="5f457e91-c93a-49b2-82e8-805c2935d830">
+        <p_InputPorts type="ci.SignalInterface" uuid="43281c1e-efbe-4d7f-922f-d5ac16922210">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -854,7 +920,7 @@
           <p_SignalName>of_work_status</p_SignalName>
           <p_Name>In6</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="66ab7209-77d0-41ec-820b-cc843b0aade9">
+        <p_InputPorts type="ci.SignalInterface" uuid="0a019a22-dd1e-46a9-ba26-354f0c8aa4d4">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -862,7 +928,7 @@
           <p_SignalName>of1_state</p_SignalName>
           <p_Name>In12</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="fdf70949-df07-4da0-9219-752e749fec3a">
+        <p_InputPorts type="ci.SignalInterface" uuid="3f407516-4fac-414e-98fd-fbd10ec08b34">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -870,7 +936,7 @@
           <p_SignalName>of1_velx</p_SignalName>
           <p_Name>In7</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="db29d7ea-911e-4934-ab0a-5c8e6918cf07">
+        <p_InputPorts type="ci.SignalInterface" uuid="3e3ec211-a969-4c46-befe-6b9939601ce5">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -878,7 +944,7 @@
           <p_SignalName>of1_vely</p_SignalName>
           <p_Name>In8</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="5f244881-6ebb-486f-82a6-4aa69d8fc0d6">
+        <p_InputPorts type="ci.SignalInterface" uuid="83d13c9f-8e8a-4033-b6db-f363a89dd8da">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -886,7 +952,7 @@
           <p_SignalName>of_distance</p_SignalName>
           <p_Name>In9</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="e28d438a-88c7-45e6-8366-081e8e1eb2bd">
+        <p_InputPorts type="ci.SignalInterface" uuid="c5d7289c-8899-4e8e-9c10-ed230e552759">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -894,7 +960,7 @@
           <p_SignalName>radar_vel_x</p_SignalName>
           <p_Name>In1</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="85b9af7c-9858-4626-8b30-47ffc9a46e6d">
+        <p_InputPorts type="ci.SignalInterface" uuid="8e2b9354-cb22-41d0-868d-8626f52bc4b1">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -902,7 +968,7 @@
           <p_SignalName>radar_vel_y</p_SignalName>
           <p_Name>In2</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="01f1135a-0657-4ba3-a9da-f442d0417e15">
+        <p_InputPorts type="ci.SignalInterface" uuid="10c561f7-a65c-46b0-85c3-dd3f10bb6fdd">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -910,7 +976,7 @@
           <p_SignalName>radar_vel_z</p_SignalName>
           <p_Name>In3</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="8f59245b-0440-4600-9ae2-f7eb69599495">
+        <p_InputPorts type="ci.SignalInterface" uuid="cf21b5eb-6d1a-411f-a257-8ba0830a5dca">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -918,7 +984,7 @@
           <p_SignalName>radar_posx</p_SignalName>
           <p_Name>In4</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="56ff4be0-a2fc-4291-a4bb-57d71548e713">
+        <p_InputPorts type="ci.SignalInterface" uuid="eb69f986-d720-4758-9aea-54239522d88c">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -926,7 +992,7 @@
           <p_SignalName>radar_posz</p_SignalName>
           <p_Name>In10</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="2d4976af-7665-46bd-9567-e8ff1a24e6f3">
+        <p_InputPorts type="ci.SignalInterface" uuid="df3da13b-e033-4550-9178-90cc837455a8">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -934,7 +1000,7 @@
           <p_SignalName>radar_posy</p_SignalName>
           <p_Name>In11</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="b98cdc11-7a95-41ea-b36d-98a5abc288d4">
+        <p_InputPorts type="ci.SignalInterface" uuid="521cf5bc-e150-436e-b8b6-901499a751e0">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -942,7 +1008,7 @@
           <p_SignalName>qw</p_SignalName>
           <p_Name>In5</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="dc1dca45-f4d5-4e6d-a8a4-497a9606e2d9">
+        <p_InputPorts type="ci.SignalInterface" uuid="c3942a89-4993-4df0-874c-30af081f6d1c">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -950,7 +1016,7 @@
           <p_SignalName>target_x</p_SignalName>
           <p_Name>In13</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="e8d2d49a-58d1-4355-80d7-757dbd70b95a">
+        <p_InputPorts type="ci.SignalInterface" uuid="f86e4833-3320-4b88-a4dc-977f979fa8d9">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -958,7 +1024,7 @@
           <p_SignalName>target_y</p_SignalName>
           <p_Name>In14</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="92ca8d71-12a1-4134-9569-84c7762af2ed">
+        <p_InputPorts type="ci.SignalInterface" uuid="a4db210e-0b28-4db2-9c52-99aa05d7f97d">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -966,7 +1032,7 @@
           <p_SignalName>target_z</p_SignalName>
           <p_Name>In15</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="97511036-5eed-4310-9f12-1e710e59d409">
+        <p_InputPorts type="ci.SignalInterface" uuid="4930bf4c-68d1-4d62-b552-0343b9086804">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -974,7 +1040,7 @@
           <p_SignalName>target_yaw</p_SignalName>
           <p_Name>In16</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="3213c973-b240-45f9-9da1-b3724ef8dcfb">
+        <p_InputPorts type="ci.SignalInterface" uuid="36dcdd0a-7395-481d-9aa3-44b7200b475a">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -982,7 +1048,7 @@
           <p_SignalName>vel_lost</p_SignalName>
           <p_Name>In17</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="c92b98ef-2d03-40d0-8cf9-acd630028f43">
+        <p_InputPorts type="ci.SignalInterface" uuid="f6fb3527-2bfe-4288-b277-1d453d0fffb7">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -990,7 +1056,7 @@
           <p_SignalName>qx</p_SignalName>
           <p_Name>In18</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="57a1eb0d-1c71-4348-9974-153e6ab6a2d2">
+        <p_InputPorts type="ci.SignalInterface" uuid="55a2af5f-b032-4873-9c1b-89a0692ad829">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -998,7 +1064,7 @@
           <p_SignalName>qy</p_SignalName>
           <p_Name>In19</p_Name>
         </p_InputPorts>
-        <p_InputPorts type="ci.SignalInterface" uuid="a98e0ead-d97c-4c05-a5e0-8b12ca4380c4">
+        <p_InputPorts type="ci.SignalInterface" uuid="6cf30190-7d05-4541-981f-6e5709bec313">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
@@ -1007,38 +1073,38 @@
           <p_Name>In20</p_Name>
         </p_InputPorts>
         <p_Name>drone_algorithm</p_Name>
-        <p_OutputPorts type="ci.SignalInterface" uuid="a6704c25-8bb9-497c-a5ff-9ab23d9adc9a">
+        <p_OutputPorts type="ci.SignalInterface" uuid="a11b32fb-4086-44d4-b9c0-d3fc9e8b17b7">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
           <p_ComputedType>int16</p_ComputedType>
           <p_Name>fused_velx</p_Name>
         </p_OutputPorts>
-        <p_OutputPorts type="ci.SignalInterface" uuid="c4dfdd86-a582-4af6-9cb3-811c89e221ab">
+        <p_OutputPorts type="ci.SignalInterface" uuid="0e87aaed-3dc3-40a2-ae91-f3f018a8f942">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
           <p_ComputedType>int16</p_ComputedType>
           <p_Name>fused_vely</p_Name>
         </p_OutputPorts>
-        <p_OutputPorts type="ci.SignalInterface" uuid="718831ad-3261-475d-a16a-f1ea8936a9e1">
-          <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
-          <p_ComputedSampleTime>.01</p_ComputedSampleTime>
-          <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
-          <p_ComputedType>body_vel_T</p_ComputedType>
-          <p_Name>body_vel</p_Name>
-        </p_OutputPorts>
-        <p_OutputPorts type="ci.SignalInterface" uuid="7cf11808-2318-4aa8-a670-5859e2932ce9">
+        <p_OutputPorts type="ci.SignalInterface" uuid="54085761-747a-486f-a788-5f91443e184f">
           <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
           <p_ComputedSampleTime>.01</p_ComputedSampleTime>
           <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
           <p_ComputedType>stable_T</p_ComputedType>
+          <p_Name>body_vel</p_Name>
+        </p_OutputPorts>
+        <p_OutputPorts type="ci.SignalInterface" uuid="4a9f80ad-7405-4ca0-af2b-a4b98d94a2fc">
+          <p_ComputedNumericDimensions>1.0</p_ComputedNumericDimensions>
+          <p_ComputedSampleTime>.01</p_ComputedSampleTime>
+          <p_ComputedSampleTime>0.0</p_ComputedSampleTime>
+          <p_ComputedType>body_vel_T</p_ComputedType>
           <p_Name>stable</p_Name>
         </p_OutputPorts>
         <p_Type>ROOT</p_Type>
       </p_RootComponentInterface>
     </rootBlockDiagramInterface>
-    <simulinkFunctions type="ModelRefInfoRepo.SimulinkFunctions" uuid="b2d6141c-ca51-4aa0-b476-633eac41c63b">
+    <simulinkFunctions type="ModelRefInfoRepo.SimulinkFunctions" uuid="291690b1-a605-439c-8d10-c123f08ebd84">
       <compSimulinkFunctionCatalog></compSimulinkFunctionCatalog>
     </simulinkFunctions>
     <sltpContext type="sltp.mm.core.Context" uuid="4df3613a-82b3-4a31-9691-50fd69c0d3c5">
@@ -1253,28 +1319,28 @@
         </subgraph>
       </rootTask>
     </sltpContext>
-    <stateWriterToOwnerMap type="ModelRefInfoRepo.StateWriterInfo" uuid="343a26e5-2173-4f31-b91b-3687d338baef"/>
-    <stoClientDataRegistry type="sto.ClientDataRegistry" uuid="796671ee-75b4-41aa-ab67-b0825a34d4ff">
-      <dataSets type="sto.ClientClockNamedDataSet" uuid="78cb518a-86ea-44e8-a783-2fa436d49cbd">
+    <stateWriterToOwnerMap type="ModelRefInfoRepo.StateWriterInfo" uuid="12c5ea31-21e8-4618-8e86-10018fc179a1"/>
+    <stoClientDataRegistry type="sto.ClientDataRegistry" uuid="80c64d29-16cd-40e7-b62a-0e3dbb0acf60">
+      <dataSets type="sto.ClientClockNamedDataSet" uuid="a0bde621-5f59-4d9f-9aeb-20b340fba291">
         <tag>sltpEvents</tag>
       </dataSets>
-      <dataSets type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="bf92fab6-0ed9-481b-b415-adc90e4ce3a3">
+      <dataSets type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="70ceacaf-0ff7-46f4-b35e-a16b89eb07eb">
         <tag>sltpTaskGroups</tag>
       </dataSets>
-      <dataSets type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="39275294-4fae-4b59-a762-0daf32ecb347">
-        <dSet type="ModelRefInfoRepo.SltpTaskData" uuid="a4afb314-80e0-488b-a47b-731a50d2dae3"/>
-        <dSet type="ModelRefInfoRepo.SltpTaskData" uuid="adf25693-849e-4a5b-b5ed-0671e7163703"/>
-        <tSet type="ModelRefInfoRepo.SltpTaskData" uuid="a4afb314-80e0-488b-a47b-731a50d2dae3">
+      <dataSets type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="8a573a09-c07c-48e9-b2d3-ed92b404e174">
+        <dSet type="ModelRefInfoRepo.SltpTaskData" uuid="9b8734f2-bcde-4e61-aad7-0b27a385dd7f"/>
+        <dSet type="ModelRefInfoRepo.SltpTaskData" uuid="9d100ce4-f748-43c1-88b1-d8ed958076a1"/>
+        <tSet type="ModelRefInfoRepo.SltpTaskData" uuid="9b8734f2-bcde-4e61-aad7-0b27a385dd7f">
           <dataName>D1</dataName>
-          <linkedSet type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="39275294-4fae-4b59-a762-0daf32ecb347"/>
+          <linkedSet type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="8a573a09-c07c-48e9-b2d3-ed92b404e174"/>
           <id type="sto.TaskHierarchyElementId">
             <clockId>drone_algorithm::defaultTimer</clockId>
             <id>_task0</id>
           </id>
         </tSet>
-        <tSet type="ModelRefInfoRepo.SltpTaskData" uuid="adf25693-849e-4a5b-b5ed-0671e7163703">
+        <tSet type="ModelRefInfoRepo.SltpTaskData" uuid="9d100ce4-f748-43c1-88b1-d8ed958076a1">
           <dataName>D2</dataName>
-          <linkedSet type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="39275294-4fae-4b59-a762-0daf32ecb347"/>
+          <linkedSet type="sto.ClientTaskHierarchyElementNamedDataSet" uuid="8a573a09-c07c-48e9-b2d3-ed92b404e174"/>
           <id type="sto.TaskHierarchyElementId">
             <clockId>drone_algorithm::defaultTimer</clockId>
             <id>_task1</id>
@@ -1283,6 +1349,6 @@
         <tag>sltpTasks</tag>
       </dataSets>
     </stoClientDataRegistry>
-    <varTsUIDMap type="ModelRefInfoRepo.VarTsUIDMap" uuid="b8f62012-244f-41ed-8399-c8fefa072e44"/>
+    <varTsUIDMap type="ModelRefInfoRepo.VarTsUIDMap" uuid="2367d282-7430-41b8-adc9-97a654e09fb0"/>
   </ModelRefInfoRepo.ModelRefInfoRoot>
 </MF0>

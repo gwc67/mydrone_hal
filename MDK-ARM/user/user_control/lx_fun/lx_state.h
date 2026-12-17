@@ -16,6 +16,6 @@ struct rt_tar
 
 const struct rt_tar *rt_tar_get(void);
 void lx_set_rt_tar(struct rt_tar *tar);
-
+void rc_data_task(void);
 
 #endif /* _LX_STATE__H */

@@ -306,6 +306,41 @@ int ano_printf(struct ano_base* base, const char *str, int32_t value)
 	return 0;
 }
 
+int ano_print_str(struct ano_base* base, const char *str, uint8_t color)
+{
+	struct ano_device *me = CONTAINER_OF(base, struct ano_device, base);
+	uint8_t cnt = 0;
+
+	uint8_t tx_buffer[FRAME_BUF_MAX] = {0};
+	
+	tx_buffer[cnt++] = 0xAA;
+	tx_buffer[cnt++] = 0xFF;
+	tx_buffer[cnt++] = 0xA0;
+	tx_buffer[cnt++] = 0;
+	tx_buffer[cnt++] = color;
+
+	for (int i = 0; str[i] != '\0'; i++)
+	{
+		tx_buffer[cnt++] = str[i];
+		if (cnt > FRAME_BUF_MAX - 5) 
+			break;
+	}
+	tx_buffer[3] = cnt - 4;
+
+	uint8_t check_sum1 = 0, check_sum2 = 0;
+	for (int i = 0; i < cnt; i++)
+	{
+		check_sum1 += tx_buffer[i];
+		check_sum2 += check_sum1;
+	}
+	tx_buffer[cnt++] = check_sum1;
+	tx_buffer[cnt++] = check_sum2;
+
+	CHECKIF(me->send_buffer)
+		me->send_buffer(tx_buffer,cnt);
+	return 0;
+}
+
 
 int ano_check_frame(uint8_t *data, uint8_t len8)
 {

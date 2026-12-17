@@ -148,7 +148,7 @@ EVENT_SUBSCRIBE(EVT_TIMER_100MS, lx_fc_state_task, NULL, SUB_PRIO_HIGH2);
 /* ==================================== 实现遥控器信号消失时，飞控能够自动降落  ===================== */
 
 
-void rt_tar_task(void)
+static void rt_tar_task(void)
 {
 	const struct rc_channel *rc_ch = sbus_get_rc_channel();
 	
@@ -190,7 +190,7 @@ void rt_tar_task(void)
 
 /* 需要解决这样的一个问题，就是一直轮询发送 CMD 命令帧的问题 */
 /* 这个不太好和sbus的回调函数融合在一起，一个类似触发边沿只执行一次，而这个定时轮询一直进行轮询  而且需要实现定时功能 */
-void rc_data_task(struct event* e, void *sub_user)
+void rc_data_task(void)
 {
 	bool rc_fail_safe = sbus_get_fail_safe();
 
@@ -244,8 +244,6 @@ void rc_data_task(struct event* e, void *sub_user)
 	}
 
 } 
-
-EVENT_SUBSCRIBE(EVT_TIMER_100MS, rc_data_task, NULL, SUB_PRIO_HIGH2); 
 
 /* =================== 遥控器 拨档的回调函数 ==================== */
 

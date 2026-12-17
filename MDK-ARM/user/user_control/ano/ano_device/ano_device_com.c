@@ -14,6 +14,7 @@
 #include "drone_algorithm.h"
 #include "fly_task.h"
 #include "lx_state.h"
+#include "fc_ctrl.h"
 
 #define ANO_HANDEL		g_com_ano
 
@@ -45,11 +46,9 @@
 #define CAM_XY_KI 		0x08
 #define CAM_XY_KD 		0x09
 
-#define TARGET_POS1		0x0A
-#define TARGET_POS2		0x0B
-#define TARGET_POS3		0x0C
+#define SET_QUESTION_MODE	0x0A
+#define FLY_TASK_DEBUG		0x0B
 
-#define VEL_ENABLE		0x0D
 
 bool test_point = false;
 
@@ -60,14 +59,12 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	
 	if (par_id == POS_Z_KP) {
 		
-	} else if (par_id == TARGET_POS1) {
+	} else if (par_id == SET_QUESTION_MODE) {
 		fly_task_set_mode(par_data);
-	} else if (par_id == TARGET_POS2) {		
-		
-	} else if (par_id == TARGET_POS3) {
-		
-	} else if (par_id == VEL_ENABLE) {
-		
+		printk("question_mode", PRINTK_COLOR_RED);
+	} else if (par_id == FLY_TASK_DEBUG) {		
+		fly_task_set_debug_enable(par_data);
+		printk("fly_phase_debug", PRINTK_COLOR_RED);
 	} else if (par_id == READ_DATA) {
 		switch (par_data) {
 		case POS_Z_KP: {
@@ -180,16 +177,14 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		memcpy(data + *cnt_ptr,pos,sizeof(struct radar_pos));
 		*cnt_ptr += sizeof(struct radar_pos);
 
-		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_x, 4);
-		*cnt_ptr += 4;
-		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_y, 4);
-		*cnt_ptr += 4;
-		memcpy(data + *cnt_ptr, &drone_algorithm_U.target_z, 4);
-		*cnt_ptr += 4;
+		const struct point *target_point = fly_task_get_target();
 
-		memcpy(data + *cnt_ptr, &drone_algorithm_Y.body_vel, 6);
-		*cnt_ptr += 6;
+		memcpy(data + *cnt_ptr, target_point, 8);
+		*cnt_ptr += 8;
 		
+		memcpy(data + *cnt_ptr, world_vel, 8);
+		*cnt_ptr += 8;
+
 		uint32_t current_tick = xTaskGetTickCount();
 		memcpy(data +*cnt_ptr,&current_tick,4);
 		*cnt_ptr += 4;	

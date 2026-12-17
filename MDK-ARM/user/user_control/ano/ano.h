@@ -7,6 +7,12 @@
 
 extern QueueHandle_t      ano_tx_queue;
 
+enum {
+	PRINTK_COLOR_BLACK = 0,
+	PRINTK_COLOR_RED = 1,
+	PRINTK_COLOR_GREEN = 2,
+};
+
 struct ano_base
 {
     const char* name;
@@ -75,11 +81,16 @@ int ano_register_callback(ano_base* me,ano_receive_anl_t receive_anl,ano_add_sen
 int ano_check_0back(struct ano_base*me);
 int ano_check_frame(uint8_t *data, uint8_t len8);
 int ano_printf(struct ano_base* base, const char *str, int32_t value);
+int ano_print_str(struct ano_base* base, const char *str, uint8_t color);
 
-
-static inline void printk(const char *str, int32_t value)
+static inline void printk_value(const char *str, int32_t value)
 {
 	ano_printf(g_com_ano, str, value);
+}
+
+static inline void printk(const char* str, uint8_t color)
+{
+	ano_print_str(g_com_ano, str, color);
 }
 
 #endif

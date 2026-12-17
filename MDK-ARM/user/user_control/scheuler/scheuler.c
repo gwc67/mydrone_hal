@@ -24,8 +24,9 @@
 #include "ano_device_jesnano.h"
 #include "ano_device_anoof.h"
 #include "data_monitor.h"
-#include "drone_algorithm.h"
+#include "lx_state.h"
 #include "fly_task.h"
+
 
 extern QueueHandle_t      uart_tx_queue ;
 extern QueueHandle_t      uart_rx_queue ;
@@ -139,7 +140,6 @@ void task_1ms(void *argument)
 	driver_init_all();
 	task_start();
 	HAL_GPIO_WritePin(Radar_Ctrl_GPIO_Port,Radar_Ctrl_Pin,GPIO_PIN_SET);	/* 雷达初始化 */
-	drone_algorithm_initialize();					/* matlab simulink 初始化 */
 	for(;;)	{
 		ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
 		pwm_out_put();
@@ -155,9 +155,9 @@ void task_10ms(void *argument)
 	for(;;)	{
 		lx_fusion_task();
 		fly_task();
-		rt_tar_task();
+		rc_data_task();
 		sbus_sample();
-		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(10));
+		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(9));
   	}
 }
 
@@ -172,7 +172,7 @@ void task_100ms(void *argument)
 		bat_sample();
 		fc_state_switch_task();
 		data_monitor_update_all();
-		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(100));
+		vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(99));
 	}
 
 }

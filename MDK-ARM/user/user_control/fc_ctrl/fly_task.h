@@ -20,4 +20,7 @@ enum {
 
 void fly_task(void);
 void fly_task_set_mode(uint8_t mode);
+void fly_task_set_debug_enable(uint8_t enable);
+const struct point *fly_task_get_target();
+
 #endif /* _FLY_TASK__H */

@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.60
+ * Model version                  : 1.62
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Mon Dec 14 19:34:14 2026
+ * C/C++ source code generated on : Thu Dec 17 09:54:31 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -20,16 +20,35 @@
 #include "rtwtypes.h"
 
 /* Exported block signals */
-real32_T vel[2];                       /* '<S4>/Signal Conversion' */
-real32_T theta_1;                      /* '<S5>/MATLAB Function' */
-real32_T world_vel[2];                 /* '<S4>/MATLAB Function1' */
+real32_T vel[2];                       /* '<S3>/Signal Conversion' */
+real32_T theta_1;                      /* '<S4>/MATLAB Function' */
+real32_T world_vel[2];                 /* '<S3>/MATLAB Function1' */
 
 /* Exported block parameters */
-real32_T paralle_integrator_max = 15.0F;/* Variable: paralle_integrator_max
-                                         * Referenced by:
-                                         *   '<S13>/Saturation'
-                                         *   '<S16>/Saturation'
-                                         */
+real32_T pos_pid_ki = 0.15F;           /* Variable: pos_pid_ki
+                                        * Referenced by: '<S3>/Constant3'
+                                        */
+real32_T pos_pid_kp = 0.2F;            /* Variable: pos_pid_kp
+                                        * Referenced by: '<S3>/Constant6'
+                                        */
+real32_T pos_pid_z_ki = 0.15F;         /* Variable: pos_pid_z_ki
+                                        * Referenced by: '<S3>/Constant4'
+                                        */
+real32_T pos_pid_z_kp = 0.2F;          /* Variable: pos_pid_z_kp
+                                        * Referenced by: '<S3>/Constant7'
+                                        */
+real32_T pos_yaw_ki = 0.2F;            /* Variable: pos_yaw_ki
+                                        * Referenced by: '<S3>/Constant5'
+                                        */
+real32_T pos_yaw_kp = 0.2F;            /* Variable: pos_yaw_kp
+                                        * Referenced by: '<S3>/Constant1'
+                                        */
+real32_T vel_intrgral_max = 2.0F;      /* Variable: vel_intrgral_max
+                                        * Referenced by:
+                                        *   '<S12>/Saturation'
+                                        *   '<S15>/Saturation'
+                                        *   '<S18>/Saturation'
+                                        */
 
 /* Block signals (default storage) */
 B_drone_algorithm_T drone_algorithm_B;
@@ -126,17 +145,16 @@ void drone_algorithm_step1(void)       /* Sample time: [0.01s, 0.0s] */
   rtb_BusCreator2.target_z = drone_algorithm_U.target_z;
   rtb_BusCreator2.target_yaw = drone_algorithm_U.target_yaw;
 
-  /* Outputs for Atomic SubSystem: '<Root>/Subsystem' */
-  /* Outputs for Atomic SubSystem: '<S1>/POS_PID ' */
+  /* Outputs for Atomic SubSystem: '<Root>/POS_PID ' */
+
   /* Outport: '<Root>/stable' incorporates:
    *  Outport: '<Root>/body_vel'
    */
-  pos_pid(&rtb_BusCreator1, &rtb_BusCreator2, &drone_algorithm_Y.stable,
-          &drone_algorithm_Y.body_vel, &drone_algorithm_ConstB.POS_PID,
+  pos_pid(&rtb_BusCreator1, &rtb_BusCreator2, &drone_algorithm_Y.body_vel,
+          &drone_algorithm_Y.stable, &drone_algorithm_ConstB.POS_PID,
           &drone_algorithm_DW.POS_PID);
 
-  /* End of Outputs for SubSystem: '<S1>/POS_PID ' */
-  /* End of Outputs for SubSystem: '<Root>/Subsystem' */
+  /* End of Outputs for SubSystem: '<Root>/POS_PID ' */
 }
 
 /* Model initialize function */

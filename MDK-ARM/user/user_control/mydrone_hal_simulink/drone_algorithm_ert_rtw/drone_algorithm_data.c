@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.60
+ * Model version                  : 1.62
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Mon Dec 14 19:34:14 2026
+ * C/C++ source code generated on : Thu Dec 17 09:54:31 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -17,16 +17,16 @@
 
 /* Invariant block signals (default storage) */
 const ConstB_drone_algorithm_T drone_algorithm_ConstB = {
-  /* Start of '<S1>/POS_PID ' */
+  /* Start of '<Root>/POS_PID ' */
   {
-    -0.0F,                             /* '<S12>/Gain' */
-    -0.0F,                             /* '<S15>/Gain' */
-    -0.0F,                             /* '<S18>/Gain' */
-    -0.0F,                             /* '<S21>/Gain' */
+    -0.0F,                             /* '<S11>/Gain' */
+    -0.0F,                             /* '<S14>/Gain' */
+    -0.0F,                             /* '<S17>/Gain' */
+    -0.0F,                             /* '<S20>/Gain' */
 
-    { 5U, 5U, 5U }                     /* '<S5>/Switch' */
+    { 5U, 5U, 5U }                     /* '<S4>/Switch' */
   }
-  /* End of '<S1>/POS_PID ' */
+  /* End of '<Root>/POS_PID ' */
 };
 
 /* Constant parameters (default storage) */
@@ -51,18 +51,18 @@ const ConstP_drone_algorithm_T drone_algorithm_ConstP = {
 
   /* Pooled Parameter (Expression: )
    * Referenced by:
-   *   '<S27>/A'
-   *   '<S27>/G'
+   *   '<S26>/A'
+   *   '<S26>/G'
    */
   { 1.0F, 0.0F, 0.0F, 1.0F },
 
   /* Computed Parameter: C_Value
-   * Referenced by: '<S27>/C'
+   * Referenced by: '<S26>/C'
    */
   { 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 1.0F },
 
   /* Computed Parameter: Q_Value
-   * Referenced by: '<S27>/Q'
+   * Referenced by: '<S26>/Q'
    */
   { 0.1F, 0.0F, 0.0F, 0.1F }
 };

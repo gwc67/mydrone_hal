@@ -51,9 +51,9 @@ void radar_draw_spd(void)
 	const struct radar_speed *radar_spd = jesnano_get_spd_ptr();
 	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
 
-	oled_print_int(0,16, "spdx:", radar_spd->spd_x_s, NULL, OLED_6X8);
-	oled_print_int(0,24, "spdy:", radar_spd->spd_y_s, NULL, OLED_6X8);
-	oled_print_int(0,32, "spdz:", radar_spd->spd_z_s, NULL, OLED_6X8);
+	oled_print_int(0,16, "spdrx:", radar_spd->spd_x_s, NULL, OLED_6X8);
+	oled_print_int(0,24, "spdry:", radar_spd->spd_y_s, NULL, OLED_6X8);
+	oled_print_int(0,32, "spdrz:", radar_spd->spd_z_s, NULL, OLED_6X8);
 	oled_print_int(0,48, "freq:", data_monitor_get_freq(DATA_MONITOR_RADAR_SPEED), NULL, OLED_6X8);
 	oled_print_int(0,56, "lost:", (int16_t)data_monitor_is_lost(DATA_MONITOR_RADAR_SPEED), NULL, OLED_6X8);
 	
@@ -91,6 +91,4 @@ void radar_draw_qua(void)
 	oled_print_int(64, 40, "b_vy", body_vel->body_vel_y, NULL, OLED_6X8);
 	oled_print_float(64, 48, "theta:", theta_1, 3, NULL, OLED_6X8);
 	oled_print_float(64, 56, "v_p:", vel[1], 3, NULL, OLED_6X8);
-
-	
 }

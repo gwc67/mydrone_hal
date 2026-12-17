@@ -6,11 +6,11 @@
 #include "driver_registry.h"
 #include "ano_device_anoof.h"
 #include "data_monitor.h"
+#include "drone_algorithm.h"
 
 #define QUATER_SACLE 0.0001f
 
 static body_vel_T body_vel;
-const static ConstB_pos_pid_T ConstB;
 static DW_pos_pid_T Dw_pos;
 
 void fly_line_pid(struct point *target, stable_T *pos_stable) {
@@ -34,7 +34,7 @@ void fly_line_pid(struct point *target, stable_T *pos_stable) {
 		.target_z = target->z,
 	};
 
-	pos_pid(&radar_sensor, &point,pos_stable, &body_vel, &ConstB, &Dw_pos);
+	pos_pid(&radar_sensor, &point,pos_stable, &body_vel, &drone_algorithm_ConstB, &Dw_pos);
 }
 
 const body_vel_T * fc_ctrl_get_body_vel(void) 

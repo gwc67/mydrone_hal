@@ -133,3 +133,12 @@ const struct radar_qua *jesnano_get_qua_ptr(void)
 {
 	return &radar_qua_data;
 }
+
+
+void jesnano_reset_radar_pos(void) 
+{
+	radar_pos_init_data.x_s = radar_pos_data.x_s;
+	radar_pos_init_data.y_s= radar_pos_data.y_s;
+	radar_pos_init_data.z_s = radar_pos_data.z_s;
+	radar_pos_init_data.init_flag = true;
+}
