@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.64
+ * Model version                  : 1.65
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 17:47:30 2026
+ * C/C++ source code generated on : Thu Dec 17 21:26:35 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -166,7 +166,7 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
   int32_T rtb_Add1_tmp;
   int32_T rtb_Add_l_tmp;
   int32_T rtb_Product3_tmp;
-  int32_T rtb_Product_ne_tmp;
+  int32_T rtb_Product_ne2_tmp;
   real32_T rtb_Add1[16];
   real32_T rtb_MultiportSwitch[16];
   real32_T rtb_Product3[16];
@@ -295,9 +295,9 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
    *  Product: '<S64>/Product1'
    */
   for (i = 0; i < 4; i++) {
-    rtb_Product_ne_tmp = i << 1;
-    NRinv[rtb_Product_ne_tmp] = 0.0F;
-    NRinv[rtb_Product_ne_tmp + 1] = 0.0F;
+    rtb_Product_ne2_tmp = i << 1;
+    NRinv[rtb_Product_ne2_tmp] = 0.0F;
+    NRinv[rtb_Product_ne2_tmp + 1] = 0.0F;
   }
 
   for (i = 0; i < 8; i++) {
@@ -318,9 +318,10 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
      */
     rtb_Product3_0 = drone_algorithm_ConstP.Q_Value[i + 2];
     Q_Value = drone_algorithm_ConstP.Q_Value[i];
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 4; rtb_Product_ne_tmp++) {
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 4; rtb_Product_ne2_tmp++)
+    {
       /* Product: '<S64>/Product1' */
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 1;
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 1;
       rtb_Add_a[i + rtb_Add_l_tmp] = rtb_M[rtb_Add_l_tmp + 1] * rtb_Product3_0 +
         rtb_M[rtb_Add_l_tmp] * Q_Value;
     }
@@ -346,18 +347,19 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     Q_Value = 0.0F;
     Product3_idx_0 = 0.0F;
     Product3_idx_1 = 0.0F;
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 2; rtb_Product_ne_tmp++) {
-      rtb_Product3_0 += rtb_Add_a[(i << 1) + rtb_Product_ne_tmp] * 0.0F;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 2; rtb_Product_ne2_tmp++)
+    {
+      rtb_Product3_0 += rtb_Add_a[(i << 1) + rtb_Product_ne2_tmp] * 0.0F;
       Q_Value = rtb_Product3_0;
       Product3_idx_0 = rtb_Product3_0;
       Product3_idx_1 = rtb_Product3_0;
     }
 
-    rtb_Product_ne_tmp = i << 2;
-    rtb_Product3[rtb_Product_ne_tmp + 3] = Product3_idx_1;
-    rtb_Product3[rtb_Product_ne_tmp + 2] = Product3_idx_0;
-    rtb_Product3[rtb_Product_ne_tmp + 1] = Q_Value;
-    rtb_Product3[rtb_Product_ne_tmp] = rtb_Product3_0;
+    rtb_Product_ne2_tmp = i << 2;
+    rtb_Product3[rtb_Product_ne2_tmp + 3] = Product3_idx_1;
+    rtb_Product3[rtb_Product_ne2_tmp + 2] = Product3_idx_0;
+    rtb_Product3[rtb_Product_ne2_tmp + 1] = Q_Value;
+    rtb_Product3[rtb_Product_ne2_tmp] = rtb_Product3_0;
 
     /* End of Product: '<S64>/Product3' */
 
@@ -373,7 +375,7 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
        *  MATLAB Function: '<S69>/ScalarExpansion'
        *  MultiPortSwitch: '<S2>/Multiport Switch'
        */
-      rtb_Add1_tmp = rtb_Product_ne_tmp + rtb_Add_l_tmp;
+      rtb_Add1_tmp = rtb_Product_ne2_tmp + rtb_Add_l_tmp;
       rtb_Add1[rtb_Add1_tmp] = (rtb_MultiportSwitch[(rtb_Add_l_tmp << 2) + i] +
         rtb_MultiportSwitch[rtb_Add1_tmp]) / 2.0F + ((rtb_Product3_0 * 0.0F +
         Q_Value * 0.0F) + rtb_Product3[rtb_Add1_tmp]);
@@ -400,8 +402,8 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
      *  Constant: '<S42>/G'
      *  MATLAB Function: '<S44>/Discrete-Time KF - Calculate PLMZ'
      */
-    Product3_idx_0 = drone_algorithm_ConstP.pooled7[i];
-    Product3_idx_1 = drone_algorithm_ConstP.pooled7[i + 2];
+    Product3_idx_0 = drone_algorithm_ConstP.pooled6[i];
+    Product3_idx_1 = drone_algorithm_ConstP.pooled6[i + 2];
 
     /* Product: '<S64>/Product' incorporates:
      *  Constant: '<S42>/G'
@@ -410,9 +412,9 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
      */
     Q_Value = 0.1F * Product3_idx_0 + 0.0F * Product3_idx_1;
     rtb_Product3_0 = 0.0F * Product3_idx_0 + 0.1F * Product3_idx_1;
-    rtb_Product_ne_tmp = i << 1;
-    rtb_Product_b[rtb_Product_ne_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
-    rtb_Product_b[rtb_Product_ne_tmp + 1] = 0.0F * Q_Value + rtb_Product3_0;
+    rtb_Product_ne2_tmp = i << 1;
+    rtb_Product_b[rtb_Product_ne2_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
+    rtb_Product_b[rtb_Product_ne2_tmp + 1] = 0.0F * Q_Value + rtb_Product3_0;
   }
 
   /* End of Outputs for SubSystem: '<S42>/CalculatePL' */
@@ -446,9 +448,10 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     Q_Value = 0.0F;
     Product3_idx_0 = 0.0F;
     Product3_idx_1 = 0.0F;
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 2; rtb_Product_ne_tmp++) {
-      Product2_idx_0 = localDW->MemoryP_DSTATE[(i << 1) + rtb_Product_ne_tmp];
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 2;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 2; rtb_Product_ne2_tmp++)
+    {
+      Product2_idx_0 = localDW->MemoryP_DSTATE[(i << 1) + rtb_Product_ne2_tmp];
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 2;
       rtb_Product3_0 += drone_algorithm_ConstP.C_Value[rtb_Add_l_tmp] *
         Product2_idx_0;
       Q_Value += drone_algorithm_ConstP.C_Value[rtb_Add_l_tmp + 1] *
@@ -459,19 +462,20 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
         Product2_idx_0;
     }
 
-    rtb_Product_ne_tmp = i << 2;
-    NRinv[rtb_Product_ne_tmp + 3] = Product3_idx_1;
-    NRinv[rtb_Product_ne_tmp + 2] = Product3_idx_0;
-    NRinv[rtb_Product_ne_tmp + 1] = Q_Value;
-    NRinv[rtb_Product_ne_tmp] = rtb_Product3_0;
+    rtb_Product_ne2_tmp = i << 2;
+    NRinv[rtb_Product_ne2_tmp + 3] = Product3_idx_1;
+    NRinv[rtb_Product_ne2_tmp + 2] = Product3_idx_0;
+    NRinv[rtb_Product_ne2_tmp + 1] = Q_Value;
+    NRinv[rtb_Product_ne2_tmp] = rtb_Product3_0;
   }
 
   for (i = 0; i < 4; i++) {
     rtb_Product3_0 = NRinv[i + 4];
     Q_Value = NRinv[i];
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 4; rtb_Product_ne_tmp++) {
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 1;
-      rtb_Product3_tmp = (rtb_Product_ne_tmp << 2) + i;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 4; rtb_Product_ne2_tmp++)
+    {
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 1;
+      rtb_Product3_tmp = (rtb_Product_ne2_tmp << 2) + i;
       rtb_MultiportSwitch[rtb_Product3_tmp] = (rtb_M[rtb_Add_l_tmp + 1] *
         rtb_Product3_0 + rtb_M[rtb_Add_l_tmp] * Q_Value) +
         rtb_Add1[rtb_Product3_tmp];
@@ -479,13 +483,13 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
   }
 
   for (i = 0; i < 2; i++) {
-    rtb_Product_ne_tmp = i << 1;
-    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne_tmp];
+    rtb_Product_ne2_tmp = i << 1;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne2_tmp];
     Q_Value = rtb_Product3_0;
     Product3_idx_0 = 0.0F * rtb_Product3_0;
-    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne_tmp + 1];
-    Abar[rtb_Product_ne_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
-    Abar[rtb_Product_ne_tmp + 1] = Product3_idx_0 + rtb_Product3_0;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne2_tmp + 1];
+    Abar[rtb_Product_ne2_tmp] = 0.0F * rtb_Product3_0 + Q_Value;
+    Abar[rtb_Product_ne2_tmp + 1] = Product3_idx_0 + rtb_Product3_0;
   }
 
   /* End of Outputs for SubSystem: '<S42>/CalculatePL' */
@@ -496,12 +500,13 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     Q_Value = Abar[i];
 
     /* End of Outputs for SubSystem: '<S42>/CalculatePL' */
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 4; rtb_Product_ne_tmp++) {
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 4; rtb_Product_ne2_tmp++)
+    {
       /* Outputs for Atomic SubSystem: '<S42>/CalculatePL' */
       /* MATLAB Function: '<S44>/Discrete-Time KF - Calculate PLMZ' incorporates:
        *  Product: '<S64>/Product2'
        */
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 1;
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 1;
       rtb_Product3_tmp = rtb_Add_l_tmp + i;
       rtb_Add_a[rtb_Product3_tmp] = (rtb_M[rtb_Add_l_tmp + 1] * rtb_Product3_0 +
         rtb_M[rtb_Add_l_tmp] * Q_Value) + rtb_Product2[rtb_Product3_tmp];
@@ -520,13 +525,13 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
   Product2_idx_1 = localDW->MemoryP_DSTATE[2];
   MemoryP_DSTATE = localDW->MemoryP_DSTATE[3];
   for (i = 0; i < 4; i++) {
-    rtb_Product_ne_tmp = i << 1;
-    rtb_Product3_0 = rtb_M[rtb_Product_ne_tmp];
+    rtb_Product_ne2_tmp = i << 1;
+    rtb_Product3_0 = rtb_M[rtb_Product_ne2_tmp];
     Q_Value = Product3_idx_1 * rtb_Product3_0;
     Product3_idx_0 = Product2_idx_0 * rtb_Product3_0;
-    rtb_Product3_0 = rtb_M[rtb_Product_ne_tmp + 1];
-    NRinv[rtb_Product_ne_tmp] = Product2_idx_1 * rtb_Product3_0 + Q_Value;
-    NRinv[rtb_Product_ne_tmp + 1] = MemoryP_DSTATE * rtb_Product3_0 +
+    rtb_Product3_0 = rtb_M[rtb_Product_ne2_tmp + 1];
+    NRinv[rtb_Product_ne2_tmp] = Product2_idx_1 * rtb_Product3_0 + Q_Value;
+    NRinv[rtb_Product_ne2_tmp + 1] = MemoryP_DSTATE * rtb_Product3_0 +
       Product3_idx_0;
   }
 
@@ -555,15 +560,16 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     Product3_idx_0 = rtb_M[i];
     rtb_Product3_0 = rtb_M[i + 4];
     Product3_idx_1 = rtb_M[i + 6];
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 2; rtb_Product_ne_tmp++) {
-      rtb_Product3_tmp = rtb_Product_ne_tmp << 2;
-      rtb_Add_l_tmp = (rtb_Product_ne_tmp << 1) + i;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 2; rtb_Product_ne2_tmp++)
+    {
+      rtb_Product3_tmp = rtb_Product_ne2_tmp << 2;
+      rtb_Add_l_tmp = (rtb_Product_ne2_tmp << 1) + i;
       Abar[rtb_Add_l_tmp] = (real32_T)b_I[rtb_Add_l_tmp] -
         (((drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 1] * Q_Value +
            drone_algorithm_ConstP.C_Value[rtb_Product3_tmp] * Product3_idx_0) +
           drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 2] * rtb_Product3_0)
          + drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 3] * Product3_idx_1);
-      Abar_0[rtb_Product_ne_tmp + (i << 1)] = 0.0F;
+      Abar_0[rtb_Product_ne2_tmp + (i << 1)] = 0.0F;
     }
   }
 
@@ -572,23 +578,25 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
   Q_Value = Abar[2];
   Product2_idx_0 = Abar[3];
   for (i = 0; i < 2; i++) {
-    rtb_Product_ne_tmp = i << 1;
-    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne_tmp];
-    Product2_idx_1 = Product3_idx_0 * rtb_Product3_0 + Abar_0[rtb_Product_ne_tmp];
-    MemoryP_DSTATE = Abar_0[rtb_Product_ne_tmp + 1] + Product3_idx_1 *
+    rtb_Product_ne2_tmp = i << 1;
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne2_tmp];
+    Product2_idx_1 = Product3_idx_0 * rtb_Product3_0 +
+      Abar_0[rtb_Product_ne2_tmp];
+    MemoryP_DSTATE = Abar_0[rtb_Product_ne2_tmp + 1] + Product3_idx_1 *
       rtb_Product3_0;
-    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne_tmp + 1];
-    Abar_0[rtb_Product_ne_tmp] = Q_Value * rtb_Product3_0 + Product2_idx_1;
-    Abar_0[rtb_Product_ne_tmp + 1] = Product2_idx_0 * rtb_Product3_0 +
+    rtb_Product3_0 = localDW->MemoryP_DSTATE[rtb_Product_ne2_tmp + 1];
+    Abar_0[rtb_Product_ne2_tmp] = Q_Value * rtb_Product3_0 + Product2_idx_1;
+    Abar_0[rtb_Product_ne2_tmp + 1] = Product2_idx_0 * rtb_Product3_0 +
       MemoryP_DSTATE;
   }
 
   for (i = 0; i < 4; i++) {
     Q_Value = 0.0F;
     Product3_idx_0 = 0.0F;
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 4; rtb_Product_ne_tmp++) {
-      rtb_Product3_0 = rtb_Add1[(i << 2) + rtb_Product_ne_tmp];
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 1;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 4; rtb_Product_ne2_tmp++)
+    {
+      rtb_Product3_0 = rtb_Add1[(i << 2) + rtb_Product_ne2_tmp];
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 1;
       Q_Value += rtb_M[rtb_Add_l_tmp] * rtb_Product3_0;
       Product3_idx_0 += rtb_M[rtb_Add_l_tmp + 1] * rtb_Product3_0;
     }
@@ -608,8 +616,9 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     Abar_1[rtb_Product3_tmp + 1] = Abar_0[3] * rtb_Product3_0 + Product3_idx_1;
     Q_Value = 0.0F;
     Product3_idx_0 = 0.0F;
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 4; rtb_Product_ne_tmp++) {
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 1;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 4; rtb_Product_ne2_tmp++)
+    {
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 1;
       rtb_Product3_0 = rtb_M[rtb_Add_l_tmp + i];
       Q_Value += NRinv[rtb_Add_l_tmp] * rtb_Product3_0;
       Product3_idx_0 += NRinv[rtb_Add_l_tmp + 1] * rtb_Product3_0;
@@ -649,15 +658,16 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     Product3_idx_0 = NRinv[i];
     rtb_Product3_0 = NRinv[i + 4];
     Product3_idx_1 = NRinv[i + 6];
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 2; rtb_Product_ne_tmp++) {
-      rtb_Product3_tmp = rtb_Product_ne_tmp << 2;
-      rtb_Add_l_tmp = (rtb_Product_ne_tmp << 1) + i;
-      Abar[rtb_Add_l_tmp] = drone_algorithm_ConstP.pooled7[rtb_Add_l_tmp] -
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 2; rtb_Product_ne2_tmp++)
+    {
+      rtb_Product3_tmp = rtb_Product_ne2_tmp << 2;
+      rtb_Add_l_tmp = (rtb_Product_ne2_tmp << 1) + i;
+      Abar[rtb_Add_l_tmp] = drone_algorithm_ConstP.pooled6[rtb_Add_l_tmp] -
         (((drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 1] * Q_Value +
            drone_algorithm_ConstP.C_Value[rtb_Product3_tmp] * Product3_idx_0) +
           drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 2] * rtb_Product3_0)
          + drone_algorithm_ConstP.C_Value[rtb_Product3_tmp + 3] * Product3_idx_1);
-      Abar_0[rtb_Product_ne_tmp + (i << 1)] = 0.0F;
+      Abar_0[rtb_Product_ne2_tmp + (i << 1)] = 0.0F;
     }
   }
 
@@ -666,14 +676,15 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
   Q_Value = Abar[2];
   Product2_idx_0 = Abar[3];
   for (i = 0; i < 2; i++) {
-    rtb_Product_ne_tmp = i << 1;
-    rtb_Product3_0 = rtb_Z[rtb_Product_ne_tmp];
-    Product2_idx_1 = Product3_idx_0 * rtb_Product3_0 + Abar_0[rtb_Product_ne_tmp];
-    MemoryP_DSTATE = Abar_0[rtb_Product_ne_tmp + 1] + Product3_idx_1 *
+    rtb_Product_ne2_tmp = i << 1;
+    rtb_Product3_0 = rtb_Z[rtb_Product_ne2_tmp];
+    Product2_idx_1 = Product3_idx_0 * rtb_Product3_0 +
+      Abar_0[rtb_Product_ne2_tmp];
+    MemoryP_DSTATE = Abar_0[rtb_Product_ne2_tmp + 1] + Product3_idx_1 *
       rtb_Product3_0;
-    rtb_Product3_0 = rtb_Z[rtb_Product_ne_tmp + 1];
-    Abar_0[rtb_Product_ne_tmp] = Q_Value * rtb_Product3_0 + Product2_idx_1;
-    Abar_0[rtb_Product_ne_tmp + 1] = Product2_idx_0 * rtb_Product3_0 +
+    rtb_Product3_0 = rtb_Z[rtb_Product_ne2_tmp + 1];
+    Abar_0[rtb_Product_ne2_tmp] = Q_Value * rtb_Product3_0 + Product2_idx_1;
+    Abar_0[rtb_Product_ne2_tmp + 1] = Product2_idx_0 * rtb_Product3_0 +
       MemoryP_DSTATE;
   }
 
@@ -686,16 +697,17 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
       rtb_Product_b[i + 2];
     Q_Value = 0.0F;
     Product3_idx_0 = 0.0F;
-    for (rtb_Product_ne_tmp = 0; rtb_Product_ne_tmp < 4; rtb_Product_ne_tmp++) {
-      rtb_Add_l_tmp = rtb_Product_ne_tmp << 1;
+    for (rtb_Product_ne2_tmp = 0; rtb_Product_ne2_tmp < 4; rtb_Product_ne2_tmp++)
+    {
+      rtb_Add_l_tmp = rtb_Product_ne2_tmp << 1;
       rtb_Product3_0 = rtb_Product2[rtb_Add_l_tmp + i];
       Q_Value += NRinv[rtb_Add_l_tmp] * rtb_Product3_0;
       Product3_idx_0 += NRinv[rtb_Add_l_tmp + 1] * rtb_Product3_0;
     }
 
-    rtb_Product_ne_tmp = i << 1;
-    rtb_M_0[rtb_Product_ne_tmp + 1] = Product3_idx_0;
-    rtb_M_0[rtb_Product_ne_tmp] = Q_Value;
+    rtb_Product_ne2_tmp = i << 1;
+    rtb_M_0[rtb_Product_ne2_tmp + 1] = Product3_idx_0;
+    rtb_M_0[rtb_Product_ne2_tmp] = Q_Value;
   }
 
   localDW->MemoryP_DSTATE[0] = Abar_1[0] - rtb_M_0[0];
@@ -732,14 +744,14 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
   Product3_idx_1 = 0.0F;
   for (i = 0; i < 2; i++) {
     rtb_Product3_0 = localDW->MemoryX_DSTATE[i];
-    rtb_Product_ne_tmp = i << 2;
-    Q_Value += drone_algorithm_ConstP.C_Value[rtb_Product_ne_tmp] *
+    rtb_Product_ne2_tmp = i << 2;
+    Q_Value += drone_algorithm_ConstP.C_Value[rtb_Product_ne2_tmp] *
       rtb_Product3_0;
-    Product2_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Product_ne_tmp + 1] *
+    Product2_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Product_ne2_tmp + 1] *
       rtb_Product3_0;
-    Product3_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Product_ne_tmp + 2] *
+    Product3_idx_0 += drone_algorithm_ConstP.C_Value[rtb_Product_ne2_tmp + 2] *
       rtb_Product3_0;
-    Product3_idx_1 += drone_algorithm_ConstP.C_Value[rtb_Product_ne_tmp + 3] *
+    Product3_idx_1 += drone_algorithm_ConstP.C_Value[rtb_Product_ne2_tmp + 3] *
       rtb_Product3_0;
   }
 
@@ -782,9 +794,9 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
      *  Product: '<S92>/Product2'
      */
     rtb_Product3_0 = Abar[i];
-    rtb_Product_ne_tmp = i << 1;
-    Product3_idx_0 += rtb_Add_a[rtb_Product_ne_tmp] * rtb_Product3_0;
-    Product3_idx_1 += rtb_Add_a[rtb_Product_ne_tmp + 1] * rtb_Product3_0;
+    rtb_Product_ne2_tmp = i << 1;
+    Product3_idx_0 += rtb_Add_a[rtb_Product_ne2_tmp] * rtb_Product3_0;
+    Product3_idx_1 += rtb_Add_a[rtb_Product_ne2_tmp + 1] * rtb_Product3_0;
 
     /* Sum: '<S92>/Add1' incorporates:
      *  Constant: '<S42>/C'
@@ -797,8 +809,8 @@ void vel_fusion_task(const of_sensor *rtu_anoof, const radar_vel_T *rtu_radar,
     /* Product: '<S92>/Product2' incorporates:
      *  Product: '<S90>/Product3'
      */
-    Product2_idx_0 += rtb_M[rtb_Product_ne_tmp] * Q_Value;
-    Product2_idx_1 += rtb_M[rtb_Product_ne_tmp + 1] * Q_Value;
+    Product2_idx_0 += rtb_M[rtb_Product_ne2_tmp] * Q_Value;
+    Product2_idx_1 += rtb_M[rtb_Product_ne2_tmp + 1] * Q_Value;
   }
 
   /* End of Outputs for SubSystem: '<S63>/MeasurementUpdate' */

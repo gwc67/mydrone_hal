@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.64
+ * Model version                  : 1.65
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 17:47:30 2026
+ * C/C++ source code generated on : Thu Dec 17 21:26:35 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -52,7 +52,7 @@
 /* Exported data define */
 
 /* Definition for custom storage class: Define */
-#define vel_intrgral_max               5.0F                      /* Referenced by:
+#define vel_intrgral_max               10.0F                     /* Referenced by:
                                                                   * '<S15>/Saturation'
                                                                   * '<S22>/Saturation'
                                                                   * '<S29>/Saturation'
@@ -87,7 +87,7 @@ typedef struct {
    *   '<S33>/Constant1'
    *   '<S34>/Constant1'
    */
-  real32_T pooled4[4];
+  real32_T pooled2[4];
 
   /* Computed Parameter: Constant3_Value
    * Referenced by: '<S2>/Constant3'
@@ -109,7 +109,7 @@ typedef struct {
    *   '<S42>/A'
    *   '<S42>/G'
    */
-  real32_T pooled7[4];
+  real32_T pooled6[4];
 
   /* Computed Parameter: C_Value
    * Referenced by: '<S42>/C'
@@ -241,6 +241,10 @@ extern real32_T vel_out_max;           /* Variable: vel_out_max
                                         *   '<S8>/Saturation'
                                         *   '<S9>/Saturation'
                                         *   '<S10>/Saturation'
+                                        *   '<S16>/Saturation'
+                                        *   '<S23>/Saturation'
+                                        *   '<S30>/Saturation'
+                                        *   '<S37>/Saturation'
                                         */
 extern real32_T vel_out_min;           /* Variable: vel_out_min
                                         * Referenced by:
@@ -248,6 +252,10 @@ extern real32_T vel_out_min;           /* Variable: vel_out_min
                                         *   '<S8>/Saturation'
                                         *   '<S9>/Saturation'
                                         *   '<S10>/Saturation'
+                                        *   '<S16>/Saturation'
+                                        *   '<S23>/Saturation'
+                                        *   '<S30>/Saturation'
+                                        *   '<S37>/Saturation'
                                         */
 
 /* Model entry point functions */
@@ -316,7 +324,7 @@ extern RT_MODEL_drone_algorithm_T *const drone_algorithm_M;
  * Block '<Root>/Scope2' : Unused code path elimination
  * Block '<Root>/Scope3' : Unused code path elimination
  * Block '<S15>/Gain' : Eliminated nontunable gain of 1
- * Block '<S22>/Gain' : Eliminated nontunable gain of 1
+ * Block '<S22>/Gain1' : Eliminated nontunable gain of 1
  * Block '<S29>/Gain' : Eliminated nontunable gain of 1
  * Block '<S36>/Gain' : Eliminated nontunable gain of 1
  * Block '<S4>/Data Type Conversion1' : Eliminate redundant data type conversion

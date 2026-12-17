@@ -166,6 +166,7 @@ static void fly_task_patrol(void)
 			return;
 		} else {
 			target_point_get(&fly_task_data.target_point);
+			led_start_blinky_with_color(LED_COLOR_BLUE, 2, 100, LED_BLINK_PRIO_NORMAL);
 			fly_task_data.has_target = true;
 		}
 	}

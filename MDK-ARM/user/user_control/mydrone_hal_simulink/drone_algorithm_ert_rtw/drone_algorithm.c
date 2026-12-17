@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.64
+ * Model version                  : 1.65
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 17:47:30 2026
+ * C/C++ source code generated on : Thu Dec 17 21:26:35 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -26,13 +26,13 @@ real32_T theta_1;                      /* '<S4>/MATLAB Function' */
 real32_T world_vel[2];                 /* '<S3>/MATLAB Function1' */
 
 /* Exported block parameters */
-real32_T pos_pid_z_ki = 0.15F;         /* Variable: pos_pid_z_ki
+real32_T pos_pid_z_ki = 0.2F;          /* Variable: pos_pid_z_ki
                                         * Referenced by:
                                         *   '<S12>/Constant3'
                                         *   '<S19>/Constant3'
                                         *   '<S26>/Constant3'
                                         */
-real32_T pos_pid_z_kp = 0.2F;          /* Variable: pos_pid_z_kp
+real32_T pos_pid_z_kp = 0.3F;          /* Variable: pos_pid_z_kp
                                         * Referenced by:
                                         *   '<S13>/Constant'
                                         *   '<S20>/Constant'
@@ -44,25 +44,33 @@ real32_T pos_yaw_ki = 0.2F;            /* Variable: pos_yaw_ki
 real32_T pos_yaw_kp = 0.4F;            /* Variable: pos_yaw_kp
                                         * Referenced by: '<S34>/Constant'
                                         */
-real32_T vel_intrgral_min = -5.0F;     /* Variable: vel_intrgral_min
+real32_T vel_intrgral_min = -10.0F;    /* Variable: vel_intrgral_min
                                         * Referenced by:
                                         *   '<S15>/Saturation'
                                         *   '<S22>/Saturation'
                                         *   '<S29>/Saturation'
                                         */
-real32_T vel_out_max = 15.0F;          /* Variable: vel_out_max
+real32_T vel_out_max = 20.0F;          /* Variable: vel_out_max
                                         * Referenced by:
                                         *   '<S7>/Saturation'
                                         *   '<S8>/Saturation'
                                         *   '<S9>/Saturation'
                                         *   '<S10>/Saturation'
+                                        *   '<S16>/Saturation'
+                                        *   '<S23>/Saturation'
+                                        *   '<S30>/Saturation'
+                                        *   '<S37>/Saturation'
                                         */
-real32_T vel_out_min = -15.0F;         /* Variable: vel_out_min
+real32_T vel_out_min = -20.0F;         /* Variable: vel_out_min
                                         * Referenced by:
                                         *   '<S7>/Saturation'
                                         *   '<S8>/Saturation'
                                         *   '<S9>/Saturation'
                                         *   '<S10>/Saturation'
+                                        *   '<S16>/Saturation'
+                                        *   '<S23>/Saturation'
+                                        *   '<S30>/Saturation'
+                                        *   '<S37>/Saturation'
                                         */
 
 /* Exported data definition */
@@ -83,7 +91,7 @@ const real32_T ki_gain_table[4] = { 1.4F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
                                                                * '<S33>/Constant2'
                                                                */
 
-const real32_T kp_gain_table[4] = { 0.8F, 1.0F, 1.6F, 2.0F } ;/* Referenced by:
+const real32_T kp_gain_table[4] = { 1.0F, 1.2F, 1.6F, 2.0F } ;/* Referenced by:
                                                                * '<S13>/Constant2'
                                                                * '<S20>/Constant2'
                                                                * '<S27>/Constant2'

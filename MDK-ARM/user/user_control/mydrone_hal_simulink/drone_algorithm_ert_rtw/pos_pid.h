@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.64
+ * Model version                  : 1.65
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 17:47:30 2026
+ * C/C++ source code generated on : Thu Dec 17 21:26:35 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -27,22 +27,22 @@
 
 /* Block states (default storage) for system '<Root>/POS_PID ' */
 typedef struct {
-  real_T Delay_DSTATE;                 /* '<S31>/Delay' */
-  real_T Delay_DSTATE_j;               /* '<S17>/Delay' */
-  real_T Delay_DSTATE_b;               /* '<S24>/Delay' */
-  real_T Delay_DSTATE_bf;              /* '<S38>/Delay' */
   real32_T UnitDelay1_DSTATE;          /* '<S9>/Unit Delay1' */
   real32_T UnitDelay_DSTATE;           /* '<S9>/Unit Delay' */
   real32_T Delay2_DSTATE;              /* '<S31>/Delay2' */
+  real32_T Delay_DSTATE;               /* '<S31>/Delay' */
   real32_T UnitDelay1_DSTATE_g;        /* '<S7>/Unit Delay1' */
   real32_T UnitDelay_DSTATE_m;         /* '<S7>/Unit Delay' */
   real32_T Delay2_DSTATE_a;            /* '<S17>/Delay2' */
+  real32_T Delay_DSTATE_j;             /* '<S17>/Delay' */
   real32_T UnitDelay1_DSTATE_d;        /* '<S8>/Unit Delay1' */
   real32_T UnitDelay_DSTATE_d;         /* '<S8>/Unit Delay' */
   real32_T Delay2_DSTATE_i;            /* '<S24>/Delay2' */
+  real32_T Delay_DSTATE_b;             /* '<S24>/Delay' */
   real32_T UnitDelay1_DSTATE_g3;       /* '<S10>/Unit Delay1' */
   real32_T UnitDelay_DSTATE_g;         /* '<S10>/Unit Delay' */
   real32_T Delay2_DSTATE_c;            /* '<S38>/Delay2' */
+  real32_T Delay_DSTATE_bf;            /* '<S38>/Delay' */
   real32_T Memory_PreviousInput;       /* '<S28>/Memory' */
   real32_T Memory_PreviousInput_n;     /* '<S14>/Memory' */
   real32_T Memory_PreviousInput_nu;    /* '<S35>/Memory' */
