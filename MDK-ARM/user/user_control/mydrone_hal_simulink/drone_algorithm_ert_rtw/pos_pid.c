@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.65
+ * Model version                  : 1.66
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 21:26:35 2026
+ * C/C++ source code generated on : Fri Dec 18 10:47:58 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -863,7 +863,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
     localDW->alt_stable_cnt = 0U;
   }
 
-  if (raw < 5.0F) {
+  if (fabsf(raw) < 5.0F) {
     tmp = localDW->yaw_stable_cnt + 1U;
     if (localDW->yaw_stable_cnt + 1U > 255U) {
       tmp = 255U;

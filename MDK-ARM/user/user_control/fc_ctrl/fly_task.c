@@ -57,6 +57,7 @@ static void fly_task_patrol(void);
 static void fly_task_down(void);
 
 /* =====================================  QUESTION 2 =============================== */
+static inline void fly_task_off_delay_2(void);
 static  void fly_task_alt_hold_2(void);
 
 
@@ -96,7 +97,7 @@ void fly_task(void)
 				fly_task_idle();
 			break;
 			case FLY_PHASE_TAKE_OFF_DELAY:
-				fly_task_off_delay();
+				fly_task_off_delay_2();
 			break;
 			case FLY_PHASE_ALT_HOLD:
 				fly_task_alt_hold_2();
@@ -205,6 +206,21 @@ static void fly_task_down(void) {
 
 
 /* =====================================  QUESTION 2 =============================== */
+static inline void fly_task_off_delay_2(void) 
+{
+	
+	soft_timer_start(&fly_task_data.task_timer, 2000);
+	if (soft_timer_is_expired(&fly_task_data.task_timer)) {
+		beep_short();
+		led_set_active(g_lazzer, true);
+		jesnano_reset_radar_pos();
+		target_point_reset();
+		plan_path();
+		fly_task_data.fly_phase = FLY_PHASE_ALT_HOLD;
+	}
+}	
+
+
 
 static  void fly_task_alt_hold_2(void)
 {
@@ -214,13 +230,11 @@ static  void fly_task_alt_hold_2(void)
 	fly_task_data.target_point.yaw = 0;
 	stable_T stable;
 	fly_line_pid(&fly_task_data.target_point, &stable);
-	if (stable.alt_stable) {
-		target_point_reset();
-		plan_path();
+	if (stable.alt_stable)
 		fly_task_data.fly_phase = FLY_PHASE_PATROL;		
-	}
 	
 }
+
 
 
 void fly_task_reset(void) 

@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.65
+ * Model version                  : 1.66
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Thu Dec 17 21:26:35 2026
+ * C/C++ source code generated on : Fri Dec 18 10:47:58 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -26,7 +26,7 @@ real32_T theta_1;                      /* '<S4>/MATLAB Function' */
 real32_T world_vel[2];                 /* '<S3>/MATLAB Function1' */
 
 /* Exported block parameters */
-real32_T pos_pid_z_ki = 0.2F;          /* Variable: pos_pid_z_ki
+real32_T pos_pid_z_ki = 0.3F;          /* Variable: pos_pid_z_ki
                                         * Referenced by:
                                         *   '<S12>/Constant3'
                                         *   '<S19>/Constant3'
@@ -84,7 +84,7 @@ const real32_T kd_gain_table[4] = { 1.2F, 1.0F, 0.8F, 0.6F } ;/* Referenced by:
                                                                * '<S32>/Constant2'
                                                                */
 
-const real32_T ki_gain_table[4] = { 1.4F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
+const real32_T ki_gain_table[4] = { 1.8F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
                                                                * '<S12>/Constant2'
                                                                * '<S19>/Constant2'
                                                                * '<S26>/Constant2'

@@ -49,6 +49,7 @@
 #define SET_QUESTION_MODE	0x0A
 #define FLY_TASK_DEBUG		0x0B
 #define FLY_TASK_TEST_POINT	0x0C
+#define FLY_TASK_LAZZER		0x0D
 
 // bool test_point = false;
 
@@ -62,6 +63,9 @@ static void par_set_param(uint8_t par_id, uint32_t par_data)
 	} else if (par_id == SET_QUESTION_MODE) {
 		fly_task_set_mode(par_data);
 		printk("question_mode", PRINTK_COLOR_RED);
+	} else if (par_id == FLY_TASK_LAZZER) {
+		led_set_active(g_lazzer, (bool)par_data);
+		printk("lazzer_debug", PRINTK_COLOR_GREEN);
 	} else if (par_id == FLY_TASK_DEBUG) {		
 		fly_task_set_debug_enable(par_data);
 		printk("fly_phase_debug", PRINTK_COLOR_RED);

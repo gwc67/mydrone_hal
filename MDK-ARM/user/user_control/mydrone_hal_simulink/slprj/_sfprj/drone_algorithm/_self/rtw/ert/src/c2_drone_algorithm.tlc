@@ -7,11 +7,32 @@
 %endfunction
 %function ChartDataMap(block, system) void
   %createrecord ChartDataElements {\
-    NumChartData   0 \
+    NumChartData   3 \
     ChartDataDefaults {\
       RecordType   "ChartData"\
       Dimensions   []\
       IsTestPoint  0\
+    }\
+    ChartData {\
+      Name         "center_stable_cnt"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:1210:123-140"\
+    }\
+    ChartData {\
+      Name         "alt_stable_cnt"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:1210:153-167"\
+    }\
+    ChartData {\
+      Name         "yaw_stable_cnt"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:1210:184-198"\
     }\
   }
   %return ChartDataElements

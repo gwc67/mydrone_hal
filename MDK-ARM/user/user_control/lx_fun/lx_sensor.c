@@ -12,7 +12,7 @@
 #include "lx_state.h"
 #include "driver_registry.h"
 #include "fc_ctrl.h"
-
+#include "led_blinky.h"
 
 static struct lx_vel lx_fused_vel;  // 融合速度
 static struct lx_dis s_lx_fused_dis;  // 融合速度
@@ -30,6 +30,10 @@ static struct lx_bat s_battary;
 void bat_sample(void)
 {
     s_battary.voltage_100 =  adc_get_volatge() * 0.1 + 0.1; //发送的电压信息需要增大100倍
+
+    if (s_battary.voltage_100 <= 15.5F && s_battary.voltage_100 >= 10.0F) 
+		beep_short_2();
+    
     s_battary.current_100 = adc_get_curr() * 125 * 0.01149;
 }
 
