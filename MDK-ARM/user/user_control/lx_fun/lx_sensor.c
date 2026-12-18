@@ -31,8 +31,10 @@ void bat_sample(void)
 {
     s_battary.voltage_100 =  adc_get_volatge() * 0.1 + 0.1; //发送的电压信息需要增大100倍
 
-    if (s_battary.voltage_100 <= 15.5F && s_battary.voltage_100 >= 10.0F) 
-		beep_short_2();
+    if (s_battary.voltage_100 <= 1550 && s_battary.voltage_100 >= 1000) {
+	    beep_short_2();
+	    led_start_blinky_with_color(LED_COLOR_RED, 2, 100, LED_BLINK_PRIO_CRIT);
+    } 
     
     s_battary.current_100 = adc_get_curr() * 125 * 0.01149;
 }

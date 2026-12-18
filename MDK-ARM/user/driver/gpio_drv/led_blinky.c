@@ -101,7 +101,9 @@ int led_blinky_start(struct led_base *base, uint8_t times,
 
 	led_toggle(me->base);
 	
-	xTimerStart(me->blink_timer,0);
+	xTimerStart(me->blink_timer,0);				/* 如果发现运行不了，需要在freertos_config里面调整其的软定时器的队列数量 */
+
+
 
      	return 0;
 

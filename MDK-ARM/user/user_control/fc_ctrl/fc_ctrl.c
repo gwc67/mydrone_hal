@@ -46,6 +46,11 @@ const body_vel_T * fc_ctrl_get_body_vel(void)
 	return &body_vel;
 }
 
+void fc_ctrl_set_body_velz(int16_t velz)
+{
+	body_vel.body_vel_z = velz;
+}
+
 void fc_ctrl_reset_body_vel(void)
 {
 	radar_sensor_T radar_sensor = {0};

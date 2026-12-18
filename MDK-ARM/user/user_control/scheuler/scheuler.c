@@ -163,8 +163,6 @@ void task_10ms(void *argument)
 
 #include "path_planner.h"
 
-// extern bool test_point;
-
 void task_100ms(void *argument)
 {
 	ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
@@ -175,10 +173,16 @@ void task_100ms(void *argument)
 		bat_sample();
 		fc_state_switch_task();
 
-		// if (test_point == true) {
-		// 	test_point = false;
-		// 	plan_path();
-		// }
+#if TEST_POINT
+
+		extern bool test_point;
+		if (test_point == true) {
+			test_point = false;
+			plan_path();
+		}
+#endif
+
+		
 		
 		
 		data_monitor_update_all();

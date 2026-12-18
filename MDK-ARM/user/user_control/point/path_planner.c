@@ -52,7 +52,7 @@ void flight_path_compress(void)
 
 	/* 首点保留 */
 	flight_get(&prev);
-	flight_cmp_put(&prev);
+	// flight_cmp_put(&prev);
 
 	while (!flight_empty()) {
 		flight_get(&cur);
@@ -152,7 +152,7 @@ static void bfs_get_route(uint8_t start_row_grid, uint8_t start_col_grid,
 }
 
 
-
+/* 处理的是逻辑逻辑起点的bfs算法 */
 static bool bfs_shortest_path(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][COL_MAX], 
 				uint8_t start_row, uint8_t start_col, 
 				uint8_t exit_row, uint8_t exit_col)
@@ -311,6 +311,9 @@ void full_coverage_scan(uint8_t grid[ROW_MAX][COL_MAX], bool visited[ROW_MAX][CO
 			}
 		}
 	}
+	memset(visited_tmp, 0, sizeof(visited_tmp)); // 重置临时访问表
+	bfs_shortest_path(grid, visited_tmp, point_path.y, point_path.x, 0, 0);
+
 }
 
 
@@ -352,20 +355,35 @@ void plan_path(void)
 	*/	
 	// bfs_shortest_path(grid, visited, 0, 0, 2, 3);
 
+
+	
 	full_coverage_scan(grid, visited);
 	flight_path_compress();
 
-	// uint16_t count = 0;
+
+#if TEST_POINT 
+	uint16_t count = 0;
+#endif
 	
+
 	while (!flight_empty()) {
 		struct flight_path path;
 		flight_get(&path);
-		target_point_add(path.x * 50, path.y * 50, TASK_HEIGHT, 0, WP_ACTION_PASS);
+		if (flight_empty() == true)
+			target_point_add(path.x * 50 + 12.5, path.y * 50 + 12.5, TASK_HEIGHT, 0, WP_ACTION_DESCEND_45);
+		else 
+			target_point_add(path.x * 50 + 12.5, path.y * 50 + 12.5, TASK_HEIGHT, 0, WP_ACTION_PASS);
 
-		// count++;
-		// printk_value("count:", count);
-		// printk_value("row:", path.y * 50);
-		// printk_value("col:", path.x * 50);
+#if TEST_POINT 
+		struct point point;
+		target_point_get(&point);
+		count++;
+		printk_value("count:", count);
+		printk_value("row:", path.y);
+		printk_value("col:", path.x);
+		printk_value("type", point.wp_action);
+#endif
+		
 		
 	}
 	

@@ -3,6 +3,9 @@
 
 #include "main.h"
 
+#define TEST_POINT 0
+
+
 struct flight_path {
 	int8_t x;
 	int8_t y;
