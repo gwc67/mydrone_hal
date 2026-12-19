@@ -58,7 +58,7 @@ int uart_rx_analyze(uart_base*me)
 }
 
 
-int uart_tx_callback(struct uart_base* me,enum uart_event_type_e event)
+int uart_tx_callback(struct uart_base* me,enum uart_event_type event)
 {
     CHECKIF(!me || !me->ops->uart_tx_callback)
     {

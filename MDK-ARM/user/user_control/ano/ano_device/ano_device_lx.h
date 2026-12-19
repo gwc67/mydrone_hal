@@ -60,11 +60,10 @@ struct lx_acc {
 }__attribute__((__packed__));
 
 void lx_get_qua(struct lx_qua *out);
-void lx_get_pwm(struct lx_pwm *out);
 void lx_get_state(struct lx_state *out);
+const struct lx_acc *lx_get_acc(void);
+const struct lx_pwm *lx_get_pwm(void);
 uint8_t lx_get_unlock_state(void);
-
-
 uint8_t lx_get_mode(void);
 
 #endif

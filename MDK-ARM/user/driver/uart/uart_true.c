@@ -19,7 +19,7 @@ static int s_uart_tx(struct uart_base* base,uint8_t *data,uint32_t len32)
     
     struct uart_event_t event = {
         .base = base,
-        .type_e = UART_EVENT_TX_REQ,
+        .type = UART_EVENT_TX_REQ,
     };
     return xQueueSend(uart_tx_queue,&event,0);
 }
@@ -32,7 +32,7 @@ static int s_uart_tx_isr(struct uart_base *base)
     BaseType_t xtaskwoken = pdFALSE;
     struct uart_event_t event = {
         .base = base,
-        .type_e = UART_EVENT_TX_DONE,
+        .type = UART_EVENT_TX_DONE,
     };
     xQueueSendFromISR(uart_tx_queue, &event, &xtaskwoken);
     portYIELD_FROM_ISR(xtaskwoken);
@@ -42,7 +42,7 @@ static int s_uart_tx_isr(struct uart_base *base)
 //为了解决共享线程中，无法进行tx_busy标志位的判断
 //tx_busy 主要解决 刚调用HAL_Transmit_it传输数据，数据还没发送完，系统再次调用 HAL_Transmit_it产生的覆盖问题
 //tx_busy 主要约束 EVENT_REQ事件
-static int s_uart_tx_callback_it(struct uart_base* base,enum uart_event_type_e event)
+static int s_uart_tx_callback_it(struct uart_base* base,enum uart_event_type event)
 {
     struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
 
@@ -63,7 +63,7 @@ static int s_uart_tx_callback_it(struct uart_base* base,enum uart_event_type_e e
 }
 
 
-static int s_uart_tx_callback_dma(struct uart_base* base,enum uart_event_type_e event)
+static int s_uart_tx_callback_dma(struct uart_base* base,enum uart_event_type event)
 {
     struct uart_device* me = CONTAINER_OF(base, struct uart_device, base);
 
@@ -93,7 +93,7 @@ static int s_uart_rx_isr_it(struct uart_base* base,uint32_t len32)
 
     struct uart_event_t event = {
         .base = base,
-        .type_e = UART_EVENT_RX_DATA,
+        .type = UART_EVENT_RX_DATA,
     };
     xQueueSendFromISR(uart_rx_queue, &event, &xtaskwoken);
     portYIELD_FROM_ISR(xtaskwoken);
@@ -133,7 +133,7 @@ static int s_uart_rx_isr_dma(struct uart_base* base,uint32_t Size)
 
     struct uart_event_t event = {
         .base = base,
-        .type_e = UART_EVENT_RX_DATA,
+        .type = UART_EVENT_RX_DATA,
     };
     xQueueSendFromISR(uart_rx_queue, &event, &xtaskwoken);
     portYIELD_FROM_ISR(xtaskwoken);

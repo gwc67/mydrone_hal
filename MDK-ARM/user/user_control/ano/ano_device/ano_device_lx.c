@@ -9,6 +9,7 @@
 #include "led_blinky.h"
 #include "leds.h"
 #include "lx_state.h"
+#include "data_monitor.h"
 
 #define LED_NUM 3
 
@@ -56,10 +57,9 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	}
 	break;
 	case LX_GEN_VEL_TX: {
-		struct lx_vel snap;
-		lx_get_fused_vel(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct lx_vel *lx_fused_vel = lx_get_fused_vel_ptr();
+		memcpy(data + *cnt_ptr, lx_fused_vel, sizeof(struct lx_vel));
+		*cnt_ptr += sizeof(struct lx_vel);
 	}
 	break;
 	case LX_GEN_DIS_TX: {
@@ -70,10 +70,9 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 	}
 	break;
 	case LX_RC_CH_TX: {
-		struct rc_channel snap;
-		sbus_get_channel(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct rc_channel *rc_ch_data = sbus_get_rc_channel();
+		memcpy(data + *cnt_ptr, rc_ch_data, sizeof(struct rc_channel));
+		*cnt_ptr += sizeof(struct rc_channel);
 	}
 	break;
 	case LX_RT_TAR_TX: {
@@ -103,54 +102,36 @@ void lx_add_send_data(uint8_t frame,uint8_t *cnt_ptr,uint8_t* data)
 
 void lx_receive_anl(uint8_t* data,uint8_t len8)
 {
-	uint8_t check_sum1 = 0, check_sum2 = 0;
-
-	if (*(data + 3) != (len8 - 6))
+	if(ano_check_frame(data,len8) != 0)
 		return;
+	
+	uint8_t frame_id = *(data + 2);
 
-	for (uint8_t i = 0; i < len8 - 2; i++)
-	{
-		check_sum1 += *(data + i);
-		check_sum2 += check_sum1;
-	}
-
-	if ((check_sum1 != *(data + len8 - 2)) || (check_sum2 != *(data + len8 - 1)))
-		return;
-
-	if (*(data) != 0xAA || (*(data + 1) != 0xFF))
-		return;
-
-	if (*(data + 2) == LX_QUA_RX) {
+	uint8_t check_sum1 = *(data + len8 - 2);
+	uint8_t check_sum2 = *(data + len8 - 1);
+	
+	if (frame_id == LX_QUA_RX) {
 		memcpy(&s_lx_qua,(data + 4),sizeof(s_lx_qua));
-	}
-	else if (*(data + 2) == LX_STATE_RX) {
+	} else if (frame_id == LX_ACC_RX) {
+		memcpy(&lx_acc_data, (data + 4), sizeof(struct lx_acc));
+	} else if (frame_id == LX_STATE_RX) {
 		memcpy(&s_lx_state,(data + 4),sizeof(s_lx_state));
-	}
-	else if (*(data + 2) == LX_FC_VEL_RX) {
+	} else if (frame_id == LX_FC_VEL_RX) {
 		memcpy(&s_lx_vel,(data + 4),sizeof(s_lx_vel));
-	}
-	else if (*(data + 2) == LX_FC_VEL_RX) {
+	} else if (frame_id == LX_FC_VEL_RX) {
 		memcpy(&s_lx_vel,(data + 4),sizeof(s_lx_vel));
-	}
-	else if (*(data + 2) == LX_LED_RX) {
+	} else if (frame_id == LX_LED_RX) {
 		memcpy(&s_led_light,(data + 4),sizeof(s_led_light));
 		led_set_active(g_led_red, s_led_light.red == 20 ? 1 : 0);
 		led_set_active(g_led_green, s_led_light.green == 20 ? 1 : 0 );
 		led_set_active(g_led_blue, s_led_light.blue == 20 ? 1 : 0);
-	}
-	else if (*(data + 2) == LX_PWM_RX) {
+	} else if (frame_id == LX_PWM_RX) {
 		memcpy(&s_lx_pwm, (data + 4), sizeof(s_lx_pwm));
-	}
-	else if (*(data + 2) == 0xe0)
-	{
-		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
-	}
-	else if (*(data + 2) == 0xe1)
-	{
-		ano_set_send2check(ANO_HANDEL, *(data + 2), check_sum1, check_sum2);
-	}
-	if(*(data + 2) == 0x00)
-	{
+	} else if (frame_id == 0xe0) {
+		ano_set_send2check(ANO_HANDEL, frame_id, check_sum1, check_sum2);
+	} else if (frame_id == 0xe1) 	{
+		ano_set_send2check(ANO_HANDEL, frame_id, check_sum1, check_sum2);
+	} else if (frame_id == 0x00) {
 		struct ano_ck snap = {0};
 		ano_get_send2check(ANO_HANDEL,&snap);
 		if (snap.id_uc == *(data + 4) && snap.sc_uc == *(data + 5) && snap.ac_uc == *(data + 6)) {
@@ -183,10 +164,9 @@ static void s_ano_device_lx_init(void)
 DRIVER_INIT_3(s_ano_device_lx_init);
 
 
-void lx_get_pwm(struct lx_pwm *out)
+const struct lx_pwm *lx_get_pwm(void)
 {
-	CHECKIF(out)
-		*out = s_lx_pwm;
+	return &s_lx_pwm;
 }
 
 void lx_get_qua(struct lx_qua *out)
@@ -200,6 +180,12 @@ void lx_get_state(struct lx_state *out)
 	CHECKIF(out)
 		*out = s_lx_state;
 }
+
+const struct lx_acc *lx_get_acc(void)
+{
+	return &lx_acc_data;
+}
+
 
 uint8_t lx_get_mode(void) 
 {

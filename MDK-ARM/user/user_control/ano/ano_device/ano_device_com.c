@@ -22,6 +22,7 @@
 #if CONFIG_GROUND_STATION_DEBUG
 
 /* =========== DEBUG TX DATA =========== */
+#define LX_ACC_TX      		0x01
 #define LX_BAT_TX      		0x0d
 #define PWM_ESC_TX     		0x20
 #define ANO_QUA_TX         	0x04
@@ -120,18 +121,22 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		data[(*cnt_ptr)++] = send2check.ac_uc;
 	}
 	break;
+	case LX_ACC_TX: {
+		const struct lx_acc *lx_acc_data = lx_get_acc();
+		memcpy(data + *cnt_ptr, lx_acc_data, sizeof(struct lx_acc));
+		*cnt_ptr += sizeof(struct lx_acc);
+	}
+	break;
 	case PWM_ESC_TX: {
-		struct lx_pwm snap;
-		lx_get_pwm(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct lx_pwm *lx_pwm_data = lx_get_pwm();
+		memcpy(data + *cnt_ptr, lx_pwm_data, sizeof(struct lx_pwm));
+		*cnt_ptr += sizeof(struct lx_pwm);
 	}
 	break;
 	case ANO_QUA_TX: {
-		struct radar_qua snap;
-		jesnano_get_qua(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct radar_qua *qua = jesnano_get_qua_ptr();
+		memcpy(data + *cnt_ptr, qua, sizeof(struct radar_qua));
+		*cnt_ptr += sizeof(struct radar_qua);
 	}
 	break;
 	case LX_STATE_TX: {
@@ -142,10 +147,9 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case SBUS_DATA_TX: {
-		struct rc_channel snap;
-		sbus_get_channel(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct rc_channel *rc_ch_data = sbus_get_rc_channel();
+		memcpy(data + *cnt_ptr, rc_ch_data, sizeof(struct rc_channel));
+		*cnt_ptr += sizeof(struct rc_channel);
 	}
 	break;
 	case RT_DATA_TX: {
@@ -155,10 +159,9 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case FUSION_VEL_TX: {
-		struct lx_vel snap;
-		lx_get_fused_vel(&snap);
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		const struct lx_vel *lx_fused_vel = lx_get_fused_vel_ptr();
+		memcpy(data + *cnt_ptr, lx_fused_vel, sizeof(struct lx_vel));
+		*cnt_ptr += sizeof(struct lx_vel);
 	}
 	break;
 	case FUSION_ALT_TX: {
@@ -169,11 +172,10 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case ANOOF_VEL_TX: {
-		struct anoof1_spd snap;
-		anoof1_spd_get(&snap);
+		const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
 		data[(*cnt_ptr)++] = 1;                             /* mode1 */
-		memcpy(data + *cnt_ptr, &snap, sizeof(snap));
-		*cnt_ptr += sizeof(snap);
+		memcpy(data + *cnt_ptr, of1_spd, sizeof(struct anoof1_spd));
+		*cnt_ptr += sizeof(struct anoof1_spd);
 	}
 	break;
 	case USER_DATA1_TX: {
@@ -223,8 +225,8 @@ static void debug_ano_init(void)
 	ano_set_send_id(ANO_HANDEL, FUSION_ALT_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
 	ano_set_send_id(ANO_HANDEL, ANOOF_VEL_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
 	ano_set_send_id(ANO_HANDEL, USER_DATA1_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
-	ano_set_send_id(ANO_HANDEL, USER_DATA2_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
 	ano_set_send_id(ANO_HANDEL, LX_BAT_TX, EVT_TIMER_500MS, SUB_PRIO_NORMAL);
+	ano_set_send_id(ANO_HANDEL, LX_ACC_TX, EVT_TIMER_20MS, SUB_PRIO_NORMAL1);
 	
 }
 

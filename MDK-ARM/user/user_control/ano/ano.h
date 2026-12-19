@@ -42,8 +42,7 @@ struct ano_par{
 
 typedef struct ano_base ano_base;
 
-struct ano_event
-{
+struct ano_event {
     struct ano_base* me;
     uint8_t frame;   
 };

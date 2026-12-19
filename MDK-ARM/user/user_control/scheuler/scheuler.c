@@ -75,7 +75,7 @@ void task_rx(void *argument)
 	for (;;)
 	{
 		ret = xQueueReceive(uart_rx_queue, &rx_event, portMAX_DELAY);
-		if (rx_event.type_e == UART_EVENT_RX_DATA && ret == pdTRUE)
+		if (rx_event.type == UART_EVENT_RX_DATA && ret == pdTRUE)
 			uart_rx_analyze(rx_event.base);
 		
 	}
@@ -92,7 +92,7 @@ void task_tx(void *argument)
 		ret = xQueueReceive(uart_tx_queue, &tx_event, portMAX_DELAY);
 		if (ret == pdTRUE)
 		{
-			uart_tx_callback(tx_event.base, tx_event.type_e);
+			uart_tx_callback(tx_event.base, tx_event.type);
 		}
 	}
 }
