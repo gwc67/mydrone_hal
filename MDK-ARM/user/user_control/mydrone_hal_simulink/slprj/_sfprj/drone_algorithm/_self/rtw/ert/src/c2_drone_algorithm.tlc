@@ -7,32 +7,157 @@
 %endfunction
 %function ChartDataMap(block, system) void
   %createrecord ChartDataElements {\
-    NumChartData   3 \
+    NumChartData   19 \
     ChartDataDefaults {\
       RecordType   "ChartData"\
       Dimensions   []\
       IsTestPoint  0\
     }\
     ChartData {\
-      Name         "center_stable_cnt"\
+      Name         "Ts"\
       Description  "EmlPersistent"\
       SFName       ""\
       Path         ""\
-      SrcLocation  "drone_algorithm:1210:145-162"\
+      SrcLocation  "drone_algorithm:2030:119-121"\
     }\
     ChartData {\
-      Name         "alt_stable_cnt"\
+      Name         "x"\
       Description  "EmlPersistent"\
       SFName       ""\
       Path         ""\
-      SrcLocation  "drone_algorithm:1210:175-189"\
+      SrcLocation  "drone_algorithm:2030:122-123"\
+      Dimensions   [4]\
     }\
     ChartData {\
-      Name         "yaw_stable_cnt"\
+      Name         "x_not_empty"\
+      Description  "EmlPersistentSentinel"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:122-123"\
+    }\
+    ChartData {\
+      Name         "P"\
       Description  "EmlPersistent"\
       SFName       ""\
       Path         ""\
-      SrcLocation  "drone_algorithm:1210:206-220"\
+      SrcLocation  "drone_algorithm:2030:124-125"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "F"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:126-127"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "Q"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:128-129"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "H"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:130-131"\
+      Dimensions   [2,4]\
+    }\
+    ChartData {\
+      Name         "R_flow"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:132-138"\
+      Dimensions   [2,2]\
+    }\
+    ChartData {\
+      Name         "R_radar"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:139-146"\
+      Dimensions   [2,2]\
+    }\
+    ChartData {\
+      Name         "F2"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:155-157"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "F10"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:158-161"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "Qd_flow"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:162-169"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "Qd_radar"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:170-178"\
+      Dimensions   [4,4]\
+    }\
+    ChartData {\
+      Name         "delay_flow"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:187-197"\
+    }\
+    ChartData {\
+      Name         "delay_radar"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:198-209"\
+    }\
+    ChartData {\
+      Name         "x_hist"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:210-216"\
+      Dimensions   [4,15]\
+    }\
+    ChartData {\
+      Name         "P_hist"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:217-223"\
+      Dimensions   [4,4,15]\
+    }\
+    ChartData {\
+      Name         "hist_idx"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:224-232"\
+    }\
+    ChartData {\
+      Name         "hist_len"\
+      Description  "EmlPersistent"\
+      SFName       ""\
+      Path         ""\
+      SrcLocation  "drone_algorithm:2030:233-241"\
     }\
   }
   %return ChartDataElements

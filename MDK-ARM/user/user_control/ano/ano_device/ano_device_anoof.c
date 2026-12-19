@@ -33,6 +33,7 @@ const struct anoof1_spd* anoof1_spd_get_ptr(void)
 	return &of1_spd;
 }
 
+extern uint8_t flow_flag;
 void anoof_receive_anl(uint8_t* data,uint8_t len8)
 {
 	if(ano_check_frame(data,len8) != 0)
@@ -53,6 +54,8 @@ void anoof_receive_anl(uint8_t* data,uint8_t len8)
 			memcpy(&of1_spd, data + 5, sizeof(of1_spd));                                     
 			of_state.of_update_cnt++;
 			data_monitor_feed(DATA_MONITOR_ANOOF);
+			flow_flag = 1;
+			
 
 		} else if (*(data + 4) == 2) {
 			memcpy(&of2_spd, data + 5, sizeof(of2_spd));

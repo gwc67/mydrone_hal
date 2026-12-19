@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.72
+ * Model version                  : 1.78
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 18 20:25:56 2026
+ * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -20,6 +20,7 @@
 #include "drone_algorithm_types.h"
 #include "drone_algorithm.h"
 
+extern real32_T rt_roundf_snf(real32_T u);
 extern real32_T rt_atan2f_snf(real32_T u0, real32_T u1);
 extern real32_T look1_iflf_linlcapw(real32_T u0, const real32_T bp0[], const
   real32_T table[], uint32_T maxIndex);

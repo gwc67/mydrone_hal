@@ -18,21 +18,21 @@
       Description  "EmlPersistent"\
       SFName       ""\
       Path         ""\
-      SrcLocation  "drone_algorithm:1210:123-140"\
+      SrcLocation  "drone_algorithm:1210:145-162"\
     }\
     ChartData {\
       Name         "alt_stable_cnt"\
       Description  "EmlPersistent"\
       SFName       ""\
       Path         ""\
-      SrcLocation  "drone_algorithm:1210:153-167"\
+      SrcLocation  "drone_algorithm:1210:175-189"\
     }\
     ChartData {\
       Name         "yaw_stable_cnt"\
       Description  "EmlPersistent"\
       SFName       ""\
       Path         ""\
-      SrcLocation  "drone_algorithm:1210:184-198"\
+      SrcLocation  "drone_algorithm:1210:206-220"\
     }\
   }
   %return ChartDataElements

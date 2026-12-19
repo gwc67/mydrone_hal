@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.72
+ * Model version                  : 1.78
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 18 20:25:56 2026
+ * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -26,17 +26,17 @@
 
 /* Block signals for system '<Root>/kf_filiter' */
 typedef struct {
-  uint8_T R_state;                     /* '<S2>/vel_sensor_task' */
+  uint8_T R_state;                     /* '<S3>/vel_sensor_task' */
 } B_vel_fusion_task_T;
 
 /* Block states (default storage) for system '<Root>/kf_filiter' */
 typedef struct {
-  real32_T MemoryP_DSTATE[4];          /* '<S42>/MemoryP' */
-  real32_T MemoryX_DSTATE[2];          /* '<S42>/MemoryX' */
-  uint8_T is_active_c6_drone_algorithm;/* '<S2>/vel_sensor_task' */
-  uint8_T is_c6_drone_algorithm;       /* '<S2>/vel_sensor_task' */
-  boolean_T icLoad;                    /* '<S42>/MemoryP' */
-  boolean_T icLoad_a;                  /* '<S42>/MemoryX' */
+  real32_T MemoryP_DSTATE[4];          /* '<S43>/MemoryP' */
+  real32_T MemoryX_DSTATE[2];          /* '<S43>/MemoryX' */
+  uint8_T is_active_c6_drone_algorithm;/* '<S3>/vel_sensor_task' */
+  uint8_T is_c6_drone_algorithm;       /* '<S3>/vel_sensor_task' */
+  boolean_T icLoad;                    /* '<S43>/MemoryP' */
+  boolean_T icLoad_a;                  /* '<S43>/MemoryX' */
 } DW_vel_fusion_task_T;
 
 extern void vel_fusion_task_Init(DW_vel_fusion_task_T *localDW);

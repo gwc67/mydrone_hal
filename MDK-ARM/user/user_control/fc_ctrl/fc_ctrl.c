@@ -5,6 +5,7 @@
 #include "kf_filiter.h"
 #include "driver_registry.h"
 #include "ano_device_anoof.h"
+#include "ano_device_lx.h"
 #include "data_monitor.h"
 #include "drone_algorithm.h"
 
@@ -93,6 +94,38 @@ void my_kf_filiter(int16_t *fused_vel_x, int16_t *fused_vel_y)
 	
 	*fused_vel_x = fused_vel[0];
 	*fused_vel_y = fused_vel[1];
+}
+
+
+uint8_t radar_flag;
+uint8_t flow_flag;
+
+void my_dkf_filiter(int16_t *vel_x, int16_t *vel_y)
+{
+
+	const struct lx_acc *lx_acc_data = lx_get_acc();
+	const struct radar_speed *radar_spd = jesnano_get_spd_ptr();
+	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
+
+	real32_T imu_acc[3] = {
+		[0] = lx_acc_data->acc_x,
+		[1] = lx_acc_data->acc_y,
+		[2] = lx_acc_data->acc_z,
+	};
+	
+	int16_T radar_vel[2] = {
+		[0] = radar_spd->spd_x_s,
+		[1] = radar_spd->spd_y_s,
+	};
+
+	int16_T flow_vel[2] = {
+		[0] = of1_spd->of1_dx,
+		[1] = of1_spd->of1_dy,
+	};
+	
+	dkf_filiter(imu_acc, flow_vel, radar_vel, flow_flag, radar_flag, vel_x, vel_y, &drone_algorithm_DW.sf_MATLABFunction);
+
+	flow_flag = 0;
 }
 
 

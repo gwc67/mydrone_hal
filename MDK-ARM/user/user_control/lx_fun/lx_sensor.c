@@ -45,7 +45,8 @@ void lx_fusion_task(void)
 	const struct radar_pos *radar_pos = jesnano_get_pos_ptr();	
 	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
 	
-	my_kf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);
+	// my_kf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);
+	my_dkf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);
 	
 	/* 传感器的融合高度（其实并没有融合） */
 	if(of1_spd->of1_sta && anoof_get_work_status()) {
