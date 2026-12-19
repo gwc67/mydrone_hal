@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.78
+ * Model version                  : 1.82
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
+ * C/C++ source code generated on : Sat Dec 19 20:24:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -15,68 +15,66 @@
 
 #include "drone_algorithm.h"
 #include "dkf_filiter.h"
-#include "kf_filiter.h"
 #include "pos_pid.h"
-#include "rtwtypes.h"
 #include "drone_algorithm_types.h"
 #include "drone_algorithm_private.h"
 
 /* Exported block signals */
-real32_T vel[2];                       /* '<S4>/Signal Conversion' */
-real32_T lenght_err;                   /* '<S5>/MATLAB Function3' */
-real32_T theta_1;                      /* '<S5>/MATLAB Function' */
-real32_T world_vel[2];                 /* '<S4>/MATLAB Function1' */
+real32_T vel[2];                       /* '<S3>/Signal Conversion' */
+real32_T lenght_err;                   /* '<S4>/MATLAB Function3' */
+real32_T theta_1;                      /* '<S4>/MATLAB Function' */
+real32_T world_vel[2];                 /* '<S3>/MATLAB Function1' */
 
 /* Exported block parameters */
 real32_T pos_pid_ki = 0.3F;            /* Variable: pos_pid_ki
                                         * Referenced by:
-                                        *   '<S13>/Constant3'
-                                        *   '<S27>/Constant3'
+                                        *   '<S12>/Constant3'
+                                        *   '<S26>/Constant3'
                                         */
 real32_T pos_pid_kp = 0.35F;           /* Variable: pos_pid_kp
                                         * Referenced by:
-                                        *   '<S14>/Constant'
-                                        *   '<S28>/Constant'
+                                        *   '<S13>/Constant'
+                                        *   '<S27>/Constant'
                                         */
 real32_T pos_pid_z_ki = 0.3F;          /* Variable: pos_pid_z_ki
-                                        * Referenced by: '<S20>/Constant3'
+                                        * Referenced by: '<S19>/Constant3'
                                         */
 real32_T pos_pid_z_kp = 0.3F;          /* Variable: pos_pid_z_kp
-                                        * Referenced by: '<S21>/Constant'
+                                        * Referenced by: '<S20>/Constant'
                                         */
 real32_T pos_yaw_ki = 0.2F;            /* Variable: pos_yaw_ki
-                                        * Referenced by: '<S34>/Constant3'
+                                        * Referenced by: '<S33>/Constant3'
                                         */
 real32_T pos_yaw_kp = 0.4F;            /* Variable: pos_yaw_kp
-                                        * Referenced by: '<S35>/Constant'
+                                        * Referenced by: '<S34>/Constant'
                                         */
 real32_T vel_intrgral_min = -10.0F;    /* Variable: vel_intrgral_min
                                         * Referenced by:
-                                        *   '<S16>/Saturation'
-                                        *   '<S23>/Saturation'
-                                        *   '<S30>/Saturation'
+                                        *   '<S15>/Saturation'
+                                        *   '<S22>/Saturation'
+                                        *   '<S29>/Saturation'
                                         */
 real32_T vel_out_max = 20.0F;          /* Variable: vel_out_max
                                         * Referenced by:
+                                        *   '<S7>/Saturation'
                                         *   '<S8>/Saturation'
                                         *   '<S9>/Saturation'
                                         *   '<S10>/Saturation'
-                                        *   '<S11>/Saturation'
-                                        *   '<S17>/Saturation'
-                                        *   '<S24>/Saturation'
-                                        *   '<S31>/Saturation'
-                                        *   '<S38>/Saturation'
+                                        *   '<S16>/Saturation'
+                                        *   '<S23>/Saturation'
+                                        *   '<S30>/Saturation'
+                                        *   '<S37>/Saturation'
                                         */
 real32_T vel_out_min = -20.0F;         /* Variable: vel_out_min
                                         * Referenced by:
+                                        *   '<S7>/Saturation'
                                         *   '<S8>/Saturation'
                                         *   '<S9>/Saturation'
                                         *   '<S10>/Saturation'
-                                        *   '<S11>/Saturation'
-                                        *   '<S17>/Saturation'
-                                        *   '<S24>/Saturation'
-                                        *   '<S31>/Saturation'
-                                        *   '<S38>/Saturation'
+                                        *   '<S16>/Saturation'
+                                        *   '<S23>/Saturation'
+                                        *   '<S30>/Saturation'
+                                        *   '<S37>/Saturation'
                                         */
 
 /* Exported data definition */
@@ -84,40 +82,37 @@ real32_T vel_out_min = -20.0F;         /* Variable: vel_out_min
 /* Const memory section */
 /* Definition for custom storage class: Const */
 const real32_T kd_gain_table[4] = { 1.2F, 1.0F, 0.8F, 0.6F } ;/* Referenced by:
+                                                               * '<S11>/Constant2'
+                                                               * '<S18>/Constant2'
+                                                               * '<S25>/Constant2'
+                                                               * '<S32>/Constant2'
+                                                               */
+
+const real32_T ki_gain_table[4] = { 1.8F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
                                                                * '<S12>/Constant2'
                                                                * '<S19>/Constant2'
                                                                * '<S26>/Constant2'
                                                                * '<S33>/Constant2'
                                                                */
 
-const real32_T ki_gain_table[4] = { 1.8F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
+const real32_T kp_gain_table[4] = { 1.0F, 1.2F, 1.8F, 2.5F } ;/* Referenced by:
                                                                * '<S13>/Constant2'
                                                                * '<S20>/Constant2'
                                                                * '<S27>/Constant2'
                                                                * '<S34>/Constant2'
                                                                */
 
-const real32_T kp_gain_table[4] = { 1.0F, 1.2F, 1.8F, 2.5F } ;/* Referenced by:
-                                                               * '<S14>/Constant2'
-                                                               * '<S21>/Constant2'
-                                                               * '<S28>/Constant2'
-                                                               * '<S35>/Constant2'
-                                                               */
-
 const real32_T pos_err_table[4] = { 0.0F, 15.0F, 50.0F, 80.0F } ;/* Referenced by:
+                                                                  * '<S11>/Constant1'
                                                                   * '<S12>/Constant1'
                                                                   * '<S13>/Constant1'
-                                                                  * '<S14>/Constant1'
+                                                                  * '<S18>/Constant1'
                                                                   * '<S19>/Constant1'
                                                                   * '<S20>/Constant1'
-                                                                  * '<S21>/Constant1'
+                                                                  * '<S25>/Constant1'
                                                                   * '<S26>/Constant1'
                                                                   * '<S27>/Constant1'
-                                                                  * '<S28>/Constant1'
                                                                   */
-
-/* Block signals (default storage) */
-B_drone_algorithm_T drone_algorithm_B;
 
 /* Block states (default storage) */
 DW_drone_algorithm_T drone_algorithm_DW;
@@ -272,84 +267,40 @@ int16_T look1_is16bflftfIs16_linlcapw(int16_T u0, const real32_T bp0[], const
   return y;
 }
 
-/* Model step function for TID0 */
-void drone_algorithm_step0(void)       /* Sample time: [0.001s, 0.0s] */
+/* Model step function */
+void drone_algorithm_step(void)
 {
-  /* (no output/update code required) */
-}
-
-/* Model step function for TID1 */
-void drone_algorithm_step1(void)       /* Sample time: [0.01s, 0.0s] */
-{
-  of_sensor rtb_BusCreator;
+  of_sensor rtb_BusCreator_k;
   radar_sensor_T rtb_BusCreator1;
   radar_vel_T rtb_BusCreator3;
   target_point_T rtb_BusCreator2;
-  int16_T rtb_TmpSignalConversionAtMATLAB[2];
-  int16_T rtb_TmpSignalConversionAtMATL_m[2];
-
-  /* SignalConversion generated from: '<Root>/MATLAB Function' incorporates:
-   *  Inport: '<Root>/In7'
-   *  Inport: '<Root>/In8'
-   */
-  rtb_TmpSignalConversionAtMATLAB[0] = drone_algorithm_U.of1_velx;
-  rtb_TmpSignalConversionAtMATLAB[1] = drone_algorithm_U.of1_vely;
-
-  /* SignalConversion generated from: '<Root>/MATLAB Function' incorporates:
-   *  Inport: '<Root>/In1'
-   *  Inport: '<Root>/In2'
-   */
-  rtb_TmpSignalConversionAtMATL_m[0] = drone_algorithm_U.radar_vel_x;
-  rtb_TmpSignalConversionAtMATL_m[1] = drone_algorithm_U.radar_vel_y;
-
-  /* Outport: '<Root>/vy_est' incorporates:
-   *  Inport: '<Root>/a_imu'
-   *  Inport: '<Root>/flag_flow'
-   *  Inport: '<Root>/flag_radar'
-   *  MATLAB Function: '<Root>/MATLAB Function'
-   *  Outport: '<Root>/vx_est'
-   */
-  dkf_filiter(drone_algorithm_U.a_imu, rtb_TmpSignalConversionAtMATLAB,
-              rtb_TmpSignalConversionAtMATL_m, drone_algorithm_U.flag_flow,
-              drone_algorithm_U.flag_radar, &drone_algorithm_Y.vx_est,
-              &drone_algorithm_Y.vy_est, &drone_algorithm_DW.sf_MATLABFunction);
 
   /* BusCreator: '<Root>/Bus Creator' incorporates:
-   *  Inport: '<Root>/In12'
    *  Inport: '<Root>/In6'
    *  Inport: '<Root>/In7'
    *  Inport: '<Root>/In8'
-   *  Inport: '<Root>/In9'
    */
-  rtb_BusCreator.of_work_status = drone_algorithm_U.of_work_status;
-  rtb_BusCreator.of1_state = drone_algorithm_U.of1_state;
-  rtb_BusCreator.of1_velx = drone_algorithm_U.of1_velx;
-  rtb_BusCreator.of1_vely = drone_algorithm_U.of1_vely;
-  rtb_BusCreator.of_distance = drone_algorithm_U.of_distance;
+  rtb_BusCreator_k.of1_velx = drone_algorithm_U.of1_velx;
+  rtb_BusCreator_k.of1_vely = drone_algorithm_U.of1_vely;
+  rtb_BusCreator_k.of_update_flag = drone_algorithm_U.of_update_flag;
 
   /* BusCreator: '<Root>/Bus Creator3' incorporates:
    *  Inport: '<Root>/In1'
    *  Inport: '<Root>/In17'
    *  Inport: '<Root>/In2'
-   *  Inport: '<Root>/In3'
    */
   rtb_BusCreator3.radar_vel_x = drone_algorithm_U.radar_vel_x;
   rtb_BusCreator3.radar_vel_y = drone_algorithm_U.radar_vel_y;
-  rtb_BusCreator3.radar_vel_z = drone_algorithm_U.radar_vel_z;
-  rtb_BusCreator3.vel_lost = drone_algorithm_U.vel_lost;
+  rtb_BusCreator3.radar_vel_update = drone_algorithm_U.radar_vel_update;
 
-  /* Outputs for Atomic SubSystem: '<Root>/kf_filiter' */
-  vel_fusion_task(&rtb_BusCreator, &rtb_BusCreator3,
-                  rtb_TmpSignalConversionAtMATLAB, &drone_algorithm_B.kf_filiter,
-                  &drone_algorithm_DW.kf_filiter);
-
-  /* End of Outputs for SubSystem: '<Root>/kf_filiter' */
-
-  /* Outport: '<Root>/fused_velx' */
-  drone_algorithm_Y.fused_velx = rtb_TmpSignalConversionAtMATLAB[0];
-
-  /* Outport: '<Root>/fused_vely' */
-  drone_algorithm_Y.fused_vely = rtb_TmpSignalConversionAtMATLAB[1];
+  /* MATLAB Function: '<Root>/MATLAB Function' incorporates:
+   *  Inport: '<Root>/imu_acc'
+   *  Outport: '<Root>/fused_velx'
+   *  Outport: '<Root>/fused_vely'
+   */
+  dkf_filiter(drone_algorithm_U.imu_acc, &rtb_BusCreator_k, &rtb_BusCreator3,
+              &drone_algorithm_Y.fused_velx, &drone_algorithm_Y.fused_vely,
+              &drone_algorithm_DW.sf_MATLABFunction);
 
   /* BusCreator: '<Root>/Bus Creator1' incorporates:
    *  Inport: '<Root>/In10'
@@ -381,9 +332,9 @@ void drone_algorithm_step1(void)       /* Sample time: [0.01s, 0.0s] */
 
   /* Outputs for Atomic SubSystem: '<Root>/POS_PID ' */
 
-  /* Outport: '<Root>/stable' incorporates:
-   *  Inport: '<Root>/reset_signal'
+  /* Inport: '<Root>/reset_signal' incorporates:
    *  Outport: '<Root>/body_vel'
+   *  Outport: '<Root>/stable'
    */
   pos_pid(&rtb_BusCreator1, &rtb_BusCreator2, drone_algorithm_U.reset_signal,
           &drone_algorithm_Y.body_vel, &drone_algorithm_Y.stable,
@@ -396,11 +347,6 @@ void drone_algorithm_step1(void)       /* Sample time: [0.01s, 0.0s] */
 /* Model initialize function */
 void drone_algorithm_initialize(void)
 {
-  /* Registration code */
-
-  /* Set task counter limit used by the static main program */
-  (drone_algorithm_M)->Timing.TaskCounters.cLimit[0] = 1;
-  (drone_algorithm_M)->Timing.TaskCounters.cLimit[1] = 10;
   drone_algorithm_PrevZCX.POS_PID.Delay2_Reset_ZCE = UNINITIALIZED_ZCSIG;
   drone_algorithm_PrevZCX.POS_PID.Delay_Reset_ZCE = UNINITIALIZED_ZCSIG;
   drone_algorithm_PrevZCX.POS_PID.Delay2_Reset_ZCE_k = UNINITIALIZED_ZCSIG;
@@ -412,11 +358,6 @@ void drone_algorithm_initialize(void)
 
   /* SystemInitialize for MATLAB Function: '<Root>/MATLAB Function' */
   dkf_filiter_Init(&drone_algorithm_DW.sf_MATLABFunction);
-
-  /* SystemInitialize for Atomic SubSystem: '<Root>/kf_filiter' */
-  vel_fusion_task_Init(&drone_algorithm_DW.kf_filiter);
-
-  /* End of SystemInitialize for SubSystem: '<Root>/kf_filiter' */
 }
 
 /* Model terminate function */

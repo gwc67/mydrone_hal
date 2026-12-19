@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.78
+ * Model version                  : 1.82
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
+ * C/C++ source code generated on : Sat Dec 19 20:24:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -27,50 +27,50 @@
 
 /* Block states (default storage) for system '<Root>/POS_PID ' */
 typedef struct {
-  real32_T UnitDelay1_DSTATE;          /* '<S10>/Unit Delay1' */
-  real32_T UnitDelay_DSTATE;           /* '<S10>/Unit Delay' */
-  real32_T Delay2_DSTATE;              /* '<S32>/Delay2' */
-  real32_T Delay_DSTATE;               /* '<S32>/Delay' */
-  real32_T UnitDelay1_DSTATE_g;        /* '<S8>/Unit Delay1' */
-  real32_T UnitDelay_DSTATE_m;         /* '<S8>/Unit Delay' */
-  real32_T Delay2_DSTATE_a;            /* '<S18>/Delay2' */
-  real32_T Delay_DSTATE_j;             /* '<S18>/Delay' */
-  real32_T UnitDelay1_DSTATE_d;        /* '<S9>/Unit Delay1' */
-  real32_T UnitDelay_DSTATE_d;         /* '<S9>/Unit Delay' */
-  real32_T Delay2_DSTATE_i;            /* '<S25>/Delay2' */
-  real32_T Delay_DSTATE_b;             /* '<S25>/Delay' */
-  real32_T UnitDelay1_DSTATE_g3;       /* '<S11>/Unit Delay1' */
-  real32_T UnitDelay_DSTATE_g;         /* '<S11>/Unit Delay' */
-  real32_T Delay2_DSTATE_c;            /* '<S39>/Delay2' */
-  real32_T Delay_DSTATE_bf;            /* '<S39>/Delay' */
-  real32_T Memory_PreviousInput;       /* '<S29>/Memory' */
-  real32_T Memory_PreviousInput_n;     /* '<S15>/Memory' */
-  real32_T Memory_PreviousInput_nu;    /* '<S36>/Memory' */
-  real32_T start_point[2];             /* '<S5>/MATLAB Function' */
-  real32_T last_target_point[2];       /* '<S5>/MATLAB Function' */
-  real32_T theta_1_c;                  /* '<S5>/MATLAB Function' */
-  real32_T modulus;                    /* '<S5>/MATLAB Function' */
-  int16_T Memory_PreviousInput_m;      /* '<S22>/Memory' */
-  uint8_T center_stable_cnt;           /* '<S5>/MATLAB Function3' */
-  uint8_T alt_stable_cnt;              /* '<S5>/MATLAB Function3' */
-  uint8_T yaw_stable_cnt;              /* '<S5>/MATLAB Function3' */
+  real32_T UnitDelay1_DSTATE;          /* '<S9>/Unit Delay1' */
+  real32_T UnitDelay_DSTATE;           /* '<S9>/Unit Delay' */
+  real32_T Delay2_DSTATE;              /* '<S31>/Delay2' */
+  real32_T Delay_DSTATE;               /* '<S31>/Delay' */
+  real32_T UnitDelay1_DSTATE_g;        /* '<S7>/Unit Delay1' */
+  real32_T UnitDelay_DSTATE_m;         /* '<S7>/Unit Delay' */
+  real32_T Delay2_DSTATE_a;            /* '<S17>/Delay2' */
+  real32_T Delay_DSTATE_j;             /* '<S17>/Delay' */
+  real32_T UnitDelay1_DSTATE_d;        /* '<S8>/Unit Delay1' */
+  real32_T UnitDelay_DSTATE_d;         /* '<S8>/Unit Delay' */
+  real32_T Delay2_DSTATE_i;            /* '<S24>/Delay2' */
+  real32_T Delay_DSTATE_b;             /* '<S24>/Delay' */
+  real32_T UnitDelay1_DSTATE_g3;       /* '<S10>/Unit Delay1' */
+  real32_T UnitDelay_DSTATE_g;         /* '<S10>/Unit Delay' */
+  real32_T Delay2_DSTATE_c;            /* '<S38>/Delay2' */
+  real32_T Delay_DSTATE_bf;            /* '<S38>/Delay' */
+  real32_T Memory_PreviousInput;       /* '<S28>/Memory' */
+  real32_T Memory_PreviousInput_n;     /* '<S14>/Memory' */
+  real32_T Memory_PreviousInput_nu;    /* '<S35>/Memory' */
+  real32_T start_point[2];             /* '<S4>/MATLAB Function' */
+  real32_T last_target_point[2];       /* '<S4>/MATLAB Function' */
+  real32_T theta_1_c;                  /* '<S4>/MATLAB Function' */
+  real32_T modulus;                    /* '<S4>/MATLAB Function' */
+  int16_T Memory_PreviousInput_m;      /* '<S21>/Memory' */
+  uint8_T center_stable_cnt;           /* '<S4>/MATLAB Function3' */
+  uint8_T alt_stable_cnt;              /* '<S4>/MATLAB Function3' */
+  uint8_T yaw_stable_cnt;              /* '<S4>/MATLAB Function3' */
 } DW_pos_pid_T;
 
 /* Zero-crossing (trigger) state for system '<Root>/POS_PID ' */
 typedef struct {
-  ZCSigState Delay2_Reset_ZCE;         /* '<S32>/Delay2' */
-  ZCSigState Delay_Reset_ZCE;          /* '<S32>/Delay' */
-  ZCSigState Delay2_Reset_ZCE_k;       /* '<S18>/Delay2' */
-  ZCSigState Delay_Reset_ZCE_m;        /* '<S18>/Delay' */
-  ZCSigState Delay2_Reset_ZCE_a;       /* '<S25>/Delay2' */
-  ZCSigState Delay_Reset_ZCE_j;        /* '<S25>/Delay' */
-  ZCSigState Delay2_Reset_ZCE_i;       /* '<S39>/Delay2' */
-  ZCSigState Delay_Reset_ZCE_f;        /* '<S39>/Delay' */
+  ZCSigState Delay2_Reset_ZCE;         /* '<S31>/Delay2' */
+  ZCSigState Delay_Reset_ZCE;          /* '<S31>/Delay' */
+  ZCSigState Delay2_Reset_ZCE_k;       /* '<S17>/Delay2' */
+  ZCSigState Delay_Reset_ZCE_m;        /* '<S17>/Delay' */
+  ZCSigState Delay2_Reset_ZCE_a;       /* '<S24>/Delay2' */
+  ZCSigState Delay_Reset_ZCE_j;        /* '<S24>/Delay' */
+  ZCSigState Delay2_Reset_ZCE_i;       /* '<S38>/Delay2' */
+  ZCSigState Delay_Reset_ZCE_f;        /* '<S38>/Delay' */
 } ZCE_pos_pid_T;
 
 /* Invariant block signals for system '<Root>/POS_PID ' */
 typedef struct {
-  const uint8_T Switch[3];             /* '<S5>/Switch' */
+  const uint8_T Switch[3];             /* '<S4>/Switch' */
 } ConstB_pos_pid_T;
 
 extern void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T

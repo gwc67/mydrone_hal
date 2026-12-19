@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.78
+ * Model version                  : 1.82
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
+ * C/C++ source code generated on : Sat Dec 19 20:24:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -21,11 +21,6 @@
 #ifndef rtmGetStopRequested
 #define rtmGetStopRequested(rtm)       ((void*) 0)
 #endif
-
-/* Model wrapper function */
-/* Use this function only if you need to maintain compatibility with an existing static main program. */
-extern void drone_algorithm_step(int_T tid);
-
 #endif                                 /* rtmodel_h_ */
 
 /*

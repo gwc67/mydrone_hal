@@ -43,7 +43,7 @@ void lx_fusion_task(void)
 {
 
 	const struct radar_pos *radar_pos = jesnano_get_pos_ptr();	
-	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
+	const struct anoof1_spd *of1_spd = anoof1_spd_get();
 	
 	// my_kf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);
 	my_dkf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);

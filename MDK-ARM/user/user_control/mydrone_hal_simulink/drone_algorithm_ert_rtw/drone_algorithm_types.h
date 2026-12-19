@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.78
+ * Model version                  : 1.82
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
+ * C/C++ source code generated on : Sat Dec 19 20:24:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -21,20 +21,12 @@
 
 /* 光流传感器的所有数据 */
 typedef struct {
-  /* 光流传感器的是否在发送数据（速度，距离） */
-  boolean_T of_work_status;
-
-  /* 速度数据的健康状态 */
-  boolean_T of1_state;
-
   /* x速度 */
   int16_T of1_velx;
 
   /* y速度 */
   int16_T of1_vely;
-
-  /* 高度 */
-  uint32_T of_distance;
+  uint8_T of_update_flag;
 } of_sensor;
 
 #endif
@@ -73,8 +65,7 @@ typedef struct {
 typedef struct {
   int16_T radar_vel_x;
   int16_T radar_vel_y;
-  int16_T radar_vel_z;
-  boolean_T vel_lost;
+  uint8_T radar_vel_update;
 } radar_vel_T;
 
 #endif

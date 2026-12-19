@@ -30,7 +30,7 @@ void sbus_draw(void)
 void lx_vel_dis_draw(void)
 {
 	const struct lx_dis *dis = lx_get_fused_dis_ptr();
-	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
+	const struct anoof1_spd *of1_spd = anoof1_spd_get();
 	const struct lx_vel *vel = lx_get_fused_vel_ptr();
 	
 
@@ -49,7 +49,7 @@ void lx_vel_dis_draw(void)
 void radar_draw_spd(void)
 {
 	const struct radar_speed *radar_spd = jesnano_get_spd_ptr();
-	const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
+	const struct anoof1_spd *of1_spd = anoof1_spd_get();
 
 	oled_print_int(0,16, "spdrx:", radar_spd->spd_x_s, NULL, OLED_6X8);
 	oled_print_int(0,24, "spdry:", radar_spd->spd_y_s, NULL, OLED_6X8);

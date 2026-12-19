@@ -172,7 +172,7 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 	}
 	break;
 	case ANOOF_VEL_TX: {
-		const struct anoof1_spd *of1_spd = anoof1_spd_get_ptr();
+		const struct anoof1_spd *of1_spd = anoof1_spd_get();
 		data[(*cnt_ptr)++] = 1;                             /* mode1 */
 		memcpy(data + *cnt_ptr, of1_spd, sizeof(struct anoof1_spd));
 		*cnt_ptr += sizeof(struct anoof1_spd);

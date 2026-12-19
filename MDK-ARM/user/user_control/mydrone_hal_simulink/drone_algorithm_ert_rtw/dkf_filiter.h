@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.78
+ * Model version                  : 1.82
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
+ * C/C++ source code generated on : Sat Dec 19 20:24:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -21,6 +21,8 @@
 #include "rt_nonfinite.h"
 #include "math.h"
 #endif                                 /* drone_algorithm_COMMON_INCLUDES_ */
+
+#include "drone_algorithm_types.h"
 
 /* Block states (default storage) for system '<Root>/MATLAB Function' */
 typedef struct {
@@ -46,9 +48,9 @@ typedef struct {
 } DW_dkf_filiter_T;
 
 extern void dkf_filiter_Init(DW_dkf_filiter_T *localDW);
-extern void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2],
-  const int16_T rtu_v_radar[2], uint8_T rtu_flag_flow, uint8_T rtu_flag_radar,
-  int16_T *rty_vx_est, int16_T *rty_vy_est, DW_dkf_filiter_T *localDW);
+extern void dkf_filiter(const real32_T rtu_imu_acc[2], const of_sensor
+  *rtu_of_sensor_data, const radar_vel_T *rtu_radar_vel_data, int16_T
+  *rty_fused_vel_x, int16_T *rty_fused_vel_y, DW_dkf_filiter_T *localDW);
 
 #endif                                 /* dkf_filiter_h_ */
 

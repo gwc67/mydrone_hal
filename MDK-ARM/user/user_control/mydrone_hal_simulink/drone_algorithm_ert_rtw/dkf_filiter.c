@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.78
+ * Model version                  : 1.82
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Sat Dec 19 17:40:12 2026
+ * C/C++ source code generated on : Sat Dec 19 20:24:06 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -15,6 +15,7 @@
 
 #include "dkf_filiter.h"
 #include "rtwtypes.h"
+#include "drone_algorithm_types.h"
 #include <string.h>
 #include "drone_algorithm_private.h"
 #include <math.h>
@@ -705,9 +706,9 @@ void dkf_filiter_Init(DW_dkf_filiter_T *localDW)
 }
 
 /* Output and update for atomic system: '<Root>/MATLAB Function' */
-void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
-                 int16_T rtu_v_radar[2], uint8_T rtu_flag_flow, uint8_T
-                 rtu_flag_radar, int16_T *rty_vx_est, int16_T *rty_vy_est,
+void dkf_filiter(const real32_T rtu_imu_acc[2], const of_sensor
+                 *rtu_of_sensor_data, const radar_vel_T *rtu_radar_vel_data,
+                 int16_T *rty_fused_vel_x, int16_T *rty_fused_vel_y,
                  DW_dkf_filiter_T *localDW)
 {
   int32_T P_hist_tmp;
@@ -724,12 +725,11 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
   real32_T tmp_3[8];
   real32_T tmp[4];
   real32_T tmp_0[4];
-  real32_T rtu_v_flow_0[2];
-  real32_T K_flow_0;
   real32_T Q;
   real32_T b_I_2;
   real32_T b_I_3;
-  real32_T rtu_v_flow_1;
+  real32_T tmp_4;
+  real32_T tmp_5;
   int8_T b_I[16];
   if (!localDW->x_not_empty) {
     localDW->x_not_empty = true;
@@ -759,58 +759,58 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
   }
 
   Q = 0.0F;
-  rtu_v_flow_1 = 0.0F;
-  K_flow_0 = 0.0F;
+  tmp_5 = 0.0F;
+  tmp_4 = 0.0F;
   b_I_2 = 0.0F;
   for (i = 0; i < 4; i++) {
     b_I_3 = localDW->x[i];
     P_hist_tmp = i << 2;
     Q += localDW->F[P_hist_tmp] * b_I_3;
-    rtu_v_flow_1 += localDW->F[P_hist_tmp + 1] * b_I_3;
-    K_flow_0 += localDW->F[P_hist_tmp + 2] * b_I_3;
+    tmp_5 += localDW->F[P_hist_tmp + 1] * b_I_3;
+    tmp_4 += localDW->F[P_hist_tmp + 2] * b_I_3;
     b_I_2 += localDW->F[P_hist_tmp + 3] * b_I_3;
   }
 
   tmp[3] = b_I_2;
-  tmp[2] = K_flow_0;
-  tmp[1] = rtu_v_flow_1;
+  tmp[2] = tmp_4;
+  tmp[1] = tmp_5;
   tmp[0] = Q;
-  tmp_0[0] = localDW->Ts * rtu_a_imu[0];
+  tmp_0[0] = localDW->Ts * rtu_imu_acc[0];
   Q = localDW->Ts * 0.0F;
   tmp_0[2] = Q;
-  tmp_0[1] = localDW->Ts * rtu_a_imu[1];
+  tmp_0[1] = localDW->Ts * rtu_imu_acc[1];
   tmp_0[3] = Q;
   for (i = 0; i < 4; i++) {
     localDW->x[i] = tmp[i] + tmp_0[i];
     Q = 0.0F;
-    rtu_v_flow_1 = 0.0F;
-    K_flow_0 = 0.0F;
+    tmp_5 = 0.0F;
+    tmp_4 = 0.0F;
     b_I_2 = 0.0F;
     for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
       b_I_3 = localDW->P[(i << 2) + P_hist_tmp];
       x_tmp = P_hist_tmp << 2;
       Q += localDW->F[x_tmp] * b_I_3;
-      rtu_v_flow_1 += localDW->F[x_tmp + 1] * b_I_3;
-      K_flow_0 += localDW->F[x_tmp + 2] * b_I_3;
+      tmp_5 += localDW->F[x_tmp + 1] * b_I_3;
+      tmp_4 += localDW->F[x_tmp + 2] * b_I_3;
       b_I_2 += localDW->F[x_tmp + 3] * b_I_3;
     }
 
     P_hist_tmp = i << 2;
     tmp_1[P_hist_tmp + 3] = b_I_2;
-    tmp_1[P_hist_tmp + 2] = K_flow_0;
-    tmp_1[P_hist_tmp + 1] = rtu_v_flow_1;
+    tmp_1[P_hist_tmp + 2] = tmp_4;
+    tmp_1[P_hist_tmp + 1] = tmp_5;
     tmp_1[P_hist_tmp] = Q;
   }
 
   for (i = 0; i < 4; i++) {
     Q = tmp_1[i + 4];
-    rtu_v_flow_1 = tmp_1[i];
-    K_flow_0 = tmp_1[i + 8];
+    tmp_5 = tmp_1[i];
+    tmp_4 = tmp_1[i + 8];
     b_I_2 = tmp_1[i + 12];
     for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
       idx_flow = (P_hist_tmp << 2) + i;
-      localDW->P[idx_flow] = (((localDW->F[P_hist_tmp + 4] * Q + rtu_v_flow_1 *
-        localDW->F[P_hist_tmp]) + localDW->F[P_hist_tmp + 8] * K_flow_0) +
+      localDW->P[idx_flow] = (((localDW->F[P_hist_tmp + 4] * Q + tmp_5 *
+        localDW->F[P_hist_tmp]) + localDW->F[P_hist_tmp + 8] * tmp_4) +
         localDW->F[P_hist_tmp + 12] * b_I_2) + localDW->Q[idx_flow];
     }
 
@@ -826,7 +826,7 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
     localDW->P_hist[idx_flow + 3] = localDW->P[P_hist_tmp + 3];
   }
 
-  if (rtu_flag_flow == 1) {
+  if (rtu_of_sensor_data->of_update_flag == 1) {
     if ((localDW->hist_idx >= 0) && (localDW->delay_flow < localDW->hist_idx -
          MAX_int32_T)) {
       P_hist_tmp = MAX_int32_T;
@@ -864,48 +864,48 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
 
     for (i = 0; i < 4; i++) {
       Q = 0.0F;
-      rtu_v_flow_1 = 0.0F;
+      tmp_5 = 0.0F;
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
-        K_flow_0 = localDW->P_hist[((i << 2) + P_hist_tmp) + (idx_flow << 4)];
+        tmp_4 = localDW->P_hist[((i << 2) + P_hist_tmp) + (idx_flow << 4)];
         x_tmp = P_hist_tmp << 1;
-        Q += (real32_T)localDW->H[x_tmp] * K_flow_0;
-        rtu_v_flow_1 += (real32_T)localDW->H[x_tmp + 1] * K_flow_0;
+        Q += (real32_T)localDW->H[x_tmp] * tmp_4;
+        tmp_5 += (real32_T)localDW->H[x_tmp + 1] * tmp_4;
       }
 
       P_hist_tmp = i << 1;
-      tmp_2[P_hist_tmp + 1] = rtu_v_flow_1;
+      tmp_2[P_hist_tmp + 1] = tmp_5;
       tmp_2[P_hist_tmp] = Q;
     }
 
     for (i = 0; i < 2; i++) {
       Q = 0.0F;
-      rtu_v_flow_1 = 0.0F;
-      K_flow_0 = 0.0F;
+      tmp_5 = 0.0F;
+      tmp_4 = 0.0F;
       b_I_2 = 0.0F;
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         b_I_3 = K_flow[(i << 2) + P_hist_tmp];
         x_tmp = (P_hist_tmp << 2) + (idx_flow << 4);
         Q += localDW->P_hist[x_tmp] * b_I_3;
-        rtu_v_flow_1 += localDW->P_hist[x_tmp + 1] * b_I_3;
-        K_flow_0 += localDW->P_hist[x_tmp + 2] * b_I_3;
+        tmp_5 += localDW->P_hist[x_tmp + 1] * b_I_3;
+        tmp_4 += localDW->P_hist[x_tmp + 2] * b_I_3;
         b_I_2 += localDW->P_hist[x_tmp + 3] * b_I_3;
       }
 
       P_hist_tmp = i << 2;
       tmp_3[P_hist_tmp + 3] = b_I_2;
-      tmp_3[P_hist_tmp + 2] = K_flow_0;
-      tmp_3[P_hist_tmp + 1] = rtu_v_flow_1;
+      tmp_3[P_hist_tmp + 2] = tmp_4;
+      tmp_3[P_hist_tmp + 1] = tmp_5;
       tmp_3[P_hist_tmp] = Q;
       Q = tmp_2[i + 2];
-      rtu_v_flow_1 = tmp_2[i];
-      K_flow_0 = tmp_2[i + 4];
+      tmp_5 = tmp_2[i];
+      tmp_4 = tmp_2[i + 4];
       b_I_2 = tmp_2[i + 6];
       for (P_hist_tmp = 0; P_hist_tmp < 2; P_hist_tmp++) {
         x_tmp = P_hist_tmp << 2;
         b_I_tmp = (P_hist_tmp << 1) + i;
-        tmp[b_I_tmp] = (((K_flow[x_tmp + 1] * Q + K_flow[x_tmp] * rtu_v_flow_1)
-                         + K_flow[x_tmp + 2] * K_flow_0) + K_flow[x_tmp + 3] *
-                        b_I_2) + localDW->R_flow[b_I_tmp];
+        tmp[b_I_tmp] = (((K_flow[x_tmp + 1] * Q + K_flow[x_tmp] * tmp_5) +
+                         K_flow[x_tmp + 2] * tmp_4) + K_flow[x_tmp + 3] * b_I_2)
+          + localDW->R_flow[b_I_tmp];
       }
     }
 
@@ -918,51 +918,50 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
     b_I[5] = 1;
     b_I[10] = 1;
     b_I[15] = 1;
-    for (i = 0; i < 2; i++) {
-      P_hist_tmp = idx_flow << 2;
-      rtu_v_flow_0[i] = (real32_T)rtu_v_flow[i] - (((localDW->x_hist[P_hist_tmp
-        + 1] * (real32_T)localDW->H[i + 2] + localDW->x_hist[P_hist_tmp] *
-        (real32_T)localDW->H[i]) + localDW->x_hist[P_hist_tmp + 2] * (real32_T)
-        localDW->H[i + 4]) + localDW->x_hist[P_hist_tmp + 3] * (real32_T)
-        localDW->H[i + 6]);
+    tmp_4 = 0.0F;
+    tmp_5 = 0.0F;
+    for (i = 0; i < 4; i++) {
+      Q = localDW->x_hist[(idx_flow << 2) + i];
+      P_hist_tmp = i << 1;
+      tmp_4 += (real32_T)localDW->H[P_hist_tmp] * Q;
+      tmp_5 += (real32_T)localDW->H[P_hist_tmp + 1] * Q;
     }
 
-    Q = rtu_v_flow_0[1];
-    rtu_v_flow_1 = rtu_v_flow_0[0];
+    Q = (real32_T)rtu_of_sensor_data->of1_velx - tmp_4;
+    tmp_5 = (real32_T)rtu_of_sensor_data->of1_vely - tmp_5;
     for (i = 0; i < 4; i++) {
-      tmp[i] = (K_flow[i + 4] * Q + K_flow[i] * rtu_v_flow_1) + localDW->x_hist
+      tmp[i] = (K_flow[i + 4] * tmp_5 + K_flow[i] * Q) + localDW->x_hist
         [(idx_flow << 2) + i];
       localDW->x[i] = 0.0F;
     }
 
     for (i = 0; i < 4; i++) {
       Q = tmp[i];
-      rtu_v_flow_1 = K_flow[i + 4];
-      K_flow_0 = K_flow[i];
+      tmp_5 = K_flow[i + 4];
+      tmp_4 = K_flow[i];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         x_tmp = (i << 2) + P_hist_tmp;
         localDW->x[P_hist_tmp] += localDW->F2[x_tmp] * Q;
         b_I_tmp = P_hist_tmp << 1;
         b_I_tmp_0 = (P_hist_tmp << 2) + i;
         b_I_0[b_I_tmp_0] = (real32_T)b_I[b_I_tmp_0] - ((real32_T)localDW->
-          H[b_I_tmp + 1] * rtu_v_flow_1 + (real32_T)localDW->H[b_I_tmp] *
-          K_flow_0);
+          H[b_I_tmp + 1] * tmp_5 + (real32_T)localDW->H[b_I_tmp] * tmp_4);
         b_I_1[x_tmp] = 0.0F;
       }
     }
 
     for (i = 0; i < 4; i++) {
       b_I_tmp = i << 2;
-      rtu_v_flow_1 = b_I_1[b_I_tmp];
-      K_flow_0 = b_I_1[b_I_tmp + 1];
+      tmp_5 = b_I_1[b_I_tmp];
+      tmp_4 = b_I_1[b_I_tmp + 1];
       b_I_2 = b_I_1[b_I_tmp + 2];
       b_I_3 = b_I_1[b_I_tmp + 3];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         x_tmp = b_I_tmp + P_hist_tmp;
         Q = localDW->P_hist[(idx_flow << 4) + x_tmp];
         b_I_tmp_0 = P_hist_tmp << 2;
-        rtu_v_flow_1 += b_I_0[b_I_tmp_0] * Q;
-        K_flow_0 += b_I_0[b_I_tmp_0 + 1] * Q;
+        tmp_5 += b_I_0[b_I_tmp_0] * Q;
+        tmp_4 += b_I_0[b_I_tmp_0 + 1] * Q;
         b_I_2 += b_I_0[b_I_tmp_0 + 2] * Q;
         b_I_3 += b_I_0[b_I_tmp_0 + 3] * Q;
         tmp_1[x_tmp] = 0.0F;
@@ -970,36 +969,36 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
 
       b_I_1[b_I_tmp + 3] = b_I_3;
       b_I_1[b_I_tmp + 2] = b_I_2;
-      b_I_1[b_I_tmp + 1] = K_flow_0;
-      b_I_1[b_I_tmp] = rtu_v_flow_1;
+      b_I_1[b_I_tmp + 1] = tmp_4;
+      b_I_1[b_I_tmp] = tmp_5;
       Q = tmp_1[b_I_tmp];
-      rtu_v_flow_1 = tmp_1[b_I_tmp + 1];
-      K_flow_0 = tmp_1[b_I_tmp + 2];
+      tmp_5 = tmp_1[b_I_tmp + 1];
+      tmp_4 = tmp_1[b_I_tmp + 2];
       b_I_2 = tmp_1[b_I_tmp + 3];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         b_I_3 = b_I_1[b_I_tmp + P_hist_tmp];
         x_tmp = P_hist_tmp << 2;
         Q += localDW->F2[x_tmp] * b_I_3;
-        rtu_v_flow_1 += localDW->F2[x_tmp + 1] * b_I_3;
-        K_flow_0 += localDW->F2[x_tmp + 2] * b_I_3;
+        tmp_5 += localDW->F2[x_tmp + 1] * b_I_3;
+        tmp_4 += localDW->F2[x_tmp + 2] * b_I_3;
         b_I_2 += localDW->F2[x_tmp + 3] * b_I_3;
       }
 
       tmp_1[b_I_tmp + 3] = b_I_2;
-      tmp_1[b_I_tmp + 2] = K_flow_0;
-      tmp_1[b_I_tmp + 1] = rtu_v_flow_1;
+      tmp_1[b_I_tmp + 2] = tmp_4;
+      tmp_1[b_I_tmp + 1] = tmp_5;
       tmp_1[b_I_tmp] = Q;
     }
 
     for (i = 0; i < 4; i++) {
       Q = tmp_1[i + 4];
-      rtu_v_flow_1 = tmp_1[i];
-      K_flow_0 = tmp_1[i + 8];
+      tmp_5 = tmp_1[i];
+      tmp_4 = tmp_1[i + 8];
       b_I_2 = tmp_1[i + 12];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         idx_flow = (P_hist_tmp << 2) + i;
-        localDW->P[idx_flow] = (((localDW->F2[P_hist_tmp + 4] * Q + rtu_v_flow_1
-          * localDW->F2[P_hist_tmp]) + localDW->F2[P_hist_tmp + 8] * K_flow_0) +
+        localDW->P[idx_flow] = (((localDW->F2[P_hist_tmp + 4] * Q + tmp_5 *
+          localDW->F2[P_hist_tmp]) + localDW->F2[P_hist_tmp + 8] * tmp_4) +
           localDW->F2[P_hist_tmp + 12] * b_I_2) + localDW->Qd_flow[idx_flow];
       }
 
@@ -1016,7 +1015,7 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
     }
   }
 
-  if (rtu_flag_radar == 1) {
+  if (rtu_radar_vel_data->radar_vel_update == 1) {
     if ((localDW->hist_idx >= 0) && (localDW->delay_radar < localDW->hist_idx -
          MAX_int32_T)) {
       P_hist_tmp = MAX_int32_T;
@@ -1054,48 +1053,48 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
 
     for (i = 0; i < 4; i++) {
       Q = 0.0F;
-      rtu_v_flow_1 = 0.0F;
+      tmp_5 = 0.0F;
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
-        K_flow_0 = localDW->P_hist[((i << 2) + P_hist_tmp) + (idx_flow << 4)];
+        tmp_4 = localDW->P_hist[((i << 2) + P_hist_tmp) + (idx_flow << 4)];
         x_tmp = P_hist_tmp << 1;
-        Q += (real32_T)localDW->H[x_tmp] * K_flow_0;
-        rtu_v_flow_1 += (real32_T)localDW->H[x_tmp + 1] * K_flow_0;
+        Q += (real32_T)localDW->H[x_tmp] * tmp_4;
+        tmp_5 += (real32_T)localDW->H[x_tmp + 1] * tmp_4;
       }
 
       P_hist_tmp = i << 1;
-      tmp_2[P_hist_tmp + 1] = rtu_v_flow_1;
+      tmp_2[P_hist_tmp + 1] = tmp_5;
       tmp_2[P_hist_tmp] = Q;
     }
 
     for (i = 0; i < 2; i++) {
       Q = 0.0F;
-      rtu_v_flow_1 = 0.0F;
-      K_flow_0 = 0.0F;
+      tmp_5 = 0.0F;
+      tmp_4 = 0.0F;
       b_I_2 = 0.0F;
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         b_I_3 = K_flow[(i << 2) + P_hist_tmp];
         x_tmp = (P_hist_tmp << 2) + (idx_flow << 4);
         Q += localDW->P_hist[x_tmp] * b_I_3;
-        rtu_v_flow_1 += localDW->P_hist[x_tmp + 1] * b_I_3;
-        K_flow_0 += localDW->P_hist[x_tmp + 2] * b_I_3;
+        tmp_5 += localDW->P_hist[x_tmp + 1] * b_I_3;
+        tmp_4 += localDW->P_hist[x_tmp + 2] * b_I_3;
         b_I_2 += localDW->P_hist[x_tmp + 3] * b_I_3;
       }
 
       P_hist_tmp = i << 2;
       tmp_3[P_hist_tmp + 3] = b_I_2;
-      tmp_3[P_hist_tmp + 2] = K_flow_0;
-      tmp_3[P_hist_tmp + 1] = rtu_v_flow_1;
+      tmp_3[P_hist_tmp + 2] = tmp_4;
+      tmp_3[P_hist_tmp + 1] = tmp_5;
       tmp_3[P_hist_tmp] = Q;
       Q = tmp_2[i + 2];
-      rtu_v_flow_1 = tmp_2[i];
-      K_flow_0 = tmp_2[i + 4];
+      tmp_5 = tmp_2[i];
+      tmp_4 = tmp_2[i + 4];
       b_I_2 = tmp_2[i + 6];
       for (P_hist_tmp = 0; P_hist_tmp < 2; P_hist_tmp++) {
         x_tmp = P_hist_tmp << 2;
         b_I_tmp = (P_hist_tmp << 1) + i;
-        tmp[b_I_tmp] = (((K_flow[x_tmp + 1] * Q + K_flow[x_tmp] * rtu_v_flow_1)
-                         + K_flow[x_tmp + 2] * K_flow_0) + K_flow[x_tmp + 3] *
-                        b_I_2) + localDW->R_radar[b_I_tmp];
+        tmp[b_I_tmp] = (((K_flow[x_tmp + 1] * Q + K_flow[x_tmp] * tmp_5) +
+                         K_flow[x_tmp + 2] * tmp_4) + K_flow[x_tmp + 3] * b_I_2)
+          + localDW->R_radar[b_I_tmp];
       }
     }
 
@@ -1108,51 +1107,50 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
     b_I[5] = 1;
     b_I[10] = 1;
     b_I[15] = 1;
-    for (i = 0; i < 2; i++) {
-      P_hist_tmp = idx_flow << 2;
-      rtu_v_flow_0[i] = (real32_T)rtu_v_radar[i] - (((localDW->x_hist[P_hist_tmp
-        + 1] * (real32_T)localDW->H[i + 2] + localDW->x_hist[P_hist_tmp] *
-        (real32_T)localDW->H[i]) + localDW->x_hist[P_hist_tmp + 2] * (real32_T)
-        localDW->H[i + 4]) + localDW->x_hist[P_hist_tmp + 3] * (real32_T)
-        localDW->H[i + 6]);
+    tmp_4 = 0.0F;
+    tmp_5 = 0.0F;
+    for (i = 0; i < 4; i++) {
+      Q = localDW->x_hist[(idx_flow << 2) + i];
+      P_hist_tmp = i << 1;
+      tmp_4 += (real32_T)localDW->H[P_hist_tmp] * Q;
+      tmp_5 += (real32_T)localDW->H[P_hist_tmp + 1] * Q;
     }
 
-    Q = rtu_v_flow_0[1];
-    rtu_v_flow_1 = rtu_v_flow_0[0];
+    Q = (real32_T)rtu_radar_vel_data->radar_vel_x - tmp_4;
+    tmp_5 = (real32_T)rtu_radar_vel_data->radar_vel_y - tmp_5;
     for (i = 0; i < 4; i++) {
-      tmp[i] = (K_flow[i + 4] * Q + K_flow[i] * rtu_v_flow_1) + localDW->x_hist
+      tmp[i] = (K_flow[i + 4] * tmp_5 + K_flow[i] * Q) + localDW->x_hist
         [(idx_flow << 2) + i];
       localDW->x[i] = 0.0F;
     }
 
     for (i = 0; i < 4; i++) {
       Q = tmp[i];
-      rtu_v_flow_1 = K_flow[i + 4];
-      K_flow_0 = K_flow[i];
+      tmp_5 = K_flow[i + 4];
+      tmp_4 = K_flow[i];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         x_tmp = (i << 2) + P_hist_tmp;
         localDW->x[P_hist_tmp] += localDW->F10[x_tmp] * Q;
         b_I_tmp = P_hist_tmp << 1;
         b_I_tmp_0 = (P_hist_tmp << 2) + i;
         b_I_0[b_I_tmp_0] = (real32_T)b_I[b_I_tmp_0] - ((real32_T)localDW->
-          H[b_I_tmp + 1] * rtu_v_flow_1 + (real32_T)localDW->H[b_I_tmp] *
-          K_flow_0);
+          H[b_I_tmp + 1] * tmp_5 + (real32_T)localDW->H[b_I_tmp] * tmp_4);
         b_I_1[x_tmp] = 0.0F;
       }
     }
 
     for (i = 0; i < 4; i++) {
       b_I_tmp = i << 2;
-      rtu_v_flow_1 = b_I_1[b_I_tmp];
-      K_flow_0 = b_I_1[b_I_tmp + 1];
+      tmp_5 = b_I_1[b_I_tmp];
+      tmp_4 = b_I_1[b_I_tmp + 1];
       b_I_2 = b_I_1[b_I_tmp + 2];
       b_I_3 = b_I_1[b_I_tmp + 3];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         x_tmp = b_I_tmp + P_hist_tmp;
         Q = localDW->P_hist[(idx_flow << 4) + x_tmp];
         b_I_tmp_0 = P_hist_tmp << 2;
-        rtu_v_flow_1 += b_I_0[b_I_tmp_0] * Q;
-        K_flow_0 += b_I_0[b_I_tmp_0 + 1] * Q;
+        tmp_5 += b_I_0[b_I_tmp_0] * Q;
+        tmp_4 += b_I_0[b_I_tmp_0 + 1] * Q;
         b_I_2 += b_I_0[b_I_tmp_0 + 2] * Q;
         b_I_3 += b_I_0[b_I_tmp_0 + 3] * Q;
         tmp_1[x_tmp] = 0.0F;
@@ -1160,38 +1158,37 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
 
       b_I_1[b_I_tmp + 3] = b_I_3;
       b_I_1[b_I_tmp + 2] = b_I_2;
-      b_I_1[b_I_tmp + 1] = K_flow_0;
-      b_I_1[b_I_tmp] = rtu_v_flow_1;
+      b_I_1[b_I_tmp + 1] = tmp_4;
+      b_I_1[b_I_tmp] = tmp_5;
       Q = tmp_1[b_I_tmp];
-      rtu_v_flow_1 = tmp_1[b_I_tmp + 1];
-      K_flow_0 = tmp_1[b_I_tmp + 2];
+      tmp_5 = tmp_1[b_I_tmp + 1];
+      tmp_4 = tmp_1[b_I_tmp + 2];
       b_I_2 = tmp_1[b_I_tmp + 3];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         b_I_3 = b_I_1[b_I_tmp + P_hist_tmp];
         x_tmp = P_hist_tmp << 2;
         Q += localDW->F10[x_tmp] * b_I_3;
-        rtu_v_flow_1 += localDW->F10[x_tmp + 1] * b_I_3;
-        K_flow_0 += localDW->F10[x_tmp + 2] * b_I_3;
+        tmp_5 += localDW->F10[x_tmp + 1] * b_I_3;
+        tmp_4 += localDW->F10[x_tmp + 2] * b_I_3;
         b_I_2 += localDW->F10[x_tmp + 3] * b_I_3;
       }
 
       tmp_1[b_I_tmp + 3] = b_I_2;
-      tmp_1[b_I_tmp + 2] = K_flow_0;
-      tmp_1[b_I_tmp + 1] = rtu_v_flow_1;
+      tmp_1[b_I_tmp + 2] = tmp_4;
+      tmp_1[b_I_tmp + 1] = tmp_5;
       tmp_1[b_I_tmp] = Q;
     }
 
     for (i = 0; i < 4; i++) {
       Q = tmp_1[i + 4];
-      rtu_v_flow_1 = tmp_1[i];
-      K_flow_0 = tmp_1[i + 8];
+      tmp_5 = tmp_1[i];
+      tmp_4 = tmp_1[i + 8];
       b_I_2 = tmp_1[i + 12];
       for (P_hist_tmp = 0; P_hist_tmp < 4; P_hist_tmp++) {
         idx_flow = (P_hist_tmp << 2) + i;
-        localDW->P[idx_flow] = (((localDW->F10[P_hist_tmp + 4] * Q +
-          rtu_v_flow_1 * localDW->F10[P_hist_tmp]) + localDW->F10[P_hist_tmp + 8]
-          * K_flow_0) + localDW->F10[P_hist_tmp + 12] * b_I_2) +
-          localDW->Qd_radar[idx_flow];
+        localDW->P[idx_flow] = (((localDW->F10[P_hist_tmp + 4] * Q + tmp_5 *
+          localDW->F10[P_hist_tmp]) + localDW->F10[P_hist_tmp + 8] * tmp_4) +
+          localDW->F10[P_hist_tmp + 12] * b_I_2) + localDW->Qd_radar[idx_flow];
       }
 
       localDW->x_hist[i + ((localDW->hist_idx - 1) << 2)] = localDW->x[i];
@@ -1218,23 +1215,23 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
   Q = rt_roundf_snf(localDW->x[0]);
   if (Q < 32768.0F) {
     if (Q >= -32768.0F) {
-      *rty_vx_est = (int16_T)Q;
+      *rty_fused_vel_x = (int16_T)Q;
     } else {
-      *rty_vx_est = MIN_int16_T;
+      *rty_fused_vel_x = MIN_int16_T;
     }
   } else {
-    *rty_vx_est = MAX_int16_T;
+    *rty_fused_vel_x = MAX_int16_T;
   }
 
   Q = rt_roundf_snf(localDW->x[1]);
   if (Q < 32768.0F) {
     if (Q >= -32768.0F) {
-      *rty_vy_est = (int16_T)Q;
+      *rty_fused_vel_y = (int16_T)Q;
     } else {
-      *rty_vy_est = MIN_int16_T;
+      *rty_fused_vel_y = MIN_int16_T;
     }
   } else {
-    *rty_vy_est = MAX_int16_T;
+    *rty_fused_vel_y = MAX_int16_T;
   }
 }
 

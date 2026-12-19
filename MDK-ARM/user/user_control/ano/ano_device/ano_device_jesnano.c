@@ -4,6 +4,7 @@
 #include "data_monitor.h"
 #include "uarts.h"
 #include "drone_algorithm.h"
+#include "fc_ctrl.h"
 
 #define RADAR_ACTUAL_POS_RX 		0x01
 #define RADAR_ACTUAL_SPEED_RX 		0x02
@@ -14,7 +15,6 @@
 #define DELIVRY_TYPE_RX			0x31
 #define IS_ARRIVE_TX			0x33		//CID 0xE0的
 
-extern 
 
 struct radar_pos_init
 {
@@ -29,8 +29,6 @@ static struct radar_pos radar_pos_data;
 static struct radar_pos_init radar_pos_init_data;
 static struct radar_qua radar_qua_data;
 static struct radar_speed radar_spd_data;
-
-extern uint8_t radar_flag;
 
 void jesnano_receive_anl(uint8_t *data, uint8_t len8)
 {
@@ -49,7 +47,7 @@ void jesnano_receive_anl(uint8_t *data, uint8_t len8)
 		data_monitor_feed(DATA_MONITOR_RADAR_POS);
 	} else if (frame_id == RADAR_ACTUAL_SPEED_RX) {
 		memcpy(&radar_spd_data, data + 4, sizeof(struct radar_speed));
-		radar_flag = 1;
+		dkf_update_radar_spd();
 		data_monitor_feed(DATA_MONITOR_RADAR_SPEED);
 	} else if (frame_id == RADAR_QUA_RX) {
 		memcpy(&radar_qua_data, data + 4, sizeof(struct radar_qua));
