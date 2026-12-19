@@ -16,11 +16,11 @@
 #include "lx_state.h"
 #include "fc_ctrl.h"
 
-#define ANO_HANDEL		g_com_ano
 
 
 #if CONFIG_GROUND_STATION_DEBUG
 
+#define ANO_HANDEL		g_com_ano
 /* =========== DEBUG TX DATA =========== */
 #define LX_ACC_TX      		0x01
 #define LX_BAT_TX      		0x0d
@@ -33,7 +33,7 @@
 #define FUSION_ALT_TX 		0x34
 #define ANOOF_VEL_TX 		0x51
 #define USER_DATA1_TX      	0xF1
-#define USER_DATA2_TX      	0xF4
+#define USER_DATA2_TX      	0xF2
 
 /* =========== DEBUG PARMETER ========== */
 #define READ_DATA		0x00
@@ -196,6 +196,12 @@ void debug_add_send_data(uint8_t frame, uint8_t *cnt_ptr, uint8_t* data)
 		*cnt_ptr += 4;	
 	}
 	break;
+	case USER_DATA2_TX: {
+		const struct radar_speed *spd = jesnano_get_spd_ptr();
+		memcpy(data + *cnt_ptr, spd, sizeof(struct radar_speed));
+		*cnt_ptr += sizeof(struct radar_speed);
+	}
+	break;
 	case LX_BAT_TX: {
 		struct lx_bat snap;
 		battery_get(&snap);
@@ -225,6 +231,7 @@ static void debug_ano_init(void)
 	ano_set_send_id(ANO_HANDEL, FUSION_ALT_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
 	ano_set_send_id(ANO_HANDEL, ANOOF_VEL_TX, EVT_TIMER_20MS, SUB_PRIO_HIGH);
 	ano_set_send_id(ANO_HANDEL, USER_DATA1_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
+	ano_set_send_id(ANO_HANDEL, USER_DATA2_TX, EVT_TIMER_10MS, SUB_PRIO_HIGH1);
 	ano_set_send_id(ANO_HANDEL, LX_BAT_TX, EVT_TIMER_500MS, SUB_PRIO_NORMAL);
 	ano_set_send_id(ANO_HANDEL, LX_ACC_TX, EVT_TIMER_20MS, SUB_PRIO_NORMAL1);
 	

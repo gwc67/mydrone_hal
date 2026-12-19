@@ -740,14 +740,14 @@ void dkf_filiter(const real32_T rtu_a_imu[2], const int16_T rtu_v_flow[2], const
     localDW->F[15] = 1.0F;
     localDW->F[8] = -localDW->Ts;
     localDW->F[13] = -localDW->Ts;
-    localDW->R_flow[0] = 0.1F;
-    localDW->R_radar[0] = 0.05F;
+    localDW->R_flow[0] = 0.03F;
+    localDW->R_radar[0] = 0.01F;
     localDW->R_flow[1] = 0.0F;
     localDW->R_radar[1] = 0.0F;
     localDW->R_flow[2] = 0.0F;
     localDW->R_radar[2] = 0.0F;
-    localDW->R_flow[3] = 0.1F;
-    localDW->R_radar[3] = 0.05F;
+    localDW->R_flow[3] = 0.03F;
+    localDW->R_radar[3] = 0.01F;
     drone_algorithm_mpower(localDW->F, (real_T)localDW->delay_flow, localDW->F2);
     drone_algorithm_mpower(localDW->F, (real_T)localDW->delay_radar,
       localDW->F10);

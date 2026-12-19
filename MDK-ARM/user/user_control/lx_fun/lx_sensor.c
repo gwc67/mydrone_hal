@@ -49,7 +49,7 @@ void lx_fusion_task(void)
 	my_dkf_filiter(&lx_fused_vel.vel_x, &lx_fused_vel.vel_y);
 	
 	/* 传感器的融合高度（其实并没有融合） */
-	if(of1_spd->of1_sta && anoof_get_work_status()) {
+	if(of1_spd->of1_sta) {
 		s_lx_fused_dis.angle_100 = 270;
 		s_lx_fused_dis.direction = 0; 	/* 向下装的 */
 		s_lx_fused_dis.distance_cm = anoof_get_alt();

@@ -35,7 +35,8 @@ static void monitor_init_one(uint8_t id, uint32_t wdt_ms) {
 }
 
 /* 初始化所有监控源 */
-void data_monitor_init(void) {
+void data_monitor_init(void)
+{
 
     monitor_init_one(DATA_MONITOR_RADAR_POS, 300); 
     monitor_init_one(DATA_MONITOR_RADAR_SPEED, 100); 

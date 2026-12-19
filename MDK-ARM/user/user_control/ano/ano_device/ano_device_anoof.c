@@ -18,8 +18,8 @@ static uint32_t anoof_alt;        	/* 高度 */
 static struct anoof_qua of_qua;		/* 四元数 */
 
 
-static struct anoof_state of_state;		/* 数据状态 */
-static struct anoof_state of_last_state;	/* 上一次数据状态 */
+// static struct anoof_state of_state;		/* 数据状态 */
+// static struct anoof_state of_last_state;	/* 上一次数据状态 */
 
 
 void anoof1_spd_get(struct anoof1_spd* out)
@@ -46,13 +46,11 @@ void anoof_receive_anl(uint8_t* data,uint8_t len8)
 		}
 	} else if (*(data + 2 ) == ANOOF_HEIGHT) {
 		anoof_alt = *((uint32_t *)(data + 7));
-		of_state.alt_update_cnt++;
 	} else if (*(data + 2) == ANOOF_SPEED) {
 		if (*(data + 4) == 0) {
 			memcpy(&of0_spd, data + 5, sizeof(of0_spd));
 		} else if (*(data + 4) == 1) {
 			memcpy(&of1_spd, data + 5, sizeof(of1_spd));                                     
-			of_state.of_update_cnt++;
 			data_monitor_feed(DATA_MONITOR_ANOOF);
 			flow_flag = 1;
 			
@@ -70,25 +68,25 @@ void anoof_ano_init(void)
 
 DRIVER_INIT_4(anoof_ano_init);
 
-void anoof_check_state(struct event* e, void *sub_user)
-{
-	bool of1_alive = (of_state.of_update_cnt != of_last_state.of_update_cnt);
-	bool alt_alive = (of_state.alt_update_cnt != of_last_state.alt_update_cnt);
+// void anoof_check_state(struct event* e, void *sub_user)
+// {
+// 	bool of1_alive = (of_state.of_update_cnt != of_last_state.of_update_cnt);
+// 	bool alt_alive = (of_state.alt_update_cnt != of_last_state.alt_update_cnt);
 	
-	if( of1_alive && alt_alive ) 
-		of_state.work_sta = true;
-	else 
-		of_state.work_sta = false;
+// 	if( of1_alive && alt_alive ) 
+// 		of_state.work_sta = true;
+// 	else 
+// 		of_state.work_sta = false;
 
-	of_last_state.alt_update_cnt = of_state.alt_update_cnt;
-	of_last_state.of_update_cnt = of_state.of_update_cnt;
-	of_last_state.work_sta = of_state.work_sta;
+// 	of_last_state.alt_update_cnt = of_state.alt_update_cnt;
+// 	of_last_state.of_update_cnt = of_state.of_update_cnt;
+// 	of_last_state.work_sta = of_state.work_sta;
 
-}
+// }
 
-/* 这个看门狗如果，越低就会光流速度无效的情况越明显 */  /* 或许因为光流本身传递速度就慢 */ 
-/* 之后看看可以通过这个验证kalman滤波的效果 */
-EVENT_SUBSCRIBE(EVT_TIMER_500MS,anoof_check_state,NULL,SUB_PRIO_HIGH3);
+// /* 这个看门狗如果，越低就会光流速度无效的情况越明显 */  /* 或许因为光流本身传递速度就慢 */ 
+// /* 之后看看可以通过这个验证kalman滤波的效果 */
+// EVENT_SUBSCRIBE(EVT_TIMER_500MS,anoof_check_state,NULL,SUB_PRIO_HIGH3);
 
 
 /**
@@ -96,10 +94,10 @@ EVENT_SUBSCRIBE(EVT_TIMER_500MS,anoof_check_state,NULL,SUB_PRIO_HIGH3);
  * @retval true 正常工作
  * @retval false 丢失数据
  */
-bool anoof_get_work_status(void)
-{
-	return of_state.work_sta;
-}
+// bool anoof_get_work_status(void)
+// {
+// 	return of_state.work_sta;
+// }
 
 uint32_t anoof_get_alt(void)
 {

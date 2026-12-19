@@ -81,7 +81,6 @@ void my_kf_filiter(int16_t *fused_vel_x, int16_t *fused_vel_y)
 	of_senor_data.of1_velx = of1_spd->of1_dx;
 	of_senor_data.of1_vely = of1_spd->of1_dy;
 	of_senor_data.of1_state = of1_spd->of1_sta;
-	of_senor_data.of_work_status = anoof_get_work_status();
 	of_senor_data.of_distance = anoof_get_alt();
 	
 	if(of1_spd->of_quality > 250) {
@@ -126,6 +125,7 @@ void my_dkf_filiter(int16_t *vel_x, int16_t *vel_y)
 	dkf_filiter(imu_acc, flow_vel, radar_vel, flow_flag, radar_flag, vel_x, vel_y, &drone_algorithm_DW.sf_MATLABFunction);
 
 	flow_flag = 0;
+	radar_flag = 0;
 }
 
 
