@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.70
+ * Model version                  : 1.72
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 18 19:16:05 2026
+ * C/C++ source code generated on : Fri Dec 18 20:25:56 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M

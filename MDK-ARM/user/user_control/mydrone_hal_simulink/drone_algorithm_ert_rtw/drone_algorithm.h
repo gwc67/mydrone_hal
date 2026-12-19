@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.70
+ * Model version                  : 1.72
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 18 19:16:05 2026
+ * C/C++ source code generated on : Fri Dec 18 20:25:56 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -212,17 +212,21 @@ extern real32_T world_vel[2];          /* '<S3>/MATLAB Function1' */
  * these parameters and exports their symbols.
  *
  */
-extern real32_T pos_pid_z_ki;          /* Variable: pos_pid_z_ki
+extern real32_T pos_pid_ki;            /* Variable: pos_pid_ki
                                         * Referenced by:
                                         *   '<S12>/Constant3'
-                                        *   '<S19>/Constant3'
                                         *   '<S26>/Constant3'
                                         */
-extern real32_T pos_pid_z_kp;          /* Variable: pos_pid_z_kp
+extern real32_T pos_pid_kp;            /* Variable: pos_pid_kp
                                         * Referenced by:
                                         *   '<S13>/Constant'
-                                        *   '<S20>/Constant'
                                         *   '<S27>/Constant'
+                                        */
+extern real32_T pos_pid_z_ki;          /* Variable: pos_pid_z_ki
+                                        * Referenced by: '<S19>/Constant3'
+                                        */
+extern real32_T pos_pid_z_kp;          /* Variable: pos_pid_z_kp
+                                        * Referenced by: '<S20>/Constant'
                                         */
 extern real32_T pos_yaw_ki;            /* Variable: pos_yaw_ki
                                         * Referenced by: '<S33>/Constant3'

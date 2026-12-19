@@ -49,6 +49,16 @@ struct lx_pwm {
 	uint16_t pwm_m4;
 }__attribute__((__packed__));
 
+struct lx_acc {
+	int16_t acc_x;
+	int16_t acc_y;
+	int16_t acc_z;
+	int16_t gyro_x;
+	int16_t gyro_y;
+	int16_t gyro_z;
+	uint8_t shock_state;
+}__attribute__((__packed__));
+
 void lx_get_qua(struct lx_qua *out);
 void lx_get_pwm(struct lx_pwm *out);
 void lx_get_state(struct lx_state *out);

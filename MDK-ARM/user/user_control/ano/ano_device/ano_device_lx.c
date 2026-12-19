@@ -19,6 +19,7 @@
 #define LX_RT_TAR_TX   0x41
 
 
+#define LX_ACC_RX      0x01
 #define LX_QUA_RX      0x04
 #define LX_STATE_RX    0x06
 #define LX_FC_VEL_RX   0x07
@@ -26,12 +27,12 @@
 #define LX_PWM_RX      0x20
 
 
-
 static struct lx_qua   s_lx_qua;
 static struct lx_state s_lx_state;
 static struct lx_vel   s_lx_vel; 
-static struct lx_led_t   s_led_light;
+static struct lx_led_t s_led_light;
 static struct lx_pwm   s_lx_pwm;
+static struct lx_acc   lx_acc_data;
 
 #define ANO_HANDEL  g_lx_ano
 

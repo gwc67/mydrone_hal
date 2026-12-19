@@ -364,15 +364,15 @@ void plan_path(void)
 #if TEST_POINT 
 	uint16_t count = 0;
 #endif
-	
+
 
 	while (!flight_empty()) {
 		struct flight_path path;
 		flight_get(&path);
 		if (flight_empty() == true)
-			target_point_add(path.x * 50 + 12.5, path.y * 50 + 12.5, TASK_HEIGHT, 0, WP_ACTION_DESCEND_45);
+			target_point_add(path.x * 50 + 6, path.y * 50 + 6, TASK_HEIGHT, 0, WP_ACTION_DESCEND_45);
 		else 
-			target_point_add(path.x * 50 + 12.5, path.y * 50 + 12.5, TASK_HEIGHT, 0, WP_ACTION_PASS);
+			target_point_add(path.x * 50 + 6, path.y * 50 + 6, TASK_HEIGHT, 0, WP_ACTION_PASS);
 
 #if TEST_POINT 
 		struct point point;

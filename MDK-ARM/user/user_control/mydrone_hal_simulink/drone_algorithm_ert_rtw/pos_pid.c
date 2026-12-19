@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.70
+ * Model version                  : 1.72
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 18 19:16:05 2026
+ * C/C++ source code generated on : Fri Dec 18 20:25:56 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -203,8 +203,8 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
    *  UnitDelay: '<S9>/Unit Delay1'
    */
   error_idx_1 = (0.0F - scale) * (look1_iflf_linlcapw(absxk, &pos_err_table[0],
-    &ki_gain_table[0], 3U) * pos_pid_z_ki) * 0.01F + (localDW->UnitDelay_DSTATE
-    - localDW->UnitDelay1_DSTATE);
+    &ki_gain_table[0], 3U) * pos_pid_ki) * 0.01F + (localDW->UnitDelay_DSTATE -
+    localDW->UnitDelay1_DSTATE);
 
   /* Delay: '<S31>/Delay2' incorporates:
    *  Delay: '<S17>/Delay'
@@ -266,7 +266,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
    *  Product: '<S27>/Product'
    *  Sum: '<S9>/Sum1'
    */
-  rtb_Saturation_a = rtb_Saturation_e * pos_pid_z_kp * (0.0F - scale);
+  rtb_Saturation_a = rtb_Saturation_e * pos_pid_kp * (0.0F - scale);
 
   /* Saturate: '<S30>/Saturation' */
   if (rtb_Saturation_a > vel_out_max) {
@@ -325,7 +325,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
    *  UnitDelay: '<S9>/Unit Delay'
    */
   rtb_Saturation_a = look1_iflf_linlcapw(rtb_Saturation_hm_tmp, &pos_err_table[0],
-    &kp_gain_table[0], 3U) * pos_pid_z_kp * localDW->UnitDelay_DSTATE;
+    &kp_gain_table[0], 3U) * pos_pid_kp * localDW->UnitDelay_DSTATE;
 
   /* Sum: '<S15>/Sum' incorporates:
    *  Constant: '<S12>/Constant1'
@@ -341,7 +341,7 @@ void pos_pid(const radar_sensor_T *rtu_radar_data, const target_point_T
    *  UnitDelay: '<S9>/Unit Delay'
    */
   absxk = look1_iflf_linlcapw(rtb_Saturation_hm_tmp, &pos_err_table[0],
-    &ki_gain_table[0], 3U) * pos_pid_z_ki * localDW->UnitDelay_DSTATE * 0.01F +
+    &ki_gain_table[0], 3U) * pos_pid_ki * localDW->UnitDelay_DSTATE * 0.01F +
     (localDW->UnitDelay_DSTATE_m - localDW->UnitDelay1_DSTATE_g);
 
   /* Delay: '<S17>/Delay2' */

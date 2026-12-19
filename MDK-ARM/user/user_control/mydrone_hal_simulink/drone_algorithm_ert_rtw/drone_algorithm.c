@@ -3,9 +3,9 @@
  *
  * Code generated for Simulink model 'drone_algorithm'.
  *
- * Model version                  : 1.70
+ * Model version                  : 1.72
  * Simulink Coder version         : 25.1 (R2025a) 21-Nov-2024
- * C/C++ source code generated on : Fri Dec 18 19:16:05 2026
+ * C/C++ source code generated on : Fri Dec 18 20:25:56 2026
  *
  * Target selection: ert.tlc
  * Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -27,17 +27,21 @@ real32_T theta_1;                      /* '<S4>/MATLAB Function' */
 real32_T world_vel[2];                 /* '<S3>/MATLAB Function1' */
 
 /* Exported block parameters */
-real32_T pos_pid_z_ki = 0.3F;          /* Variable: pos_pid_z_ki
+real32_T pos_pid_ki = 0.3F;            /* Variable: pos_pid_ki
                                         * Referenced by:
                                         *   '<S12>/Constant3'
-                                        *   '<S19>/Constant3'
                                         *   '<S26>/Constant3'
                                         */
-real32_T pos_pid_z_kp = 0.3F;          /* Variable: pos_pid_z_kp
+real32_T pos_pid_kp = 0.35F;           /* Variable: pos_pid_kp
                                         * Referenced by:
                                         *   '<S13>/Constant'
-                                        *   '<S20>/Constant'
                                         *   '<S27>/Constant'
+                                        */
+real32_T pos_pid_z_ki = 0.3F;          /* Variable: pos_pid_z_ki
+                                        * Referenced by: '<S19>/Constant3'
+                                        */
+real32_T pos_pid_z_kp = 0.3F;          /* Variable: pos_pid_z_kp
+                                        * Referenced by: '<S20>/Constant'
                                         */
 real32_T pos_yaw_ki = 0.2F;            /* Variable: pos_yaw_ki
                                         * Referenced by: '<S33>/Constant3'
@@ -92,7 +96,7 @@ const real32_T ki_gain_table[4] = { 1.8F, 1.0F, 0.8F, 0.4F } ;/* Referenced by:
                                                                * '<S33>/Constant2'
                                                                */
 
-const real32_T kp_gain_table[4] = { 1.0F, 1.2F, 1.6F, 2.0F } ;/* Referenced by:
+const real32_T kp_gain_table[4] = { 1.0F, 1.2F, 1.8F, 2.5F } ;/* Referenced by:
                                                                * '<S13>/Constant2'
                                                                * '<S20>/Constant2'
                                                                * '<S27>/Constant2'

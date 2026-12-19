@@ -12,6 +12,7 @@
 #include "path_planner.h"
 #include "lx_state.h"
 #include "drone_algorithm.h"
+#include "ano_math.h"
 
 #define TASK_HEIGHT 80
 #define TASK_HEIGHT2 140
@@ -176,11 +177,14 @@ static void fly_task_patrol(void)
 	/* 我希望的是立即执行，故不使用else */
 	if (fly_task_data.has_target == true) {
 		stable_T stable = {0};			
+		
+		fly_line_pid(&fly_task_data.target_point, &stable);
+
 		if (fly_task_data.target_point.wp_action == WP_ACTION_DESCEND_45) {
-			if (lenght_err <= 120.0F)
+			if (lenght_err <= 80.0F)
 				fly_task_data.target_point.z = 20;
 		}
-		fly_line_pid(&fly_task_data.target_point, &stable);
+		
 		if (stable.center_stable == true && stable.yaw_stable == true && stable.alt_stable)
 			fly_task_data.has_target = false;
 	} 
@@ -215,7 +219,7 @@ static void fly_task_down(void) {
 static inline void fly_task_off_delay_2(void) 
 {
 	
-	soft_timer_start(&fly_task_data.task_timer, 2000);
+	soft_timer_start(&fly_task_data.task_timer, 500);
 	if (soft_timer_is_expired(&fly_task_data.task_timer)) {
 		beep_short();
 		led_set_active(g_lazzer, true);
